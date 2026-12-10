@@ -55,10 +55,6 @@ int grid::MHD1DTestWavesInitializeGrid(float rhol,
     return SUCCESS;
   }
 
-  int dim;
-
-  for (dim = 0; dim < GridRank; dim++)
-  
   this->AllocateGrids();
 
   

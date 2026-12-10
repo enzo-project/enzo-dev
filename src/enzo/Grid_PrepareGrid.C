@@ -83,12 +83,6 @@ void grid::PrepareGrid(int Rank, int GridDim[],
   /* compute derived quantites */
  
   this->PrepareGridDerivedQuantities();
-
-  for (int dim = 0; dim < GridRank; dim++) {
-  }
-  
-  for (int dim = 0; dim < GridRank; dim++) {
-  }
   
 
 

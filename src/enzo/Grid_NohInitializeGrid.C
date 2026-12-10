@@ -27,7 +27,7 @@ int grid::NohInitializeGrid(float d0, float p0, float u0)
 {
   /* declarations */
 
-  int index, dim, i, j, k;
+  int index, i, j, k;
 
   /* error check */
 
@@ -49,8 +49,6 @@ int grid::NohInitializeGrid(float d0, float p0, float u0)
 
   if (ProcessorNumber != MyProcessorNumber)
     return SUCCESS;
-
-  for (dim = 0; dim < GridRank; dim++)
 
   this->AllocateGrids();
 

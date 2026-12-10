@@ -134,9 +134,6 @@ int RebuildHierarchy(TopGridData *MetaData,
   LevelHierarchyEntry *Temp;
   HierarchyEntry *GridHierarchyPointer[MAX_NUMBER_OF_SUBGRIDS];
  
-  for (i = 0; i < MAX_DIMENSION; i++)
-    ;
-
   if (_first) {
     for (i = 0; i < 16; i++)
       RHperf[i] = 0;

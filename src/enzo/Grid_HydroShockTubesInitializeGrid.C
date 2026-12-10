@@ -62,8 +62,7 @@ int grid::HydroShockTubesInitializeGrid(float x0,
   }
 
 
-  int index, dim;
-  for (dim = 0; dim < GridRank; dim++)
+  int index;
 
   this->AllocateGrids();
 
@@ -177,8 +176,7 @@ int grid::HydroShockTubesInitializeGrid(float x0, float x1,
   }
 
 
-  int dim, index;
-  for (dim = 0; dim < GridRank; dim++)
+  int index;
 
   this->AllocateGrids();
   

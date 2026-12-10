@@ -87,8 +87,6 @@ int grid::AddH2DissociationFromSources(Star *AllStars)
 
   /* For now, initialize H2 photo-dissociation field. */
 
-  for (dim = 0; dim < GridRank; dim++)
-
   // Now done in Grid_InitializeRadiativeTransferFields.C
 //  for (i = 0; i < size; i++)
 //    BaryonField[kdissH2INum][i] = 0;

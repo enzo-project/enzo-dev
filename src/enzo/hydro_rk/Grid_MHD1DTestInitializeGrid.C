@@ -57,11 +57,6 @@ int grid::MHD1DTestInitializeGrid(float rhol, float rhor,
     return SUCCESS;
   }
 
-  int dim;
-  for (dim = 0; dim < GridRank; dim++)
-
-  for (dim = 0; dim < GridRank; dim++)
-  
   this->AllocateGrids();
 
   

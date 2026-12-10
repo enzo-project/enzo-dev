@@ -52,8 +52,103 @@ from yt.utilities.logger import \
     disable_stream_logging, ufstring
 disable_stream_logging()
 
+import dbm
+import shelve
+
 from yt.utilities.answer_testing.framework import \
-    AnswerTesting
+    AnswerTesting, \
+    AnswerTestLocalStorage, \
+    VerifySimulationSameTest
+from yt.utilities.exceptions import YTNoOldAnswer
+
+def _vss_normalized_sim_name(ds):
+    if ds is None:
+        return "None"
+    return os.path.join(".", os.path.basename(str(ds)))
+
+def _vss_find_unique_key(keys, prefix, suffixes):
+    for suffix in suffixes:
+        matches = [
+            k for k in keys
+            if (not prefix or k.startswith(prefix)) and k.endswith(suffix)
+        ]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1 and suffix.startswith("/"):
+            return sorted(matches)[0]
+    return None
+
+def _vss_storage_name(self):
+    sim_name = _vss_normalized_sim_name(self.ds)
+    if self.prefix != "":
+        return f"{self.prefix}_{sim_name}"
+    return sim_name
+
+def _vss_description(self):
+    sim_name = _vss_normalized_sim_name(self.ds)
+    obj_type = getattr(self, "obj_type", None)
+    if obj_type is None:
+        oname = "all"
+    else:
+        oname = "_".join(str(s) for s in obj_type)
+    args = [self._type_name, sim_name, oname]
+    args += [str(getattr(self, an)) for an in self._attrs]
+    suffix = getattr(self, "suffix", None)
+    if suffix:
+        args.append(suffix)
+    return "_".join(args).replace(".", "_")
+
+_orig_vss_call = VerifySimulationSameTest.__call__
+
+def _vss_call(self):
+    try:
+        return _orig_vss_call(self)
+    except YTNoOldAnswer:
+        if (
+            self.ds is None
+            or not isinstance(self.reference_storage, AnswerTestLocalStorage)
+            or self.reference_storage.reference_name is None
+        ):
+            raise
+        raw_path = str(self.ds)
+        basename = os.path.basename(raw_path)
+        parent = os.path.basename(os.path.dirname(raw_path))
+        dir_suffix = os.path.join(parent, basename) if parent else basename
+        storage_prefix = f"{self.prefix}_" if self.prefix != "" else ""
+        try:
+            db = shelve.open(self.reference_storage.reference_name, flag="r")
+        except dbm.error:
+            raise YTNoOldAnswer(f"{self.storage_name} : {self.description}")
+        try:
+            key_suffixes = (
+                [f"/{dir_suffix}"] if parent else []
+            ) + [f"/{basename}", f"_{basename}"]
+            matched_key = _vss_find_unique_key(db.keys(), storage_prefix, key_suffixes)
+            if matched_key is None:
+                raise YTNoOldAnswer(f"{self.storage_name} : {self.description}")
+            dd = db[matched_key]
+        finally:
+            db.close()
+
+        desc_key = self.description if self.description in dd else None
+        if desc_key is None:
+            desc_prefix = f"{self._type_name}_"
+            dir_desc = dir_suffix.replace(".", "_")
+            base_desc = basename.replace(".", "_")
+            desc_suffixes = (
+                [f"/{dir_desc}_all"] if parent else []
+            ) + [f"/{base_desc}_all", f"_{base_desc}_all"]
+            desc_key = _vss_find_unique_key(dd.keys(), desc_prefix, desc_suffixes)
+        if desc_key is None:
+            raise YTNoOldAnswer(f"{self.storage_name} : {self.description}")
+
+        nv = self.run()
+        self.compare(nv, dd[desc_key])
+        self.result_storage[self.storage_name][self.description] = nv
+
+VerifySimulationSameTest.storage_name = property(_vss_storage_name)
+VerifySimulationSameTest.description = property(_vss_description)
+VerifySimulationSameTest.__call__ = _vss_call
 
 try:
     yt_version = get_yt_version()

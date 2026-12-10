@@ -161,11 +161,6 @@ int grid::ParallelFDMCollapseInitializeGrid(char *FDMCollapseRePsiName,
       RePsiNum = FindField(RePsi, FieldType, NumberOfBaryonFields);
       ImPsiNum = FindField(ImPsi, FieldType, NumberOfBaryonFields);
 
-    /* Determine the size of the fields. */
- 
- 
-    for (dim = 0; dim < GridRank; dim++)
- 
     /* Allocate space for the fields. */
  
     if (ReadData == TRUE) {

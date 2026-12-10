@@ -349,9 +349,6 @@ int grid::GalaxySimulationInitializeGrid(double DiskRadius,
   // for (int i=0; i<CGM_data.nbins; ++i)
   //   printf("%g %g %g %g\n", CGM_data.rad[i], CGM_data.n_rad[i], CGM_data.T_rad[i], CGM_data.press[i]);
   
-  /* compute size of fields */
-  for (dim = 0; dim < GridRank; dim++)
-
   /* allocate fields */
   this->AllocateGrids();
 

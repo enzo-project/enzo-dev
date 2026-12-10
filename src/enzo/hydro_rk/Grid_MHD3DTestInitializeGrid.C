@@ -122,8 +122,6 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
   for (dim = 0; dim < GridRank; dim++)
     size *= GridDimension[dim];
 
-  for (dim = 0; dim < GridRank; dim++)
-  
   this->AllocateGrids();
 
   /* transform pressure to total energy */

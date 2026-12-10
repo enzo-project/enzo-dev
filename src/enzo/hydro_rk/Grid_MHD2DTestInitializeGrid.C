@@ -78,11 +78,6 @@ int grid::MHD2DTestInitializeGrid(int MHD2DProblemType,
     return SUCCESS;
 
 
-  int dim;
-  for (dim = 0; dim < GridRank; dim++)
-
-  for (dim = 0; dim < GridRank; dim++)
-  
   AllocateGrids();
 
   /* transform pressure to total energy */

@@ -63,10 +63,6 @@ int grid::ParticleSplitter(int level, int iteration, int NumberOfIDs,
 
   LCAPERF_START("grid_ParticleSplitter");
  
-  /* Compute size (in floats) of the current grid. */
- 
-  for (dim = 0; dim < GridRank; dim++)
- 
   /* Find fields: density, total energy, velocity1-3. */
  
   this->DebugCheck("ParticleSplitter");
