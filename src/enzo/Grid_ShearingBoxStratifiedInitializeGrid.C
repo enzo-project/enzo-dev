@@ -42,7 +42,6 @@ int grid::ShearingBoxStratifiedInitializeGrid(float ThermalMagneticRatio, float 
 
   
  
-  int phip_num;
   NumberOfBaryonFields = 0;
   FieldType[iden=NumberOfBaryonFields++] = Density;
   FieldType[ivx=NumberOfBaryonFields++] = Velocity1;
@@ -89,7 +88,7 @@ int grid::ShearingBoxStratifiedInitializeGrid(float ThermalMagneticRatio, float 
 
   int i,j,k; 
   int n=0; 
-  float eint, v2, vx,vy,vz;
+  float eint, v2;
 
   float rhou, lenu, tempu, tu, velu;
   GetUnits(&rhou, &lenu, &tempu, &tu, &velu, Time);
@@ -105,7 +104,7 @@ int grid::ShearingBoxStratifiedInitializeGrid(float ThermalMagneticRatio, float 
   float lengthy=DomainRightEdge[1]-DomainLeftEdge[1];
   float lengthz=DomainRightEdge[2]-DomainLeftEdge[2];
 
-  float h, cs, dpdrho, dpde, H, pressure;  	
+  float h, cs, dpdrho, dpde, pressure;
   float bunit=sqrt(4.0*pi*rhou*velu*velu);
 
   FLOAT x,y,z;
@@ -115,8 +114,8 @@ int grid::ShearingBoxStratifiedInitializeGrid(float ThermalMagneticRatio, float 
     for (j = 0; j < GridDimension[1]; j++) {
       for (i = 0; i < GridDimension[0]; i++, n++) {
 
-	FLOAT xPos[3] = {CellLeftEdge[0][i] + 0.5*CellWidth[0][i]-lengthx/2.0,
-		       CellLeftEdge[1][j] + 0.5*CellWidth[1][j]-lengthy/2.0,
+	FLOAT xPos[3] = {(FLOAT)(CellLeftEdge[0][i] + 0.5*CellWidth[0][i]-lengthx/2.0),
+		       (FLOAT)(CellLeftEdge[1][j] + 0.5*CellWidth[1][j]-lengthy/2.0),
 		       0.0};
 
 	

@@ -79,7 +79,7 @@ int RadiationFieldCalculateRates(FLOAT Time)
   FLOAT a = 1.0, dadt;
   float TemperatureUnits = 1, DensityUnits = 1, LengthUnits = 1, 
     VelocityUnits = 1, TimeUnits = 1, aUnits = 1;
-  float Redshift;
+  float Redshift = 0.0;
 
   if (GetUnits(&DensityUnits, &LengthUnits, &TemperatureUnits,
 	       &TimeUnits, &VelocityUnits, Time) == FAIL) {
@@ -126,29 +126,6 @@ int RadiationFieldCalculateRates(FLOAT Time)
     else
       Ramp = 1.0;
 
-  }
-
-  float RampX = 0.0;  // this is unused below
-  float XRadRedShiftOn = 7.0;
-  float XRadRedShiftOff = 0.0 ;
-  float XRadRedShiftFullOn = 6.0 ;
-  float XRadRedShiftDropOff = 0.0 ;
-  float XRadRedShiftf0to3 = 0.1 ;
-  
-  if (Redshift < XRadRedShiftOn &&
-      Redshift >= XRadRedShiftOff) {
-    
-    if (Redshift > XRadRedShiftFullOn)
-      RampX = 0.5 - 0.5*tanh(15.0*(Redshift - 0.5*
-				   (XRadRedShiftOn + XRadRedShiftFullOn)));
-    else if (Redshift < XRadRedShiftDropOff)
-      RampX = (Redshift - XRadRedShiftOff + XRadRedShiftf0to3*
-	       (XRadRedShiftDropOff - Redshift)) /
-	(XRadRedShiftDropOff -
-	 XRadRedShiftOff);
-    else
-      RampX = 1.0;
-    
   }
 
   float exp_arg = -1.0 * POW(Redshift-2.3, 2);
@@ -591,12 +568,12 @@ int RadiationFieldCalculateRates(FLOAT Time)
 
 /* ------------------------------------------------------------------ */
   if (RadiationFieldType < 0 || RadiationFieldType > 15) {
-    ENZO_VFAIL("RadiationFieldType %"ISYM" not recognized.\n", 
+    ENZO_VFAIL("RadiationFieldType %" ISYM " not recognized.\n", 
 	    RadiationFieldType)
    }
 
   if (AdjustUVBackground < 0 || AdjustUVBackground > 2 ) {
-   ENZO_VFAIL("AdjustUVBackground Type %"ISYM" not recognized.\n",
+   ENZO_VFAIL("AdjustUVBackground Type %" ISYM " not recognized.\n",
             AdjustUVBackground)
   }
 

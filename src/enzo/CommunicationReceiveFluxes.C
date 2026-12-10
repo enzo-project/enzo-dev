@@ -41,7 +41,10 @@ int CommunicationReceiveFluxes(fluxes *Fluxes, int FromProc,
  
   /* Count space and allocate buffer. */
  
-  int dim1, dim2, field, i, TotalSize = 0, Sizes[MAX_DIMENSION], TempDim;
+  int dim1, dim2, field, i, Sizes[MAX_DIMENSION], TempDim;
+#ifdef USE_MPI
+  int TotalSize = 0;
+#endif
   float *buffer = NULL;
   for (dim1 = 0; dim1 < Rank; dim1++) {
     int size = 1;
@@ -53,7 +56,9 @@ int CommunicationReceiveFluxes(fluxes *Fluxes, int FromProc,
       size *= TempDim;
     }
     Sizes[dim1] = size;
+#ifdef USE_MPI
     TotalSize += 2*size;
+#endif
   }
  
 #ifdef USE_MPI
@@ -96,7 +101,7 @@ int CommunicationReceiveFluxes(fluxes *Fluxes, int FromProc,
   if (CommunicationDirection == COMMUNICATION_SEND_RECEIVE)
     if (MPI_Recv(buffer, Count, DataType, Source, MPI_FLUX_TAG, 
 		 MPI_COMM_WORLD, &status) != MPI_SUCCESS) {
-      ENZO_VFAIL("Proc %d MPI_Recv error %d\n", MyProcessorNumber,
+      ENZO_VFAIL("Proc %" ISYM " MPI_Recv error %d\n", MyProcessorNumber,
 	      status.MPI_ERROR)
 
     }

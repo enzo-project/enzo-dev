@@ -41,7 +41,7 @@ int grid::AddToRadialProfile(FLOAT SphereCenter[MAX_DIMENSION],
 			     FLOAT ProfileRadius[], 
 			     FLOAT ProfileValue[][MAX_PROFILES],
 			     FLOAT ProfileWeight[][MAX_PROFILES],
-			     char *ProfileName[MAX_PROFILES],
+			     const char *ProfileName[MAX_PROFILES],
 			     AnalyzeClusterParameters *parameters)
 {
 
@@ -143,14 +143,14 @@ int grid::AddToRadialProfile(FLOAT SphereCenter[MAX_DIMENSION],
   /* Find fields: density, total energy, velocity1-3. */
 
   if (NumberOfBaryonFields > 0) {
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum);
   
   /* Find Multi-species fields. */
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, 
-      H2IINum, DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
   if (MultiSpecies)
     if (IdentifySpeciesFields(DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, 
 		     HMNum, H2INum, H2IINum, DINum, DIINum, HDINum) == FAIL) {

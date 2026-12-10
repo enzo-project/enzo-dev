@@ -44,16 +44,15 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
   if (MyProcessorNumber == ROOT_PROCESSOR)
     fprintf(stdout,"Entering RadHydroRadShockInitialize routine\n");
 
-  char *DensName  = "Density";
-  char *TEName    = "TotalEnergy";
-  char *IEName    = "Internal_Energy";
-  char *Vel0Name  = "x-velocity";
-  char *Vel1Name  = "y-velocity";
-  char *Vel2Name  = "z-velocity";
-  char *RadName   = "Grey_Radiation_Energy";
+  const char *DensName  = "Density";
+  const char *TEName    = "TotalEnergy";
+  const char *IEName    = "Internal_Energy";
+  const char *Vel0Name  = "x-velocity";
+  const char *Vel1Name  = "y-velocity";
+  const char *Vel2Name  = "z-velocity";
+  const char *RadName   = "Grey_Radiation_Energy";
 
   // local declarations
-  int dim;
 
   // Setup and parameters:
   //  1. ambient density (g/cc)
@@ -73,19 +72,17 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
 
   // overwrite parameters from RadHydroParamFile file, if it exists
   char line[MAX_LINE_LENGTH];
-  int  ret;
   if (MetaData.RadHydroParameterFname != NULL) {
     FILE *RHfptr;
     if ((RHfptr = fopen(MetaData.RadHydroParameterFname, "r")) != NULL) {
       while (fgets(line, MAX_LINE_LENGTH, RHfptr) != NULL) {
-	ret = 0;
 	// read relevant problem parameters
-	ret += sscanf(line, "DensityConstant = %"FSYM, &DensityConstant);
-	ret += sscanf(line, "GasTempConstant = %"FSYM, &GasTempConstant);
-	ret += sscanf(line, "RadTempConstant = %"FSYM, &RadTempConstant);
-	ret += sscanf(line, "VelocityConstant = %"FSYM, &VelocityConstant);
-	ret += sscanf(line, "ShockDir = %"ISYM, &ShockDir);
-	ret += sscanf(line, "CGSType = %"ISYM, &CGSType);
+	sscanf(line, "DensityConstant = %" FSYM, &DensityConstant);
+	sscanf(line, "GasTempConstant = %" FSYM, &GasTempConstant);
+	sscanf(line, "RadTempConstant = %" FSYM, &RadTempConstant);
+	sscanf(line, "VelocityConstant = %" FSYM, &VelocityConstant);
+	sscanf(line, "ShockDir = %" ISYM, &ShockDir);
+	sscanf(line, "CGSType = %" ISYM, &CGSType);
       } // end input from parameter file
       fclose(RHfptr);
     }
@@ -94,7 +91,7 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
   /* error checking */
   if (Mu != DEF_MU) {
     if (MyProcessorNumber == ROOT_PROCESSOR)
-      fprintf(stderr, "warning: mu =%f assumed in initialization; setting Mu = %f for consistency.\n", DEF_MU);
+      fprintf(stderr, "warning: mu =%f assumed in initialization; setting Mu = %f for consistency.\n", Mu, DEF_MU);
     Mu = DEF_MU;
   }
 
@@ -112,7 +109,7 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
 
   // Compute total gas energy (erg/gm) and radiation energy 
   // density (erg/cc) from input temperatures
-  float gas_pressure;
+  float gas_pressure = 0.0;
   if ( CGSType == 1 ) 
     gas_pressure  = DensityConstant * kboltz * GasTempConstant / DEF_MU / mh;
   if ( CGSType == 2 ) 
@@ -121,7 +118,7 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
   float TEConstant = gas_pressure/(Gamma-1.0)/DensityConstant 
                    + 0.5 * VelocityConstant * VelocityConstant;
 
-  float rc;
+  float rc = 0.0;
   if ( CGSType == 1 ) rc = rc_ast;
   if ( CGSType == 2 ) rc = rc_lab;
 

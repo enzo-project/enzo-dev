@@ -102,10 +102,10 @@ typedef struct controlstruct {
  
 void parsecommandline(float dens_outer, Controls *c)
 {
-    int narg, qmerge;
-    char *outname, *rootname;
-    narg = 1;
-    rootname = c->dataname = c->densname = c->gmergename = c->tagname =
+    int qmerge;
+    char *outname;
+    const char *rootname = NULL;
+    c->dataname = c->densname = c->gmergename = c->tagname =
 	outname = c->outsizename = c->outtagname = c->outgmergename = NULL;
     c->qdenscut = -1;
     qmerge = 1;
@@ -229,7 +229,6 @@ void regroup_main(float dens_outer)
 {
     Grouplist gl;
     Slice *s;
-    FILE *f;
     Controls c;
  
     /*    parsecommandline(argc, argv, &c); */
@@ -297,7 +296,7 @@ void readtags(Slice *s, Grouplist *g, char *fname)
     if ((f=fopen(fname,"r"))==NULL) myerror("Input tag file not found.");
     if (fread(&(g->npart),SIZE_OF_INT,1,f)!=1) myerror("Tag file read error.");
     if (fread(&(g->ngroups),SIZE_OF_INT,1,f)!=1) myerror("Tag file read error.");
-    fprintf(stderr,"Number of particles: %"ISYM".   Number of groups: %"ISYM".\n",
+    fprintf(stderr,"Number of particles: %" ISYM ".   Number of groups: %" ISYM ".\n",
 	g->npart, g->ngroups);
  
     s->numpart = g->npart;
@@ -335,7 +334,7 @@ less than densthresh to -1, thus removing them from groups */
     block = MAXBLOCK;	/* Start off big */
     while (numread<npart) {
 	if (npart-numread<block) block = npart-numread;
-	if (fread(density,SIZE_OF_FLOAT,block,f)!=block)
+	if (block<0 || fread(density,SIZE_OF_FLOAT,(size_t)block,f)!=(size_t)block)
 	    myerror("Read error in density file.");
 	for (j=1;j<=block;j++)
 	    if (density[j-1]<densthresh)	/* density is zero-offset */
@@ -361,10 +360,10 @@ void writegmerge(Slice *s, Grouplist *gl, char *fname, float pt, float mt)
     if (fname==NULL) return; /* We've been told not to write anything */
  
     if ((f=fopen(fname,"w"))==NULL) myerror("Can't open gmerge file for write.");
-    fprintf(f,"%"ISYM"\n%"ISYM"\n%"ISYM"\n", gl->npart, gl->ngroups, gl->nnewgroups);
-    fprintf(f,"%"FSYM"\n%"FSYM"\n", pt, mt);
+    fprintf(f,"%" ISYM "\n%" ISYM "\n%" ISYM "\n", gl->npart, gl->ngroups, gl->nnewgroups);
+    fprintf(f,"%" FSYM "\n%" FSYM "\n", pt, mt);
     for (j=0,gr=gl->list;j<gl->ngroups;j++,gr++)
-	 fprintf(f,"%"ISYM" %"ISYM"\n", j, gr->idmerge);
+	 fprintf(f,"%" ISYM " %" ISYM "\n", j, gr->idmerge);
     fclose(f);
     return;
 }
@@ -379,17 +378,17 @@ void readgmerge(Slice *s, Grouplist *gl, char *fname)
     float pt, mt;
  
     if ((f=fopen(fname,"r"))==NULL) myerror("Can't open gmerge read file.");
-    if (fscanf(f,"%"ISYM"\n%"ISYM"\n%"ISYM"\n", &(gl->npart), &(gl->ngroups),
+    if (fscanf(f,"%" ISYM "\n%" ISYM "\n%" ISYM "\n", &(gl->npart), &(gl->ngroups),
 	&(gl->nnewgroups))!=3) myerror("Error in header of gmerge file.");
     if (gl->npart!=s->numpart) myerror("Number of particles in gmerge file doesn't match that of tags file.");
-    fscanf(f,"%"FSYM" %"FSYM"\n", &pt, &mt);
+    fscanf(f,"%" FSYM " %" FSYM "\n", &pt, &mt);
  
     if (gl->list!=NULL) free(gl->list);
     gl->list = (Group *)malloc((size_t)(gl->ngroups *sizeof(Group)));
     if (gl->list==NULL) myerror("Error in allocating gl->list.");
  
     for (j=0,gr=gl->list; j<gl->ngroups; j++,gr++) {
-	if (fscanf(f,"%"ISYM" %"ISYM"\n", &dummy, &(gr->idmerge))!=2 || dummy!=j)
+	if (fscanf(f,"%" ISYM " %" ISYM "\n", &dummy, &(gr->idmerge))!=2 || dummy!=j)
 		myerror("Error in reading gmerge file.");
 	gr->npart = -1;	/* We're not setting this */
     }
@@ -413,15 +412,14 @@ centers. */
 the idmerge field. */
 /* I think this will work even if saddledensthresh<densthresh */
 {
-    int j, k, g1, g2, ngroups, dummy[3];
+    int j, g1, g2, ngroups, dummy[3];
     Group *gr;
     float *gdensity, *densestbound, fdum[3], dens;
     int *densestboundgroup, changes;
-    char line[80], *tempfilename;
+    char line[80];
     FILE *fp;
     FILE *boundfp;
 
-    tempfilename = tmpnam(NULL);
     if (densthresh<MINDENS) densthresh=MINDENS;
 	/* Have a 2*MINDENS condition below... */
     if ((fp=fopen(mergename,"r"))==NULL) myerror("Error opening gmerge file.");
@@ -437,7 +435,7 @@ the idmerge field. */
 			/* This is the flag for the end of the group list */
 	if (line[0]=='#') continue;	/* A comment line */
 	if (j>=ngroups) myerror("Group list did not end where expected.");
-	if (sscanf(line, "%"ISYM" %"ISYM" %"ISYM" %"FSYM" %"FSYM" %"FSYM" %"FSYM, dummy, dummy+1, dummy+2,
+	if (sscanf(line, "%" ISYM " %" ISYM " %" ISYM " %" FSYM " %" FSYM " %" FSYM " %" FSYM, dummy, dummy+1, dummy+2,
 		fdum, fdum+1, fdum+2, gdensity+j)!=7) {
 		myerror("Error parsing gmerge line.");
 		}
@@ -470,20 +468,20 @@ the idmerge field. */
     for the lower density group, then record this information */
     /* If neither group is above peakdensthresh, skip the boundary */
  
-    if ((boundfp=fopen(tempfilename,"w"))==NULL)
+    if ((boundfp=tmpfile())==NULL)
 	myerror("Error opening scratch file");
  
     while (fgets(line,80,fp)!=NULL) {
-	if (sscanf(line,"%"ISYM" %"ISYM" %"FSYM, &g1, &g2, &dens)!=3 || g1<0 || g2<0 ||
+	if (sscanf(line,"%" ISYM " %" ISYM " %" FSYM, &g1, &g2, &dens)!=3 || g1<0 || g2<0 ||
 		dens<0.0 || g1>=ngroups || g2>=ngroups)
 		myerror("Error reading boundary.");
 	if (gdensity[g1]<peakdensthresh && gdensity[g2]<peakdensthresh) {
 	    if (gdensity[g1]>densthresh && gdensity[g2]>densthresh &&
 		    dens>densthresh)
-		fprintf(boundfp,"%"ISYM" %"ISYM" %"FSYM"\n", g1, g2, dens);
+		fprintf(boundfp,"%" ISYM " %" ISYM " %" FSYM "\n", g1, g2, dens);
 	    continue;  	/* group isn't dense enough */
 	}
-	if (gdensity[g1]>=peakdensthresh && gdensity[g2]>=peakdensthresh)
+	if (gdensity[g1]>=peakdensthresh && gdensity[g2]>=peakdensthresh) {
 	    if (dens<saddledensthresh) continue;
 		/* Boundary is not dense enough to merge */
 	    else {	/* Groups should be merged */
@@ -496,6 +494,7 @@ the idmerge field. */
 		else gl->list[g1].idmerge=g2;
 		continue;	/* Go to the next boundary */
 	    }
+	}
 	/* Else one is above peakdensthresh, the other below.   */
 	/* Make the high one g1 */
 	if (gdensity[g1]<gdensity[g2]) {
@@ -508,7 +507,8 @@ the idmerge field. */
 	}
     } /* Get the next boundary line */
     fclose(fp);
-    fclose(boundfp);
+    if (fflush(boundfp)!=0)
+	myerror("Error flushing scratch file");
 
  
     /* Now the fringe groups are connected to the proper group
@@ -518,11 +518,10 @@ the idmerge field. */
     /* Keep the density of the connection in densestbound, and the
     proper group it leads to in densestboundgroup */
     do {
-	if ((boundfp=fopen(tempfilename,"r"))==NULL)
-		myerror("Error opening scratch file for read");
+	rewind(boundfp);
 	changes = 0;
 	while (fgets(line,80,boundfp)!=NULL) {
-	    if (sscanf(line,"%"ISYM" %"ISYM" %"FSYM, &g1, &g2, &dens)!=3)
+	    if (sscanf(line,"%" ISYM " %" ISYM " %" FSYM, &g1, &g2, &dens)!=3)
 		myerror("Error reading boundary.");
 	    /* If the density of this boundary and the densestbound of
 	    the other group is higher than a group's densestbound, then
@@ -538,8 +537,8 @@ the idmerge field. */
 		densestboundgroup[g2] = densestboundgroup[g1];
 	    }
 	}
-	fclose(boundfp);
     } while (changes);
+    fclose(boundfp);
  
     /* Now connect the low-density groups to their densest boundaries */
     /* But only if the boundary exceeds densthresh! */
@@ -569,8 +568,6 @@ the idmerge field. */
 		gr->idmerge = -2-gr->idmerge;	/* Keep -1 -> -1 */
 
  
-    /* And delete the tempfile */
-    remove(tempfilename);
     free_vector(gdensity,0,ngroups-1);
     free_vector(densestbound,0,ngroups-1);
     free_ivector(densestboundgroup,0,ngroups-1);
@@ -653,7 +650,7 @@ number, from largest to smallest.  Alter the idmerge field to this new
 numbering, setting any below mingroupsize to -1. */
 /* If fname!=NULL, write a little output file listing the group sizes */
 {
-    FILE *f;
+    FILE *f = NULL;
     int j,k, *order, partingroup, igr, *newnum, nmergedgroups;
     float *gsize;
     Group *c;
@@ -669,9 +666,10 @@ numbering, setting any below mingroupsize to -1. */
  
     for (j=1;j<=s->numlist;j++) {	/* Look through all the particles */
 	igr = s->ntag[j];
-	if (igr>=0)
+	if (igr>=0) {
 	    if (igr<gl->ngroups) gl->list[igr].npart++;
 	    else myerror("Group tag is out of bounds.");
+	}
     }
     /* Now combine these to find the number in the new groups */
     for (j=0;j<nmergedgroups;j++) gsize[j]=0;
@@ -700,12 +698,12 @@ numbering, setting any below mingroupsize to -1. */
  
     /* Output the .size file, if inputed name isn't NULL */
     if (fname!=NULL) {
-	f = fopen(fname,"w");
-	fprintf(f,"%"ISYM"\n%"ISYM"\n%"ISYM"\n", s->numpart, partingroup, gl->nnewgroups);
+	if ((f = fopen(fname,"w")) == NULL) myerror("Error opening size file.");
+	fprintf(f,"%" ISYM "\n%" ISYM "\n%" ISYM "\n", s->numpart, partingroup, gl->nnewgroups);
 	for (j=0;j<gl->nnewgroups;j++)
-	    fprintf(f,"%"ISYM" %"ISYM"\n", j, (int)gsize[order[nmergedgroups-j]-1]);
+	    fprintf(f,"%" ISYM " %" ISYM "\n", j, (int)gsize[order[nmergedgroups-j]-1]);
+	fclose(f);
     }
-    fclose(f);
     free_ivector(order,1,nmergedgroups);
     free_vector(gsize,0,nmergedgroups-1);
     free_ivector(newnum,0,nmergedgroups-1);

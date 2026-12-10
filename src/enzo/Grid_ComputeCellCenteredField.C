@@ -36,14 +36,16 @@ int grid::ComputeCellCenteredField(int Num)
   /* Error Check */
 
   if (InterpolatedField[Num] == NULL) {
-    ENZO_VFAIL("Interpolated field #%"ISYM" does not exist.\n", Num)
+    ENZO_VFAIL("Interpolated field #%" ISYM" does not exist.\n", Num)
   }
 
   /* declarations */
 
-  int i,j,k, index, vc_index, dim, size = 1;
-  int vi[8];
+  int i, j, k, index, dim, size = 1;
+#ifdef TRANSFER
+  int vc_index, vi[8];
   float weight;
+#endif
 
   /* Compute the size of the new grid adds one cell to the active region */
 

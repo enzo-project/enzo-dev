@@ -34,7 +34,7 @@ int grid::AllocateInterpolatedRadiation()
   IdentifyRadiativeTransferFields(kphHINum, gammaNum, kphHeINum, 
 				  kphHeIINum, kdissH2INum, kphHMNum, kdissH2IINum);
 
-  int i,j,k, index, field, dim, vcsize = 1;
+  int i, field, dim, vcsize = 1;
 
   for (dim = 0; dim < GridRank; dim++)
     vcsize *= GridEndIndex[dim] - GridStartIndex[dim] + 2;
@@ -61,15 +61,18 @@ int grid::AllocateInterpolatedRadiation()
 	  rkph = kphHeIINum;
 	break;
       } // ENDSWITCH field
-      if (InterpolatedField[rkph] == NULL && rkph != FieldUndefined)
-	InterpolatedField[rkph] = new float[vcsize];
-      if (InterpolatedField[rgamma] == NULL && rgamma != FieldUndefined)
-	InterpolatedField[rgamma] = new float[vcsize];
-      for (i = 0; i < vcsize; i++)
-	InterpolatedField[rkph][i] = 0.0f;
-      if (rgamma != FieldUndefined)
+      if (rkph != FieldUndefined) {
+	if (InterpolatedField[rkph] == NULL)
+	  InterpolatedField[rkph] = new float[vcsize];
+	for (i = 0; i < vcsize; i++)
+	  InterpolatedField[rkph][i] = 0.0f;
+      }
+      if (rgamma != FieldUndefined) {
+	if (InterpolatedField[rgamma] == NULL)
+	  InterpolatedField[rgamma] = new float[vcsize];
 	for (i = 0; i < vcsize; i++)
 	  InterpolatedField[rgamma][i] = 0.0f;
+      }
 
     } // ENDIF fields to interpolate
 

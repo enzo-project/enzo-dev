@@ -47,11 +47,13 @@ int AssignActiveParticlesToGrids(
     int nParticles, 
     LevelHierarchyEntry *LevelArray[]) 
 {
-  int LevelMax, GlobalLevelMax = -1, SavedGrid, NumberOfGrids = -1, i, level, NumberOfLevelGrids = -1, gridnum;
-  int dim, SavedGridOffProc = -1, ProcessorNumber = -1;
+  int LevelMax, SavedGrid, NumberOfGrids = -1, i, level, NumberOfLevelGrids = -1, gridnum;
+  int dim;
+#ifdef USE_MPI
+  int GlobalLevelMax = -1, SavedGridOffProc = -1;
+#endif
   HierarchyEntry **LevelGrids = NULL;
   FLOAT* pos, pos1[3];
-  float mass;
   
   FLOAT period[3];
   for (dim = 0; dim < 3; dim++) {
@@ -67,19 +69,26 @@ int AssignActiveParticlesToGrids(
       }
     }
     // Find the grid and processor this particle lives on
-    GlobalLevelMax = LevelMax = SavedGrid = SavedGridOffProc = -1;
+    LevelMax = SavedGrid = -1;
+#ifdef USE_MPI
+    GlobalLevelMax = SavedGridOffProc = -1;
+#endif
     for (level = 0; level < MAX_DEPTH_OF_HIERARCHY; level++) {
       NumberOfLevelGrids = GenerateGridArray(LevelArray, level, &LevelGrids);     
       for (gridnum = 0; gridnum < NumberOfLevelGrids; gridnum++) {
         if (LevelGrids[gridnum]->GridData->PointInGrid(pos1) == true) {
+#ifdef USE_MPI
 	      SavedGridOffProc = gridnum;
+#endif
 	      if (LevelGrids[gridnum]->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
 	        if (LevelGrids[gridnum]->GridData->isLocal() == true) { 
 	          SavedGrid = gridnum;
 	          LevelMax = level;
 	        }
 	      }
+#ifdef USE_MPI
           GlobalLevelMax = level;
+#endif
 	    } // if MyProc
 	  } // for gridnum
       delete [] LevelGrids;
@@ -91,11 +100,10 @@ int AssignActiveParticlesToGrids(
     if (NumberOfProcessors == 1) {
       grid* OldGrid = ParticleList[i]->ReturnCurrentGrid();
       int ID = ParticleList[i]->ReturnID();
-      int foundAP = FALSE;
       NumberOfGrids = GenerateGridArray(LevelArray, LevelMax, &LevelGrids); 
 
       if (SavedGrid != -1) {
-        foundAP = OldGrid->RemoveActiveParticle(ID,LevelGrids[SavedGrid]->
+        OldGrid->RemoveActiveParticle(ID,LevelGrids[SavedGrid]->
             GridData->ReturnProcessorNumber());
       }
       if (LevelGrids[SavedGrid]->GridData->AddActiveParticle(
@@ -107,7 +115,7 @@ int AssignActiveParticlesToGrids(
       /* Find the processor which has the maximum value of
 	  LevelMax and assign the particle to the
 	  SavedGrid on that processor.  */
-      struct { Eint32 value; Eint32 rank; } sendbuf, recvbuf;
+      struct { Eint32 value; Eint32 rank; } sendbuf;
       MPI_Comm_rank(MPI_COMM_WORLD, &sendbuf.rank);
       NumberOfGrids = GenerateGridArray(LevelArray, GlobalLevelMax, &LevelGrids); 
       // We're moving it, make sure that the particle position is fixed (if required).

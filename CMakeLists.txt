@@ -1,5 +1,8 @@
 # Root CMakeLists.txt for Enzo
 cmake_minimum_required(VERSION 3.20)
+if (POLICY CMP0144)
+    cmake_policy(SET CMP0144 NEW)
+endif()
 
 project(Enzo LANGUAGES C CXX Fortran)
 
@@ -29,7 +32,10 @@ if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
 endif()
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-literal-suffix -Wno-write-strings")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
+endif()
+if (CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID STREQUAL "Clang")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall")
 endif()
 
 # Include configuration options and preprocessor definitions

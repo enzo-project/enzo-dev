@@ -34,33 +34,28 @@ int grid::FlagCellsToBeRefinedByResistiveLength()
     size *= GridDimension[dim];
   }
 
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, B1Num, B2Num, B3Num;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0,
+    B1Num = 0, B2Num = 0, B3Num = 0;
   if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num,
 				       Vel3Num, TENum, B1Num, B2Num, B3Num) == FAIL) {
     fprintf(stderr, "Error in IdentifyPhysicalQuantities.\n");
     return FAIL;
   }
 
-
-  float denu = 1.0, lenu = 1.0, velu = 1.0, tu, tempu;
+  if (!UseMHD)
+    return 0;
     
   int igrid;
   
-  float rho, eint, etot, vx, vy, vz, v2, p, h, cs, dpdrho, dpde, l_res, 
-    curlBx, curlBy, curlBz, absB2, curlB2;
+  float l_res, curlBx, curlBy, curlBz, absB2, curlB2;
   int xmo, xpo, ymo, ypo, zmo, zpo;
-  FLOAT x, y, z, r;
 
-  int iBx, iBy, iBz;
-  float *Bx, *By, *Bz;
-  if (UseMHD){
-    iBx=FindField(Bfield1, FieldType, NumberOfBaryonFields);
-    iBy=FindField(Bfield2, FieldType, NumberOfBaryonFields);
-    if (GridRank==3) iBz=FindField(Bfield3, FieldType, NumberOfBaryonFields);
-    Bx = BaryonField[iBx];
-    By = BaryonField[iBy];
-    Bz = BaryonField[iBz];
-  }
+  int iBx = FindField(Bfield1, FieldType, NumberOfBaryonFields);
+  int iBy = FindField(Bfield2, FieldType, NumberOfBaryonFields);
+  int iBz = FindField(Bfield3, FieldType, NumberOfBaryonFields);
+  float *Bx = BaryonField[iBx];
+  float *By = BaryonField[iBy];
+  float *Bz = BaryonField[iBz];
 
       
   for (int k = GridStartIndex[2]; k < GridEndIndex[2]; k++) {

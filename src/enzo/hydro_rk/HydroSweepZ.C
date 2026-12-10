@@ -38,7 +38,7 @@ int HydroSweepZ(float **Prim, float **Flux3D, int GridDimension[],
   */
 {
 
-  int i, j, k, m, iflux, igrid;
+  int i, j, k, iflux, igrid;
   int idual = (DualEnergyFormalism) ? 1 : 0;
   float *FluxLine[NEQ_HYDRO+NSpecies+NColor];
   float *Prim1[NEQ_HYDRO+NSpecies+NColor-idual];
@@ -70,7 +70,7 @@ int HydroSweepZ(float **Prim, float **Flux3D, int GridDimension[],
     colors[field] = new float[Zactivesize+1];
   }
 
-  float etot, vx, vy, vz, v2, p;
+  float etot, vx, vy, vz, v2, p = 0.0;
   for (j = 0; j < Yactivesize; j++) {
     for (i = 0; i < Xactivesize; i++) {
 

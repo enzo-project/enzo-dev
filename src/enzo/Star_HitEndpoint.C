@@ -83,8 +83,8 @@ int Star::HitEndpoint(FLOAT Time)
       result = NO_DEATH;
 
     if (debug)
-      printf("HitEndpoint[%"ISYM"]: type = %"ISYM", mass = %"GOUTSYM", result = %"ISYM", feedback = %"ISYM", Time = %"PSYM"/%"PSYM"\n",
-	     this->Identifier, this->type, this->Mass, result, this->FeedbackFlag, Time,
+      printf("HitEndpoint[%" PISYM "]: type = %" ISYM ", mass = %" GOUTSYM ", result = %" ISYM ", feedback = %" ISYM ", Time = %" PSYM "/%" FSYM "\n",
+	     this->Identifier, this->type, (FLOAT) this->Mass, result, this->FeedbackFlag, Time,
 	     this->BirthTime+this->LifeTime);
 
     break;

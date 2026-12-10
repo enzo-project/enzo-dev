@@ -39,11 +39,13 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
   /* declarations */
 
-  int dim, i, j, k,l, m, n, field, sphere, size, igrid, activesize;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum,  kphHINum, gammaNum, kphHeINum,
-    kphHeIINum, kdissH2INum, RPresNum1, RPresNum2, RPresNum3;
-  int ColourNum;
+  int dim, i, j, k, l, n, size, igrid, activesize;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
+#ifdef TRANSFER
+  int kphHINum = 0, gammaNum = 0, kphHeINum = 0,
+    kphHeIINum = 0, kdissH2INum = 0, RPresNum1 = 0, RPresNum2 = 0, RPresNum3 = 0;
+#endif
 
   NumberOfBaryonFields = 0;
   FieldType[NumberOfBaryonFields++] = Density;
@@ -119,7 +121,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   }
 #endif
 
-  int idrivex, idrivey, idrivez;
+  int idrivex = 0, idrivey = 0, idrivez = 0;
   if (UseDrivingField) {
     idrivex = NumberOfBaryonFields;
     idrivey = idrivex + 1;
@@ -142,9 +144,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   if (UsePhysicalUnit)
     GetUnits(&DensityUnits, &LengthUnits, &TemperatureUnits, &TimeUnits, &VelocityUnits, Time);
   double MassUnits = DensityUnits*pow(LengthUnits,3);
-  printf("Mass Units = %"GSYM" \n",MassUnits);
-  printf("Time Units = %"GSYM" \n",TimeUnits);
-  printf("Density Units = %"GSYM" \n",DensityUnits);
+  printf("Mass Units = %g \n",MassUnits);
+  printf("Time Units = %g \n",TimeUnits);
+  printf("Density Units = %g \n",DensityUnits);
 
   GravitationalConstant = 4.0*pi*GravConst*MassUnits*pow(TimeUnits,2)/pow(LengthUnits,3);
 
@@ -173,8 +175,8 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   }
 #endif
   
-  float *TurbulenceVelocity[3], *DrivingField[3];
-  float CloudInternalEnergy, CloudPressure;
+  float *TurbulenceVelocity[3] = {NULL, NULL, NULL}, *DrivingField[3] = {NULL, NULL, NULL};
+  float CloudInternalEnergy = 0.0, CloudPressure = 0.0;
   activesize = 1;
   for (dim = 0; dim < GridRank; dim++) {
     activesize *= (GridDimension[dim] - 2*NumberOfGhostZones);
@@ -208,9 +210,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     } */
 
   /* Cloud center is box center. */
-  FLOAT xc = 0.5, yc = 0.5, zc = 0.5, xpos, ypos, zpos,
-    cosphi, sinphi, x, y, z, r;
-  FLOAT costheta = cos(17.5*M_PI/180.0), sintheta = sin(17.5*M_PI/180);
+  FLOAT xc = 0.5, yc = 0.5, zc = 0.5, xpos, ypos, x, y, z, r;
   float Density, eint, Velx, Vely, Velz;
   n = 0;
   for (k = 0; k < GridDimension[2]; k++) {
@@ -225,11 +225,8 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
 	xpos = x - xc;
 	ypos = y - yc;
-	zpos = z - zc;
 
 	/* compute the azimuthal angle */
-	cosphi = xpos/sqrt(xpos*xpos+ypos*ypos);
-	sinphi = ypos/sqrt(xpos*xpos+ypos*ypos);
 
 	Velx = Vely = Velz = 0.0;
 
@@ -428,7 +425,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
   if (SetTurbulence) {
 
-    float k1, k2, dk;
+    float k1 = 0.0, k2 = 0.0, dk = 0.0;
     if (CloudType == 0) {
       k1 = 2.0;
       k2 = 10.0;
@@ -453,7 +450,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     if (CloudType == 4 || CloudType == 6) {
       k1 = 2.0;
       k2 = min(34.0, int(GridDimension[0]/10));
-      printf("                GridDimension[0] = %"ISYM"\n",GridDimension[0] );
+      printf("                GridDimension[0] = %" ISYM "\n",GridDimension[0] );
       dk = max(1.0,int((k2-k1)/10));
     }
     if (CloudType == 7) {
@@ -480,7 +477,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     float VelocityNormalization = 1;
 // for level > 0 grids the CloudMachNumber passed in is actuall the Velocity normalization factor
   if (level > 0) VelocityNormalization = CloudMachNumber; 
-  printf("Cloud Mach Number = %"GSYM" \n",CloudMachNumber);
+  printf("Cloud Mach Number = %g \n",CloudMachNumber);
   for (i = 0; i < 3; i++) {
     for (n = 0; n < activesize; n++) {
       TurbulenceVelocity[i][n] *= VelocityNormalization;
@@ -581,7 +578,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
       }
     }
     */
-    //printf("Grid_TubInit: Mass = %"FSYM"\n",Mass);
+    //printf("Grid_TubInit: Mass = %" FSYM"\n",Mass);
     /* VelRMS /= Mass;
     double t_ff = sqrt(32.0/(3.0*M_PI*CloudDensity));
     double NormFactor = CloudMachNumber * CloudSoundSpeed / VelRMS / t_ff;
@@ -631,7 +628,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     NumberOfStars = 1;    
     NumberOfParticleAttributes = 3;
     //    MaximumParticleNumber = 1;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
 
     ParticleMass[0] = den_p;
@@ -648,11 +647,13 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     ParticleAttribute[1][0] = t_dyn;
     ParticleAttribute[2][0] = mass_p;
 
+#ifdef WINDS
     if (StellarWindFeedback) {
       ParticleAttribute[3][0] = 1.0;  
       ParticleAttribute[4][0] = 0.0;
       ParticleAttribute[5][0] = 0.0;
     }
+#endif
 
     for (i = 0; i< MAX_DIMENSION+1; i++){
       ParticleAcceleration[i] = NULL;
@@ -669,21 +670,18 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
     printf("Adding Sink Particles. \n");
     NumberOfParticleAttributes = 3;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
 
     //    double mass_p = 20.0*1.989e33;
     double mass_m = 3.415*1.989e33; //Mass of massive stars
-    double mass_s = 0.01*1.989e33; //Mass of small stars
     mass_m /= MassUnits;
-    mass_s /= MassUnits;
     double dx = CellWidth[0][0];
     double den_m = mass_m / pow(dx,3);
-    double den_s = mass_s / pow(dx,3);
     double t_dyn_m = sqrt(3*M_PI/(6.672e-8*den_m*DensityUnits));
-    double t_dyn_s = sqrt(3*M_PI/(6.672e-8*den_s*DensityUnits));
     t_dyn_m /= TimeUnits;
-    t_dyn_s /= TimeUnits;
     double dxm = dx / pow(RefineBy, MaximumRefinementLevel);
 
     //    MaximumParticleNumber = 1;
@@ -693,7 +691,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
       for (j=0; j<4; j++){
 	for (i=0; i<4; i++){
 	  l = i+4*j+16*k;
-	  printf("Creating particle %i \n",l);
+	  printf("Creating particle %" ISYM " \n",l);
 	  ParticleMass[l] = den_m;
 	  ParticleNumber[l] = l;
 	  ParticleType[l] = PARTICLE_TYPE_MUST_REFINE;
@@ -711,17 +709,19 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 	  ParticleAttribute[1][l] = t_dyn_m; // t_dyn
 	  ParticleAttribute[2][l] = mass_m;
 
+#ifdef WINDS
 	  if (StellarWindFeedback) {
 	    ParticleAttribute[3][l] = 1.0;  
 	    ParticleAttribute[4][l] = 0.0;
 	    ParticleAttribute[5][l] = 0.0;
 	  }
+#endif
 	  /*for (m = 0; m< MAX_DIMENSION+1; m++){
 	    ParticleAcceleration[m][l] = NULL;
 	    }*/
 
 	  this->ClearParticleAccelerations();
-	  printf("Completed particle %i, position %g,%g,%g \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
+	  printf("Completed particle %" ISYM ", position %" GOUTSYM ",%" GOUTSYM ",%" GOUTSYM " \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
 	  //printf("Domain Right Edge = %g %g %g, dx = %g\n",DomainRightEdge[0],DomainRightEdge[1],DomainRightEdge[2],dx);
 	}
       }
@@ -736,7 +736,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
     printf("Adding Dummy Sink Particles. \n");
     NumberOfParticleAttributes = 3;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
 
     //    double mass_p = 20.0*1.989e33;
@@ -744,15 +746,12 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     mass_m /= MassUnits;
     double dx = CellWidth[0][0];
     double den_m = mass_m / pow(dx,3);
-    double t_dyn_m = sqrt(3*M_PI/(6.672e-8*den_m*DensityUnits));
-    t_dyn_m /= TimeUnits;
-    double dxm = dx / pow(RefineBy, MaximumRefinementLevel);
 
     for (k=0; k<4; k++){
       for (j=0; j<4; j++){
 	for (i=0; i<4; i++){
 	  l = i+4*j+16*k;
-	  printf("Creating particle %i \n",l);
+	  printf("Creating particle %" ISYM " \n",l);
 	  ParticleMass[l] = den_m;
 	  ParticleNumber[l] = l;
 	  ParticleType[l] = PARTICLE_TYPE_MUST_REFINE;
@@ -770,17 +769,19 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 	  ParticleAttribute[1][l] = 0.0; //t_dyn_m; // t_dyn
 	  ParticleAttribute[2][l] = mass_m;
 
+#ifdef WINDS
 	  if (StellarWindFeedback) {
 	    ParticleAttribute[3][l] = 1.0;  
 	    ParticleAttribute[4][l] = 0.0;
 	    ParticleAttribute[5][l] = 0.0;
 	  }
+#endif
 	  /*for (m = 0; m< MAX_DIMENSION+1; m++){
 	    ParticleAcceleration[m][l] = NULL;
 	    }*/
 
 	  this->ClearParticleAccelerations();
-	  printf("Completed particle %i, position %g,%g,%g \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
+	  printf("Completed particle %" ISYM ", position %" GOUTSYM ",%" GOUTSYM ",%" GOUTSYM " \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
 	  //printf("Domain Right Edge = %g %g %g, dx = %g\n",DomainRightEdge[0],DomainRightEdge[1],DomainRightEdge[2],dx);
 	}
       }
@@ -791,9 +792,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
 
 
-  /*  printf("XXX PutSinkParticle = %"ISYM"\n", PutSinkParticle);
+  /*  printf("XXX PutSinkParticle = %" ISYM"\n", PutSinkParticle);
   int PutSinkParticle = 0;
-  printf("XXX PutSinkParticle = %"ISYM"\n", PutSinkParticle);
+  printf("XXX PutSinkParticle = %" ISYM"\n", PutSinkParticle);
   if (PutSinkParticle == 1 && level == 0) {
     NumberOfParticleAttributes = 6;
     double mass_p = 1.1*1.989e33;
@@ -826,7 +827,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     ParticleAttribute[0][0] = 0.0; // creation time    
     ParticleAttribute[1][0] = t_dyn; // dynamical time                                                                
     ParticleAttribute[2][0] = mass_p; //                                                                                 
-    printf("XXX Sink Particle in, NumberOfParticles = %"ISYM" \n",NumberOfParticles);
+    printf("XXX Sink Particle in, NumberOfParticles = %" ISYM" \n",NumberOfParticles);
     }*/
 
 
@@ -837,10 +838,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     mass_p /= MassUnits;
     double dx = CellWidth[0][0];
     double den_p = mass_p / pow(dx,3);
-    double t_dyn = sqrt(3*M_PI/(6.672e-8*den_p*DensityUnits));
-    t_dyn /= TimeUnits;
 
-    double dxm = dx / pow(2.0, MaximumRefinementLevel);
 
     NumberOfParticles = 4;
     NumberOfStars = 4;

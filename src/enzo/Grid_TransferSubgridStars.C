@@ -40,8 +40,8 @@ int grid::TransferSubgridStars(grid* Subgrids[], int NumberOfSubgrids,
  
   /* Declarations. */
 
-  int i, j, index, dim, n1, grid, proc;
-  int i0, j0, k0;
+  int i, index, dim, n1, proc;
+  int i0 = 0, j0 = 0, k0 = 0;
   Star *cstar, *MoveStar;
 
   /* ----------------------------------------------------------------- */
@@ -114,7 +114,7 @@ int grid::TransferSubgridStars(grid* Subgrids[], int NumberOfSubgrids,
 	NumberToMove[proc]++;
       }
       if (subgrid[i] < -1 || subgrid[i] > NumberOfSubgrids-1) {
-	ENZO_VFAIL("star subgrid (%"ISYM"/%"ISYM") out of range\n", 
+	ENZO_VFAIL("star subgrid (%" ISYM"/%" ISYM") out of range\n", 
 		subgrid[i], NumberOfSubgrids)
       }
       

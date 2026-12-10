@@ -35,14 +35,15 @@ int grid::CoolingTestInitializeGrid()
 {
   /* declarations */
 
-  int dim, i, j, k, size, GCM, index;
+  int dim, i, j, k, size, index;
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum, MetalNum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0,
+      DINum = 0, DIINum = 0, HDINum = 0, MetalNum = 0;
 
-  int ExtraField[2];
+  int ExtraField[2] = {0, 0};
 
-  float HNumberDensity, HNumberDensitySlope, metallicitySlope, temperatureSlope;
+  float HNumberDensitySlope, metallicitySlope, temperatureSlope;
   float mu;
 
   /* create fields */
@@ -59,7 +60,6 @@ int grid::CoolingTestInitializeGrid()
   if (GridRank > 2)
     FieldType[NumberOfBaryonFields++] = Velocity3;
 
-  int colorfields = NumberOfBaryonFields;
 
   // Enzo's standard multispecies (primordial chemistry - H, D, He)
   if (TestProblemData.MultiSpecies) {

@@ -36,9 +36,7 @@ void ActiveParticleFindAll(
     int ActiveParticleIDToFind, 
     ActiveParticleList<ActiveParticleType>& GlobalList)
 {
-  int i, level, type, ap_id, GridNum, LocalNumberOfActiveParticles, proc, 
-    buffer_size, LocalNumberOfActiveParticlesOnThisLevel, element_size, count, 
-    offset;
+  int i, level, type, ap_id, GridNum, LocalNumberOfActiveParticles, LocalNumberOfActiveParticlesOnThisLevel, offset;
   ActiveParticleList<ActiveParticleType> LocalActiveParticlesOfThisType, 
     LocalActiveParticlesOnThisLevel, ParticlesOnThisProc;
 
@@ -161,15 +159,15 @@ void ActiveParticleFindAll(
     
     if (*GlobalNumberOfActiveParticles > 0) {
 
-      Eint32 *displace = new Eint32[NumberOfProcessors];
-      Eint32 *all_buffer_sizes = new Eint32[NumberOfProcessors];
-
       GlobalList.reserve(*GlobalNumberOfActiveParticles);
 
       if (NumberOfProcessors > 1) {
 	
 #ifdef USE_MPI
 	/* Construct the MPI packed  buffer from the list of local particles*/
+	int proc, element_size, count;
+	Eint32 *displace = new Eint32[NumberOfProcessors];
+	Eint32 *all_buffer_sizes = new Eint32[NumberOfProcessors];
 	Eint32 total_buffer_size=0, local_buffer_size, position = 0;
 	char *send_buffer = NULL, *recv_buffer = NULL;
 	element_size = ap_info->ReturnElementSize();

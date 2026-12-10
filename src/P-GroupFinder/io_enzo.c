@@ -30,11 +30,6 @@ int **mark = NULL;
 void enzoLoadPositions (char *fname, int files)
 {
 
-  FILE 		*fptr;
-  MPI_Status 	 status;
-  char 		 buf[200], buf1[200], line[200];
-  char          *filename[MAXFILES];
-  char           dummy_str[MAX_FILE_LENGTH];
   int            i, TotalLocal, TotalRecv, ptype_size;
   int           *Nslab_recv, *disp_recv, *disp_local;
 
@@ -235,7 +230,7 @@ int enzoFindFiles (char *fname)
   fclose(fptr);
 
   if (ThisTask == 0)
-    fprintf(stdout, "Grids = %ld, NumPart = %"PISYM"\n", NumFiles, NumPart);
+    fprintf(stdout, "Grids = %ld, NumPart = %" PISYM "\n", NumFiles, NumPart);
 
   // Reduce NpartInGrids array from MAXFILES to NumFiles
   NpartInGrids = (int *) realloc(NpartInGrids, NumFiles * sizeof(int));
@@ -249,23 +244,26 @@ int enzoFindFiles (char *fname)
 void enzoCountLocalParticles (char *fname, int files)
 {
 
-  FILE 		*fd, *fptr;
-  char 	 	 buf[200], buf1[200], line[200];
-  char          *filename[MAXFILES];
+  FILE 		*fptr;
+  char 	 	 buf[200], line[200];
+#ifdef USE_HDF5
+  char          *filename[MAXFILES] = {NULL};
   char           dummy_str[MAX_FILE_LENGTH];
+#endif
   int 	 	 i, j, dim, dummy, grid, filecount_local;
   int 	 	 n, slab, TotalLocal, PbufPlace, ptype_size;
   long long      LocalSize;
-  PINT 		*id;
+  PINT 		*id = NULL;
   int           *inside, *level;
-  int            GridsInside, startIndex, endIndex;
+  int            GridsInside, startIndex = 0, endIndex = 0;
   float          GridLeftEdge[3], GridRightEdge[3];
-  float		 cellWidth, rootCellWidth;
+  float		 cellWidth, rootCellWidth = 0.0f;
   float          ln2 = log(2.0);
-  double 	*pos[3];
-  float         *vel[3], *mass;
-  int           *ptype;
+  double 	*pos[3] = {NULL, NULL, NULL};
+  float         *vel[3] = {NULL, NULL, NULL}, *mass = NULL;
+  int           *ptype = NULL;
 
+#if defined(USE_HDF4) || defined(USE_HDF5)
   // Particle HDF labels
   char *ParticlePositionLabel[] = 
     {"particle_position_x", "particle_position_y", "particle_position_z"};
@@ -274,6 +272,7 @@ void enzoCountLocalParticles (char *fname, int files)
   char *ParticleMassLabel = "particle_mass";
   char *ParticleIDLabel = "particle_index";
   char *ParticleTypeLabel = "particle_type";
+#endif
 
   // HDF variables
 #ifdef USE_HDF4
@@ -353,8 +352,10 @@ void enzoCountLocalParticles (char *fname, int files)
 			 GridRightEdge[dim] <= rightEdge[dim]);
     }
 
+#ifdef USE_HDF5
     if (sscanf(line, "ParticleFileName = %s", dummy_str) == 1)
       strcpy(filename[grid], dummy_str);
+#endif
 
   }
 

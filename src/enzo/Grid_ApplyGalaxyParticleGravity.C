@@ -52,14 +52,12 @@ int grid::ApplyGalaxyParticleGravity(ActiveParticleType** ThisParticle){
 
   int SNColourNum, MetalNum, MBHColourNum, Galaxy1ColourNum, Galaxy2ColourNum,
     MetalIaNum, MetalIINum;
-  int MetallicityField = FALSE;
 
   if (this->IdentifyColourFields(SNColourNum, MetalNum, MetalIaNum,
                                  MetalIINum, MBHColourNum, 
                                  Galaxy1ColourNum, Galaxy2ColourNum) == FAIL) {
     ENZO_FAIL("Error in grid->IdentifyColourFields.\n");
   }
-  MetallicityField = (MetalNum > 0) ? TRUE : FALSE;
 
   int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
   if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num,
@@ -70,12 +68,12 @@ int grid::ApplyGalaxyParticleGravity(ActiveParticleType** ThisParticle){
   rad2dx = (rad + dx) * (rad + dx);
   
   printf("I would be applying gravity to this grid:\n");
-  printf("%f %f %f : %f %f %f\n", GravitatingMassFieldLeftEdge[0],
+  printf("%" PSYM " %" PSYM " %" PSYM " : %" PSYM " %" PSYM " %" PSYM "\n", GravitatingMassFieldLeftEdge[0],
     GravitatingMassFieldLeftEdge[1], GravitatingMassFieldLeftEdge[2],
     GravitatingMassFieldLeftEdge[0] + GravitatingMassFieldDimension[0]* GravitatingMassFieldCellSize,
     GravitatingMassFieldLeftEdge[1] + GravitatingMassFieldDimension[1]* GravitatingMassFieldCellSize,
     GravitatingMassFieldLeftEdge[2] + GravitatingMassFieldDimension[2]* GravitatingMassFieldCellSize);
-//   printf("%d %d %d : %d %d %d\n", this->GridStartIndex[0], this->GridStartIndex[1],
+//   printf("%" ISYM " %" ISYM " %" ISYM " : %" ISYM " %" ISYM " %" ISYM "\n", this->GridStartIndex[0], this->GridStartIndex[1],
 //     this->GridStartIndex[2], this->GridEndIndex[0], this->GridEndIndex[1],
 //     this->GridEndIndex[2]);
 //   printf("%f %f %f\n", this->CellLeftEdge[0][3] + 0.5*this->CellWidth[0][3],

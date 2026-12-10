@@ -67,7 +67,7 @@ int PrepareIsolatedGreensFunction(region *GreensFunction, int proc,
 
   /* Return if this is not our processor. */
 
-  //  fprintf(stderr, "%"ISYM" %"ISYM" %"ISYM" %"ISYM" %"ISYM"\n", proc, MyProcessorNumber, GreensFunction->RegionDim[0], GreensFunction->RegionDim[1], GreensFunction->RegionDim[2]);
+  //  fprintf(stderr, "%" ISYM" %" ISYM" %" ISYM" %" ISYM" %" ISYM"\n", proc, MyProcessorNumber, GreensFunction->RegionDim[0], GreensFunction->RegionDim[1], GreensFunction->RegionDim[2]);
   if (proc != MyProcessorNumber)
     return SUCCESS;
 
@@ -91,7 +91,7 @@ int PrepareIsolatedGreensFunction(region *GreensFunction, int proc,
 
   /* Set the constant to be used. */
 
-  float GravConst_factor;
+  float GravConst_factor = 0.0;
   if (GridRank == 3) 
     GravConst_factor = -GravitationalConstant*RealCellVolume/(4.0*pi);
   if (GridRank == 2)

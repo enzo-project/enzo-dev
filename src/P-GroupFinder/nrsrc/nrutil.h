@@ -8,43 +8,35 @@
 #ifndef _NR_UTILS_H_
 #define _NR_UTILS_H_
 
-static float sqrarg;
-#define SQR(a) ((sqrarg=(a)) == 0.0 ? 0.0 : sqrarg*sqrarg)
+static inline float nr_sqr(float a) { return a == 0.0f ? 0.0f : a * a; }
+#define SQR(a) nr_sqr(a)
 
-static double dsqrarg;
-#define DSQR(a) ((dsqrarg=(a)) == 0.0 ? 0.0 : dsqrarg*dsqrarg)
+static inline double nr_dsqr(double a) { return a == 0.0 ? 0.0 : a * a; }
+#define DSQR(a) nr_dsqr(a)
 
-static double dmaxarg1,dmaxarg2;
-#define DMAX(a,b) (dmaxarg1=(a),dmaxarg2=(b),(dmaxarg1) > (dmaxarg2) ?\
-        (dmaxarg1) : (dmaxarg2))
+static inline double nr_dmax(double a, double b) { return a > b ? a : b; }
+#define DMAX(a,b) nr_dmax((a), (b))
 
-static double dminarg1,dminarg2;
-#define DMIN(a,b) (dminarg1=(a),dminarg2=(b),(dminarg1) < (dminarg2) ?\
-        (dminarg1) : (dminarg2))
+static inline double nr_dmin(double a, double b) { return a < b ? a : b; }
+#define DMIN(a,b) nr_dmin((a), (b))
 
-static float maxarg1,maxarg2;
-#define FMAX(a,b) (maxarg1=(a),maxarg2=(b),(maxarg1) > (maxarg2) ?\
-        (maxarg1) : (maxarg2))
+static inline float nr_fmax(float a, float b) { return a > b ? a : b; }
+#define FMAX(a,b) nr_fmax((a), (b))
 
-static float minarg1,minarg2;
-#define FMIN(a,b) (minarg1=(a),minarg2=(b),(minarg1) < (minarg2) ?\
-        (minarg1) : (minarg2))
+static inline float nr_fmin(float a, float b) { return a < b ? a : b; }
+#define FMIN(a,b) nr_fmin((a), (b))
 
-static long lmaxarg1,lmaxarg2;
-#define LMAX(a,b) (lmaxarg1=(a),lmaxarg2=(b),(lmaxarg1) > (lmaxarg2) ?\
-        (lmaxarg1) : (lmaxarg2))
+static inline long nr_lmax(long a, long b) { return a > b ? a : b; }
+#define LMAX(a,b) nr_lmax((a), (b))
 
-static long lminarg1,lminarg2;
-#define LMIN(a,b) (lminarg1=(a),lminarg2=(b),(lminarg1) < (lminarg2) ?\
-        (lminarg1) : (lminarg2))
+static inline long nr_lmin(long a, long b) { return a < b ? a : b; }
+#define LMIN(a,b) nr_lmin((a), (b))
 
-static int imaxarg1,imaxarg2;
-#define IMAX(a,b) (imaxarg1=(a),imaxarg2=(b),(imaxarg1) > (imaxarg2) ?\
-        (imaxarg1) : (imaxarg2))
+static inline int nr_imax(int a, int b) { return a > b ? a : b; }
+#define IMAX(a,b) nr_imax((a), (b))
 
-static int iminarg1,iminarg2;
-#define IMIN(a,b) (iminarg1=(a),iminarg2=(b),(iminarg1) < (iminarg2) ?\
-        (iminarg1) : (iminarg2))
+static inline int nr_imin(int a, int b) { return a < b ? a : b; }
+#define IMIN(a,b) nr_imin((a), (b))
 
 #define SIGN(a,b) ((b) >= 0.0 ? fabs(a) : -fabs(a))
 

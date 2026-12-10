@@ -65,7 +65,7 @@ int InexactNewtonSolver::Solve(NonlinearProblemABC *prob, EnzoVector *x)
 //   if (debug)  printf("Entering InexactNewtonSolver::Solve routine\n");
 
   // local variable (for convergence test)
-  float normscale, fnormtest;
+  float normscale = 1.0, fnormtest = 0.0;
 
   // get initial nonlinear residual and norm
   if (prob->nlresid(fvec, x) != SUCCESS) {
@@ -91,6 +91,7 @@ int InexactNewtonSolver::Solve(NonlinearProblemABC *prob, EnzoVector *x)
   else if (NtolNorm == 5)  fnormtest = (fvec->infnorm())/(x->infnorm());
   else if (NtolNorm == 6)  fnormtest = fnorm/normscale;
   else if (NtolNorm == 7)  fnormtest = (fvec->infnorm())/normscale;
+  else                     fnormtest = fnorm;
 
 #ifdef USE_MPI
   MPI_Barrier(MPI_COMM_WORLD);
@@ -103,7 +104,7 @@ int InexactNewtonSolver::Solve(NonlinearProblemABC *prob, EnzoVector *x)
     
       if (debug) {
 	printf("  -----------------------------------------------------------------------\n");	
-	printf("   Newton iteration %"ISYM", ||f|| = %g (tol = %g)\n",
+	printf("   Newton iteration %" ISYM", ||f|| = %g (tol = %g)\n",
 	       Niters,fnormtest,Ntol);
 	printf("  -----------------------------------------------------------------------\n");	
       }
@@ -191,7 +192,7 @@ int InexactNewtonSolver::Solve(NonlinearProblemABC *prob, EnzoVector *x)
   // output final residual and return
   if (debug) {
     printf("  -----------------------------------------------------------------------\n");
-    printf("   Final Newton residual: %i iters, ||f|| = %g (tol = %g)\n", 
+    printf("   Final Newton residual: %d iters, ||f|| = %g (tol = %g)\n", 
 	   Eint32(Niters), fnormtest, Ntol);
     printf("  =======================================================================\n");
   }

@@ -39,7 +39,7 @@
  */
 void grid::SGS_AddEMF_nonlinear_compressive(float **EMF) {
     if (debug1)
-        printf("[%"ISYM"] grid::SGS_AddEMF_nonlinear_compressive start\n",MyProcessorNumber);
+        printf("[%" ISYM"] grid::SGS_AddEMF_nonlinear_compressive start\n",MyProcessorNumber);
 
     int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
     int B1Num, B2Num, B3Num, PhiNum;
@@ -65,12 +65,10 @@ void grid::SGS_AddEMF_nonlinear_compressive(float **EMF) {
         Bz  = BaryonField[B3Num];
     }
 
-    int size = 1;
     int StartIndex[MAX_DIMENSION];
     int EndIndex[MAX_DIMENSION];
 
     for (int dim = 0; dim < MAX_DIMENSION; dim++) {
-        size *= GridDimension[dim];
 
         /* we need the EMF in the first ghost zone as well
          * as we'll take another derivative later on */
@@ -139,7 +137,7 @@ void grid::SGS_AddEMF_nonlinear_compressive(float **EMF) {
  */
 void grid::SGS_AddEMF_eddy_resistivity(float **EMF) {
     if (debug1)
-        printf("[%"ISYM"] grid::SGS_AddEMF_eddy_resistivity start\n",MyProcessorNumber);
+        printf("[%" ISYM"] grid::SGS_AddEMF_eddy_resistivity start\n",MyProcessorNumber);
 
     int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
     int B1Num, B2Num, B3Num, PhiNum;
@@ -158,12 +156,10 @@ void grid::SGS_AddEMF_eddy_resistivity(float **EMF) {
         rho = BaryonField[DensNum];
     }
 
-    int size = 1;
     int StartIndex[MAX_DIMENSION];
     int EndIndex[MAX_DIMENSION];
 
     for (int dim = 0; dim < MAX_DIMENSION; dim++) {
-        size *= GridDimension[dim];
 
         /* we need the EMF in the first ghost zone as well
          * as we'll take another derivative later on */
@@ -226,14 +222,12 @@ void grid::SGS_AddEMF_eddy_resistivity(float **EMF) {
  */
 void grid::SGS_AddEMF_scale_similarity(float **EMF) {
     if (debug1)
-        printf("[%"ISYM"] grid::SGS_AddEMF_scale_similarity start\n",MyProcessorNumber);
+        printf("[%" ISYM"] grid::SGS_AddEMF_scale_similarity start\n",MyProcessorNumber);
 
-    int size = 1;
     int StartIndex[MAX_DIMENSION];
     int EndIndex[MAX_DIMENSION];
 
     for (int dim = 0; dim < MAX_DIMENSION; dim++) {
-        size *= GridDimension[dim];
 
         /* we need the EMF in the first ghost zone as well
          * as we'll take another derivative later on */
@@ -278,7 +272,7 @@ int grid::SGS_AddEMFTerms(float **dU) {
         return SUCCESS;
 
     if (debug1)
-        printf("[%"ISYM"] grid::SGS_AddEMFTerms start\n",MyProcessorNumber);
+        printf("[%" ISYM"] grid::SGS_AddEMFTerms start\n",MyProcessorNumber);
 
     int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
     int B1Num, B2Num, B3Num, PhiNum;
@@ -312,7 +306,7 @@ int grid::SGS_AddEMFTerms(float **dU) {
 
     int n = 0;
     int igrid, ip1, im1, jp1, jm1, kp1, km1;
-    float BxIncr,ByIncr,BzIncr,EtotIncr;
+    float BxIncr = 0., ByIncr = 0., BzIncr = 0., EtotIncr = 0.;
 
     float facX = 1. / (2. * CellWidth[0][0]);
     float facY = 1. / (2. * CellWidth[1][0]);
@@ -347,7 +341,7 @@ int grid::SGS_AddEMFTerms(float **dU) {
             }
 
     if (debug1)
-        printf("[%"ISYM"] grid::SGS_AddEMFTerms end, last incr: %"FSYM" %"FSYM" %"FSYM" %"FSYM"\n",
+        printf("[%" ISYM"] grid::SGS_AddEMFTerms end, last incr: %" FSYM" %" FSYM" %" FSYM" %" FSYM"\n",
                 MyProcessorNumber,BxIncr,ByIncr,BzIncr,EtotIncr);
 
     for (int dim = 0; dim < MAX_DIMENSION; dim++) {

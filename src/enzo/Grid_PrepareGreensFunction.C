@@ -39,7 +39,7 @@ int grid::PrepareGreensFunction()
   }
  
   if (GravityBoundaryType != TopGridPeriodic) {
-    ENZO_VFAIL("GravityBoundaryType %"ISYM" not supported.\n",
+    ENZO_VFAIL("GravityBoundaryType %" ISYM " not supported.\n",
 	    GravityBoundaryType)
   }
  
@@ -53,7 +53,7 @@ int grid::PrepareGreensFunction()
  
   /* Set the constant to be used. */
  
-  float GravConst_factor;
+  float GravConst_factor = 0.0;
   if (GridRank == 3)
     GravConst_factor = -GravitationalConstant/(4.0*pi);
   if (GridRank == 2)

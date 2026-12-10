@@ -44,7 +44,7 @@ int grid::AddMagneticSupernovaeToList()
   float random_u, random_v, random_phi, random_theta, phi_x, phi_y, phi_z;
   float sn_birthtime, sn_duration, sn_radius, sn_energy, star_birthtime, star_lifetime;
 
-  float DensityUnits, LengthUnits, TemperatureUnits, TimeUnits, VelocityUnits, EnergyUnits;
+  float DensityUnits, LengthUnits, TemperatureUnits, TimeUnits, VelocityUnits;
   double  MassUnits;
   if (GetUnits(&DensityUnits, &LengthUnits,&TemperatureUnits, &TimeUnits,
                &VelocityUnits, &MassUnits, Time) == FAIL){
@@ -72,7 +72,7 @@ int grid::AddMagneticSupernovaeToList()
     sn_radius = MagneticSupernovaRadius * pc_cm / LengthUnits;
     if(sn_radius < 1.5 * this->CellWidth[0][0]){
       printf("WARNING: Magnetic supernova feedback radius is less than the recommended minimum of 1.5 x CellWidth\n"); 
-      printf("Current CellWidth = %e pc \n", this->CellWidth[0][0] * LengthUnits / pc_cm);
+      printf("Current CellWidth = %" GOUTSYM " pc \n", this->CellWidth[0][0] * LengthUnits / pc_cm);
     }
    
   }

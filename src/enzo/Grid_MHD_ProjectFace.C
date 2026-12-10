@@ -66,10 +66,10 @@ int grid::MHD_ProjectFace(grid &ParentGrid,
   //Variables
   //
 
-  int i, j, k, dim, field, One = 1, Zero = 0, skipi, skipj, skipk;
+  int i, j, k, dim, field, skipi, skipj, skipk;
   int SkipShift=FALSE, ThisIsAFaceProjection;
   int shift[3];
-  int SendField;
+  int SendField = INT_UNDEFINED;
   int ParentStartIndex[MAX_DIMENSION], ParentDim[MAX_DIMENSION],
     ParentEndIndex[MAX_DIMENSION];
   int Refinement[MAX_DIMENSION], Dim[MAX_DIMENSION];
@@ -338,7 +338,7 @@ int grid::MHD_ProjectFace(grid &ParentGrid,
 
 	      if(ParentGrid.ProcessorNumber != MyProcessorNumber ){
 		if(ParentGrid.ElectricField[field] != NULL ){
-		  delete ParentGrid.ElectricField[field];
+		  delete [] ParentGrid.ElectricField[field];
 		}
 		ParentGrid.ElectricField[field]=new float[ MHDeParentSize[field] ];
 		for(i=0;i<MHDeParentSize[field];i++)
@@ -435,7 +435,7 @@ int grid::MHD_ProjectFace(grid &ParentGrid,
 		
 		//allocate new (if different procs)
 		if( ParentGrid.ProcessorNumber != MyProcessorNumber) {
-		  delete ParentGrid.MagneticField[field];
+		  delete [] ParentGrid.MagneticField[field];
 		  ParentGrid.MagneticField[field] = new float[MHDParentSize[field]];
 		}
 		
@@ -507,12 +507,12 @@ int grid::MHD_ProjectFace(grid &ParentGrid,
 	  for(field=0;field<3;field++){
 	    
 	    if( ParentGrid.ElectricField[field] != NULL){
-	      delete ParentGrid.ElectricField[field];
+	      delete [] ParentGrid.ElectricField[field];
 	      ParentGrid.ElectricField[field]=NULL;
 	    }
 	    
 	    if(ParentGrid.MagneticField[field] != NULL){
-	      delete ParentGrid.MagneticField[field] ;
+	      delete [] ParentGrid.MagneticField[field] ;
 	      ParentGrid.MagneticField[field]=NULL;
 	    }
 	    

@@ -43,16 +43,15 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
   hsize_t     out_dims[3];
   hsize_t     dimm;
   hsize_t     slab_dims[4];
-  hsize_t     slab_rank;
-  hsize_t     mem_stride, mem_count, mem_block;
-  hsize_t     file_stride[4], file_count[4], file_block[4];
+  int         slab_rank;
+  hsize_t     mem_stride, mem_count;
+  hsize_t     file_stride[4], file_count[4];
   hsize_t     attr_count;
 
   hssize_t    mem_offset;
   hssize_t    file_offset[4];
 
   herr_t      h5_status;
-  herr_t      h5_error = -1;
 
   int         dim;
 
@@ -61,8 +60,8 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
   int         field_rank_attr;
   int         field_dims_attr[3];
 
-  FILE        *dumpfile;
-  FILE        *log;
+  FILE        *dumpfile = NULL;
+  FILE        *log = NULL;
 
 #ifdef IO_LOG
   int         io_log = 1;
@@ -80,10 +79,10 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
   if (io_log) log = fopen("IO_Log","a");
 
   if (io_log) fprintf(log, "On entry to WriteField\n");
-  if (io_log) fprintf(log, "  Rank %"ISYM"\n", Rank);
-  if (io_log) fprintf(log, "  Dims %"ISYM"  %"ISYM"  %"ISYM"\n", Dims[0], Dims[1], Dims[2]);
+  if (io_log) fprintf(log, "  Rank %" ISYM "\n", Rank);
+  if (io_log) fprintf(log, "  Dims %" ISYM "  %" ISYM "  %" ISYM "\n", Dims[0], Dims[1], Dims[2]);
   if (io_log) fprintf(log, "  Name %s\n", Name);
-  if (io_log) fprintf(log, "  Part %"ISYM" of %"ISYM"\n", Part, Npart);
+  if (io_log) fprintf(log, "  Part %" ISYM " of %" ISYM "\n", Part, Npart);
 
 //  GB: Reverse dim ordering since we are using fortran array ordering
 //      (actually, we don't have to do this here).
@@ -114,11 +113,11 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
     slab_dims[dim] = out_dims[dim-1];
   }
 
-  if (io_log) fprintf(log, "  Extended Rank %"ISYM"\n", (int) slab_rank);
+  if (io_log) fprintf(log, "  Extended Rank %" ISYM "\n", slab_rank);
 
   for ( dim = 0; dim < slab_rank; dim++ )
   {
-    if (io_log) fprintf(log, "    %"ISYM":  %"ISYM"\n", dim, (int) slab_dims[dim]);
+    if (io_log) fprintf(log, "    %" ISYM ":  %" ISYM "\n", dim, (int) slab_dims[dim]);
   }
 
   dimm = 1;
@@ -128,7 +127,7 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
     dimm = dimm * Dims[dim];
   }
 
-  if (io_log) fprintf(log, "  Grid Elements %"ISYM"\n", (int) dimm);
+  if (io_log) fprintf(log, "  Grid Elements %" ISYM "\n", (int) dimm);
 
   if (dump_ok) fcol(Field, (int) dimm, 8, dumpfile);
 
@@ -215,17 +214,16 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
   mem_stride = 1;      // contiguous elements
   mem_count = dimm;    // number of elements in field
   mem_offset = 0;      // zero offset in buffer
-  mem_block = 1;       // single element blocks
 
 // 1D memory model
 
   mem_dsp_id = H5Screate_simple(1, &dimm, NULL);
-    if (io_log) fprintf(log, "H5Screate mem_dsp_id: %"ISYM"\n", mem_dsp_id);
-    assert( mem_dsp_id != h5_error );
+    if (io_log) fprintf(log, "H5Screate mem_dsp_id: %ld\n", (long) mem_dsp_id);
+    assert( mem_dsp_id != HDF_FAIL );
 
   h5_status =  H5Sselect_hyperslab(mem_dsp_id,  H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect mem slab: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Sselect mem slab: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
 
 //  Data in the file is (1+Rank)D with Npart components per grid point.
@@ -235,23 +233,21 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
   file_stride[0] = 1;      // contiguous elements
   file_count[0] = 1;       // one component per call
   file_offset[0] = Part;   // component Part of Npart
-  file_block[0] = 1;       // single element blocks
 
   for ( dim = 1; dim < slab_rank; dim++ )
   {
     file_stride[dim] = 1;                   // contiguous elements
     file_count[dim] = out_dims[dim-1];       // field dimensions
     file_offset[dim] = 0;                   // complete field, no offset
-    file_block[dim] = 1;                    // single element blocks
   }
 
-  file_dsp_id = H5Screate_simple(slab_rank, slab_dims, NULL);
-    if (io_log) fprintf(log, "H5Screate file_dsp_id: %"ISYM"\n", file_dsp_id);
-    assert( file_dsp_id != h5_error );
+  file_dsp_id = H5Screate_simple((Eint32) slab_rank, slab_dims, NULL);
+    if (io_log) fprintf(log, "H5Screate file_dsp_id: %ld\n", (long) file_dsp_id);
+    assert( file_dsp_id != HDF_FAIL );
 
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, file_offset, file_stride, file_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect file slab: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Sselect file slab: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
 //  If Part is zero, create an HDF5 file with a single dataset of 
 //  the same name and attach the dataset attributes, otherwise
@@ -262,173 +258,173 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
     if (io_log) fprintf(log, "Calling H5Fcreate with Name = %s\n", Name);
 
     file_id = H5Fcreate(Name, H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Fcreate id: %"ISYM"\n", file_id);
-      assert( file_id != h5_error );
+      if (io_log) fprintf(log, "H5Fcreate id: %ld\n", (long) file_id);
+      assert( file_id != HDF_FAIL );
 
     if (io_log) fprintf(log, "Calling H5Dcreate with Name = %s\n", Name);
 
     dset_id =  H5Dcreate(file_id, Name, file_type_id, file_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Dcreate id: %"ISYM"\n", dset_id);
-      assert( dset_id != h5_error );
+      if (io_log) fprintf(log, "H5Dcreate id: %ld\n", (long) dset_id);
+      assert( dset_id != HDF_FAIL );
 
 
     attr_count = 1;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "Component_Rank",  int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, &component_rank_attr);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
 
     attr_count = 1;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "Component_Size",  int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, &component_size_attr);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
 
     attr_count = 1;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "Rank", int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, &field_rank_attr);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
 
     attr_count = Rank;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "Dimensions", int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, field_dims_attr);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
 
     attr_count = GridRank;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "TopGridStart", int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, Starts);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     attr_count = GridRank;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "TopGridEnd", int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, Ends);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     attr_count = GridRank;
 
     attr_dsp_id = H5Screate_simple(1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
-      assert( attr_dsp_id != h5_error );
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
+      assert( attr_dsp_id != HDF_FAIL );
 
     attr_id = H5Acreate(dset_id, "TopGridDims", int_file_type_id, attr_dsp_id, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Acreate: %"ISYM"\n", attr_id);
-      assert( attr_id != h5_error );
+      if (io_log) fprintf(log, "H5Acreate: %ld\n", (long) attr_id);
+      assert( attr_id != HDF_FAIL );
 
     h5_status = H5Awrite(attr_id,  int_mem_type_id, Tops);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-      assert( h5_status != h5_error );
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+      assert( h5_status != HDF_FAIL );
 
   }
 
@@ -438,37 +434,37 @@ int WriteField(int Rank, int Dims[3], FLOAT *Field, char *Name, int Part, int Np
     if (io_log) fprintf(log, "Calling H5Fopen with Name = %s\n", Name);
 
     file_id = H5Fopen(Name, H5F_ACC_RDWR, H5P_DEFAULT);
-      if (io_log) fprintf(log, "H5Fopen id: %"ISYM"\n", file_id);
-      assert( file_id != h5_error );
+      if (io_log) fprintf(log, "H5Fopen id: %ld\n", (long) file_id);
+      assert( file_id != HDF_FAIL );
 
     if (io_log) fprintf(log, "Calling H5Dopen with Name = %s\n", Name);
 
     dset_id =  H5Dopen(file_id, Name);
-      if (io_log) fprintf(log, "H5Dopen id: %"ISYM"\n", dset_id);
-      assert( dset_id != h5_error );
+      if (io_log) fprintf(log, "H5Dopen id: %ld\n", (long) dset_id);
+      assert( dset_id != HDF_FAIL );
 
   }
 
 
   h5_status = H5Dwrite(dset_id, mem_type_id, mem_dsp_id, file_dsp_id,  H5P_DEFAULT, Field);
-    if (io_log) fprintf(log, "H5Dwrite: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Dwrite: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
-    assert( h5_status != h5_error );
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
+    assert( h5_status != HDF_FAIL );
 
   if (io_log) fprintf(log, "Exit WriteField\n");
 

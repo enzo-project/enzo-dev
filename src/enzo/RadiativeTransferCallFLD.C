@@ -41,10 +41,9 @@ int RadiativeTransferCallFLD(LevelHierarchyEntry *LevelArray[], int level,
 {
 
   LevelHierarchyEntry *Temp;
-  int l, CallLevel;
+  int l, CallLevel = INT_UNDEFINED;
   float dtLocal, dtGrid;
   FLOAT LevelTime;
-  Star *cstar;
 
   if (RadiativeTransferFLD == FALSE)
     return SUCCESS;
@@ -96,7 +95,7 @@ int RadiativeTransferCallFLD(LevelHierarchyEntry *LevelArray[], int level,
 	  GridData->ReturnTimeStep();
       
       if (debug)
-	fprintf(stdout, "CallFLD: level %"ISYM", dtFLD = %g\n",
+	fprintf(stdout, "CallFLD: level %" ISYM", dtFLD = %g\n",
 		level, MetaData->dtFLD);
       
       /* Construct emissivity field on each root grid from the star
@@ -169,7 +168,7 @@ int RadiativeTransferCallFLD(LevelHierarchyEntry *LevelArray[], int level,
 	  GridData->ReturnTimeStep();
       
       if (debug)
-	fprintf(stdout, "CallFLD: level %"ISYM", dtFLD = %g\n",
+	fprintf(stdout, "CallFLD: level %" ISYM", dtFLD = %g\n",
 		level, MetaData->dtFLD);
 
       

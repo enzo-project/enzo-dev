@@ -87,7 +87,7 @@ int grid::multA2(T* input,T* output,  int *MatrixStartIndex, int *MatrixEndIndex
   dx_inv[0] = 1.0 / CellWidth[0][0];
   dx_inv[1] = (GridRank > 1) ? 1.0 / CellWidth[1][0] : 0.0;
   dx_inv[2] = (GridRank > 2) ? 1.0 / CellWidth[2][0] : 0.0;
-  FLOAT dx_inv2[3]={dx_inv[0]*dx_inv[0]/4.0, dx_inv[1]*dx_inv[1]/4.0, dx_inv[2]*dx_inv[2]/4.0};
+  FLOAT dx_inv2[3]={(FLOAT)(dx_inv[0]*dx_inv[0]/4.0), (FLOAT)(dx_inv[1]*dx_inv[1]/4.0), (FLOAT)(dx_inv[2]*dx_inv[2]/4.0)};
 
   int igrid;
   for (int k = MatrixStartIndex[2]; k <= MatrixEndIndex[2]; k++) {
@@ -157,10 +157,6 @@ int grid::setNeumannBC(T* x,  int* MatrixStartIndex, int *MatrixEndIndex, int ty
 {
   int ijk[3]={0,0,0}; int index;
 
-  int diff[3];
-  diff[0] = 1;
-  diff[1] = (GridRank > 1) ? GridDimension[0] : 0;
-  diff[2] = (GridRank > 2) ? GridDimension[0]*GridDimension[1] : 0;
   
 
 
@@ -290,10 +286,6 @@ int grid::PoissonSolverCGA(int difftype, double *divB_p)
   int igrid;
   double threshold = PoissonApproximationThreshold;
 
-  FLOAT dx_inv[3];
-  dx_inv[0] = 1.0 / CellWidth[0][0];
-  dx_inv[1] = (GridRank > 1) ? 1.0 / CellWidth[1][0] : 0.0;
-  dx_inv[2] = (GridRank > 2) ? 1.0 / CellWidth[2][0] : 0.0;
  
   double *x     = new double[size];
   double *Ax    = new double[size];
@@ -364,7 +356,7 @@ int grid::PoissonSolverCGA(int difftype, double *divB_p)
       }
 
   double *Ap = Ax; //reuse that allocated space for Ax
-  double a, g, dotnr;
+  double a = 0.0, g = 0.0, dotnr = 0.0;
 
   bool converge = false;
 
@@ -382,7 +374,6 @@ int grid::PoissonSolverCGA(int difftype, double *divB_p)
   }
 
   int counter = 0;
-  double maxnr;
   while (!converge && counter < size){
 
     if (PoissonBoundaryType==Dirichlet){
@@ -469,7 +460,7 @@ int grid::PoissonSolverCGA(int difftype, double *divB_p)
 
 
   if (debug){
-//    printf("Iteration times = %d\n", counter); 
+//    printf("Iteration times = %" ISYM "\n", counter); 
   
     if (counter == size)
       printf("Iterations reached limit, maxnr = %g\n", dotnr);

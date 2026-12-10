@@ -63,18 +63,19 @@ int grid::ConvertToCellCenteredRadiation()
 	break;
       } // ENDSWITCH field
 
-      if (InterpolatedField[rkph] == NULL) {
-	ENZO_VFAIL("InterpolatedField[%"ISYM"] not allocated.\n", rkph)
-      }
-      if (InterpolatedField[rgamma] == NULL) {
-	ENZO_VFAIL("InterpolatedField[%"ISYM"] not allocated.\n", rgamma)
-      }
-
-      if (rkph != FieldUndefined)
+      if (rkph != FieldUndefined) {
+	if (InterpolatedField[rkph] == NULL) {
+	  ENZO_VFAIL("InterpolatedField[%" ISYM"] not allocated.\n", rkph)
+	}
 	this->ComputeCellCenteredField(rkph);
+      }
 
-      if (rgamma != FieldUndefined)
+      if (rgamma != FieldUndefined) {
+	if (InterpolatedField[rgamma] == NULL) {
+	  ENZO_VFAIL("InterpolatedField[%" ISYM"] not allocated.\n", rgamma)
+	}
 	this->ComputeCellCenteredField(rgamma);
+      }
 
     } // ENDIF fields to interpolate
 

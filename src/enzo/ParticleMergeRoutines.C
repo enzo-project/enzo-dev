@@ -38,7 +38,7 @@ void ParticleMergeSmallToBig(ParticleEntry *List, const int &Size,
     Center[i] = -1;
 
   FLOAT MergeDist2 = pow(MergeDistance, 2);
-  PINT MergeID, MergeIndex;
+  PINT MergeID = -1, MergeIndex = -1;
 
   /* Pick only the star particles  -- June 30 2011 Eve*/
   int starn = 0;
@@ -61,6 +61,8 @@ void ParticleMergeSmallToBig(ParticleEntry *List, const int &Size,
     /* Find the nearest big particle */
 
     FLOAT MinDist2 = 1e20;
+    MergeID = -1;
+    MergeIndex = -1;
     for (int j = 0; j < starn; j++) {
       if (List[star_index[j]].Mass <= MergeMass) continue;
 
@@ -74,7 +76,7 @@ void ParticleMergeSmallToBig(ParticleEntry *List, const int &Size,
       }
     }
     
-    if (MinDist2 < MergeDist2) {
+    if (MergeIndex >= 0 && MinDist2 < MergeDist2) {
 
       /* if a group for this MergeID already exist, add to it */
 
@@ -210,7 +212,7 @@ void MergeToNewList(ParticleEntry *List, const int &Size, int *Flag,
     FLOAT position[3] = {0.0, 0.0, 0.0};
     float velocity[3] = {0.0, 0.0, 0.0};
     float dm = 0.0;
-    int index; 
+    int index = 0;
     
     /* transverse the List to calculate the properties of the ith new particle */
     

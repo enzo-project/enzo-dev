@@ -276,9 +276,9 @@ void jb_print_header (vector<string> & Attribute_name,
 		      vector<string> & Counter_name, 
 		      vector<string> & Counter_type)
 {
-  if (global_version_write == "0.0") {
+  if (strcmp(global_version_write, "0.0") == 0) {
     jb_print_header0 (Attribute_name, Counter_name, Counter_type);
-  } else if (global_version_write == "1.0") {
+  } else if (strcmp(global_version_write, "1.0") == 0) {
     jb_print_header1 (Attribute_name, Counter_name, Counter_type);
   } else {
     fprintf (stderr, "Error: Unknown version %s in jb_print_header!\n",
@@ -294,7 +294,7 @@ void jb_print_header0 (vector<string> & Attribute_name,
 		      vector<string> & Counter_type)
 {
   printf ("region\n");
-  int i;
+  size_t i;
   for (i=0; i<Attribute_name.size(); i++) {
     printf ("attribute %s\n",Attribute_name[i].c_str());
   }
@@ -315,7 +315,7 @@ void jb_print_header1 (vector<string> & Attribute_name,
 {
   printf ("attribute region\n");
 
-  int i;
+  size_t i;
 
   for (i=0; i<Attribute_name.size(); i++) {
     printf ("attribute %s\n",Attribute_name[i].c_str());
@@ -436,7 +436,7 @@ void jb_print_record (const string & augregion, const vector<string> & counters)
         
   // region and attributes
 
-  int i;
+  size_t i;
   for (i=0; i<augregion_split.size(); i++) {
     //    printf ("%s\n",augregion_split[i].c_str());
     c += snprintf (buffer+c,maxstr-c,"%s\n",augregion_split[i].c_str());
@@ -470,7 +470,7 @@ void jb_print_record (const string & augregion, const vector<string> & counters)
 
 void jb_split (string augregion, vector<string> & augregion_split)
 {
-  int i;
+  string::size_type i;
 
   augregion_split.clear();
   i = augregion.find(" ");
@@ -497,7 +497,7 @@ void jb_counters_merge (vector<string> counters1,
   new_counters.clear();
 
   string new_counter;
-  for (int i=0; i<counters1.size(); i++) {
+  for (size_t i=0; i<counters1.size(); i++) {
     // Counter is already a conflict: keep it a conflict
     if (counters1[i]=="#" || counters2[i]=="#") {
       new_counter = "#";
@@ -531,7 +531,7 @@ void jb_augregion_rotate_ (string augregion, int index, string & augregion_rotat
   augregion_split[index] = augregion_split[last];
   augregion_split[last] = t;
   augregion_rotated = augregion_split[0];
-  for (int i=1; i<augregion_split.size(); i++) {
+  for (size_t i=1; i<augregion_split.size(); i++) {
     augregion_rotated = augregion_rotated + " " + augregion_split[i];
   }
 }

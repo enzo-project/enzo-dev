@@ -94,38 +94,38 @@ int AnalyzeClusterReadParameterFile(char *filename, int &NumberOfCenters,
 
     ret = 0;
 
-    ret += sscanf(line, "Rinner = %"PSYM, &parm->rinner);
-    ret += sscanf(line, "Router = %"PSYM, &parm->router);
-    ret += sscanf(line, "CenterPosition = %"PSYM" %"PSYM" %"PSYM, 
+    ret += sscanf(line, "Rinner = %" PSYM, &parm->rinner);
+    ret += sscanf(line, "Router = %" PSYM, &parm->router);
+    ret += sscanf(line, "CenterPosition = %" PSYM " %" PSYM " %" PSYM,
 		  &center[0], &center[1], &center[2]);
-    ret += sscanf(line, "NumberOfPoints = %"ISYM, &parm->npoints);
-    ret += sscanf(line, "VirialDensity = %f", &parm->virial_dens);
-    ret += sscanf(line, "MeanVelocityVirialFraction = %f",
+    ret += sscanf(line, "NumberOfPoints = %" ISYM, &parm->npoints);
+    ret += sscanf(line, "VirialDensity = %" FSYM, &parm->virial_dens);
+    ret += sscanf(line, "MeanVelocityVirialFraction = %" FSYM,
 		  &parm->MeanVelocityVirialFraction);
-    ret += sscanf(line, "ColdTemperatureCutoff = %f",
+    ret += sscanf(line, "ColdTemperatureCutoff = %" FSYM,
 		  &parm->ColdTemperatureCutoff);
-    ret += sscanf(line, "ColdTemperatureCutoffVirialFraction = %f",
+    ret += sscanf(line, "ColdTemperatureCutoffVirialFraction = %" FSYM,
 		  &parm->ColdTemperatureCutoffVirialFraction);
-    ret += sscanf(line, "VirialTemperatureNormalization = %f",
+    ret += sscanf(line, "VirialTemperatureNormalization = %" FSYM,
 		  &parm->VirialTemperatureNormalization);
-    ret += sscanf(line, "LowerDensityCutoff = %f", 
+    ret += sscanf(line, "LowerDensityCutoff = %" FSYM,
 		  &parm->LowerDensityCutoff);
-    ret += sscanf(line, "UpperDensityCutoff = %f", 
+    ret += sscanf(line, "UpperDensityCutoff = %" FSYM,
 		  &parm->UpperDensityCutoff);
-    ret += sscanf(line, "ComputeDiskInformation = %d", 
+    ret += sscanf(line, "ComputeDiskInformation = %" ISYM,
 		  &parm->ComputeDiskInformation);
-    ret += sscanf(line, "DiskImageSize = %d", &parm->DiskImageSize);
-    ret += sscanf(line, "DiskRadius = %f", &parm->DiskRadius);
-    ret += sscanf(line, "XrayLowerCutoffkeV = %f", 
+    ret += sscanf(line, "DiskImageSize = %" ISYM, &parm->DiskImageSize);
+    ret += sscanf(line, "DiskRadius = %" FSYM, &parm->DiskRadius);
+    ret += sscanf(line, "XrayLowerCutoffkeV = %" FSYM,
 		  &parm->XrayLowerCutoffkeV);
-    ret += sscanf(line, "XrayUpperCutoffkeV = %f", 
+    ret += sscanf(line, "XrayUpperCutoffkeV = %" FSYM,
 		  &parm->XrayUpperCutoffkeV);
-    ret += sscanf(line, "ComputeClumpingFactor = %d", 
+    ret += sscanf(line, "ComputeClumpingFactor = %" ISYM,
 		  &parm->ComputeClumpingFactor);
-    ret += sscanf(line, "DiskRadiusCutoff = %f", &parm->DiskRadiusCutoff);
-    ret += sscanf(line, "LinearProfileRadiusForVertical = %d", 
+    ret += sscanf(line, "DiskRadiusCutoff = %" FSYM, &parm->DiskRadiusCutoff);
+    ret += sscanf(line, "LinearProfileRadiusForVertical = %" ISYM,
 		  &parm->LinearProfileRadiusForVertical);
-    ret += sscanf(line, "PrintGlobalProfileValues = %d", 
+    ret += sscanf(line, "PrintGlobalProfileValues = %" ISYM,
 		  &parm->PrintGlobalProfileValues);
 
     if (sscanf(line, "CenterListName = %s", char_dummy) == 1) 
@@ -154,7 +154,7 @@ int AnalyzeClusterReadParameterFile(char *filename, int &NumberOfCenters,
   /* Error check. */ 
 
     if (parm->rinner/BoxSize > 1 || parm->router/BoxSize > 1 || (parm->router-parm->rinner <= 0.)) {    
-    fprintf(stderr, "Rinner or Router > BoxSize.\n  %g %g", parm->rinner, parm->router);
+    fprintf(stderr, "Rinner or Router > BoxSize.\n  %" GOUTSYM " %" GOUTSYM, parm->rinner, parm->router);
     exit(EXIT_FAILURE);
   }  
 
@@ -187,11 +187,11 @@ int AnalyzeClusterReadParameterFile(char *filename, int &NumberOfCenters,
     /* Count lines and allocate space. */
 	
     NumberOfCenters = 0;
-    while (fscanf(fptr, "%"PSYM, &float_dummy) > 0) {
+    while (fscanf(fptr, "%" PSYM, &float_dummy) > 0) {
       NumberOfCenters++;
       fgets(char_dummy, MAX_LINE_LENGTH, fptr);
     }
-    if (debug) printf("NumberOfCenters = %d\n", NumberOfCenters);
+    if (debug) printf("NumberOfCenters = %" ISYM "\n", NumberOfCenters);
     for (dim = 0; dim < MAX_DIMENSION; dim++)
       CenterList[dim] = new FLOAT[NumberOfCenters];
     rewind(fptr);
@@ -199,13 +199,13 @@ int AnalyzeClusterReadParameterFile(char *filename, int &NumberOfCenters,
     /* Read data. */
 
     j = 0;
-    while (fscanf(fptr, "%"PSYM" %"PSYM" %"PSYM, CenterList[0]+j, 
+    while (fscanf(fptr, "%" PSYM " %" PSYM " %" PSYM, CenterList[0]+j,
 		  CenterList[1]+j, CenterList[2]+j) == 3) {
       fgets(char_dummy, MAX_LINE_LENGTH, fptr);  // get rid of rest of line
       j++;
     }
     if (j != NumberOfCenters) {
-      fprintf(stderr, "Counting error (%d/%d) in %s\n", j, 
+      fprintf(stderr, "Counting error (%" ISYM "/%" ISYM ") in %s\n", j,
 	      NumberOfCenters, CenterListName);
       exit(EXIT_FAILURE);
     }

@@ -28,7 +28,6 @@ int smooth_deposit_c(FLOAT *posx, FLOAT *posy, FLOAT *posz, int *ndim,
 {
 
   /* Table of constant values */
-  static int c__9 = 9;
   static int c__1 = 1;
 
 

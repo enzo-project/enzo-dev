@@ -50,7 +50,7 @@ int grid::ComputeVectorAnalysisFields(
     div   = new float [size];
 
   FLOAT dx = CellWidth[0][0],
-        dy = CellWidth[1][0], dz;
+        dy = CellWidth[1][0], dz = 0.0;
   if (GridRank>2)
     dz = CellWidth[2][0];
 

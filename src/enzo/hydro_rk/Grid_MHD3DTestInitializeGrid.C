@@ -71,7 +71,7 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
 
   /* create fields */
 
-  int GENum, TENum;
+  int GENum = 0, TENum = 0;
 
   NumberOfBaryonFields = 0;
   FieldType[NumberOfBaryonFields++] = Density;
@@ -90,8 +90,8 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
     FieldType[NumberOfBaryonFields++] = PhiField;
   }
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, 
-    H2INum, H2IINum, DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0, HMNum = 0,
+    H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
 
   if (MultiSpecies) {
     FieldType[DeNum    = NumberOfBaryonFields++] = ElectronDensity;
@@ -118,13 +118,10 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
     return SUCCESS;
   }
 
-  int size = 1, activesize = 1, dim;
+  int size = 1, dim;
   for (dim = 0; dim < GridRank; dim++)
     size *= GridDimension[dim];
 
-  for (dim = 0; dim < GridRank; dim++)
-    activesize *= (GridDimension[dim] - 2*NumberOfGhostZones);
-  
   this->AllocateGrids();
 
   /* transform pressure to total energy */
@@ -141,7 +138,6 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
   int igrid;
   FLOAT x, y, z;
   if (MHD3DProblemType == 0) { // Planar shock
-  float pres, eintl, eintu, h, cs, dpdrho, dpde;
   for (int k = 0; k < GridDimension[2]; k++) {
     for (int j = 0; j < GridDimension[1]; j++) {
       for (int i = 0; i < GridDimension[0]; i++) {
@@ -152,7 +148,7 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
 	y = CellLeftEdge[1][j] + 0.5*CellWidth[1][j];
 	if (x <= 0.1) {
 	  if (k==2) {
-	    printf("rhol=%"GSYM", vxl=%"GSYM", pl=%"GSYM"\n", rhol, vxl, pl);
+	    printf("rhol=%g, vxl=%g, pl=%g\n", rhol, vxl, pl);
 	  }
 
 	  BaryonField[iden ][igrid] = rhol;
@@ -169,7 +165,7 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
 	  BaryonField[iPhi ][igrid] = 0.0;
 	} else {
 	  if (k==2) {
-	    printf("rhor=%"GSYM", vxr=%"GSYM", pr=%"GSYM"\n", rhou, vxu, pu);
+	    printf("rhor=%g, vxr=%g, pr=%g\n", rhou, vxu, pu);
 	  }
 	  BaryonField[iden ][igrid] = rhou;
 	  BaryonField[ivx  ][igrid] = vxu;
@@ -190,7 +186,7 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
   }
 
   if (MHD3DProblemType == 1) { // Uniform Density with a Shear
-    float pres, eintl, eintu, h, cs, dpdrho, dpde;
+    float pres, eintl, h, cs, dpdrho, dpde;
     for (int k = 0; k < GridDimension[2]; k++) {
       for (int j = 0; j < GridDimension[1]; j++) {
 	for (int i = 0; i < GridDimension[0]; i++) {
@@ -234,7 +230,7 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
      (3) */
 
   int i, j, k, index, seed;
-  float pres, rho, ramp, dpdrho, dpde, h, cs, vz, eintl, eintu;
+  float pres, rho, ramp, dpdrho, dpde, h, cs, vz, eintl = 0.0, eintu = 0.0;
   FLOAT DomainWidth[MAX_DIMENSION];
   //const float delz = 5e-3;  // range in z to apply ramp
   const float delz = 5e-10;  // range in z to apply ramp
@@ -321,7 +317,7 @@ int grid::MHD3DTestInitializeGrid(int MHD3DProblemType,
 
   if (MHD3DProblemType == 4) { 
 
-    float pres, eintl, eintu, h, cs, dpdrho, dpde,rhot, bx ,by, bz;
+    float pres, eintl, h, cs, dpdrho, dpde, bx, by, bz;
 
 
     float *ax = new float[size];

@@ -43,7 +43,7 @@ int grid::AddToVerticalProfile(FLOAT SphereCenter[MAX_DIMENSION],
 			   FLOAT ProfileRadius[], 
 			   FLOAT ProfileValue[][MAX_PROFILES],
 			   FLOAT ProfileWeight[][MAX_PROFILES],
-			   char *ProfileName[MAX_PROFILES],
+			   const char *ProfileName[MAX_PROFILES],
 			   AnalyzeClusterParameters *parameters,
 			   float *DiskVector)
 {
@@ -55,9 +55,9 @@ int grid::AddToVerticalProfile(FLOAT SphereCenter[MAX_DIMENSION],
   
   int i, j, k, index, m, n, dim;
   FLOAT radius2, radial_vel, vel[MAX_DIMENSION], circ_vel, AngWeight,
-        height, dradius2, length, gas_dens,
-        delx, dely, delz, xpos, ypos, zpos;
-  const double SolarMass = 1.989e33, Mpc = 3.086e24, mh = 1.67e-24;
+        height, length,
+        delx, dely, delz;
+  const double SolarMass = 1.989e33, Mpc = 3.086e24;
 
   if (ComovingCoordinates != 1) {  
     InitialRedshift = 0; 
@@ -133,48 +133,19 @@ int grid::AddToVerticalProfile(FLOAT SphereCenter[MAX_DIMENSION],
 
   int MetalNum = FindField(Metallicity, FieldType, NumberOfBaryonFields);  //Ji-hoon Kim
 
-  /* Set free-free constant, 0.88 is n(e)*n(i) for ionized H/He gas,
-     1.15 is a rough value for the mean Gaunt factor, in 10^44 erg/s. */
-
-  float xray_const = 0.88 * 1.15 * 1.43e-27 * pow(DensityUnits / mh, 2) *
-                     CellVolume * pow(Mpc, 3) * 1e-44;
-
-  /* Compute two vectors which are perpendicular to the disk vector. */
-
-  float theta, phi, axis0[3], axis1[3], tang[3], plane[3], pi = 3.14159;
-  theta = atan(sqrt(DiskVector[0]*DiskVector[0] + DiskVector[1]*DiskVector[1])
-	       /DiskVector[2]);  // from -pi/2 to +pi/2
-  phi   = atan2(DiskVector[1],DiskVector[0]);  // from -pi to +pi
-
-  axis0[0] = sin(theta+0.5*pi)*cos(phi);
-  axis0[1] = sin(theta+0.5*pi)*sin(phi);
-  axis0[2] = cos(theta+0.5*pi);
-
-  axis1[0] =  (DiskVector[2]*axis0[1] - DiskVector[1]*axis0[2]);
-  axis1[1] = -(DiskVector[2]*axis0[0] - DiskVector[0]*axis0[2]);
-  axis1[2] =  (DiskVector[1]*axis0[0] - DiskVector[0]*axis0[1]);
-
-#if 0
-  printf("DV = %g %g %g\n", DiskVector[0], DiskVector[1], DiskVector[2]);
-  printf("a0 = %g %g %g\n", axis0[0], axis0[1], axis0[2]);
-  printf("a1 = %g %g %g\n", axis1[0], axis1[1], axis1[2]);
-  printf("%g %g %g\n", 
-	 DiskVector[0]*axis0[0]+DiskVector[1]*axis0[1]+DiskVector[2]*axis0[2],
-	 DiskVector[0]*axis1[0]+DiskVector[1]*axis1[1]+DiskVector[2]*axis1[2],
-	 axis1[0]*axis0[0]+axis1[1]*axis0[1]+axis1[2]*axis0[2]);
-#endif
+  float tang[3], plane[3];
 
   /* Find fields: density, total energy, velocity1-3. */
 
   if (NumberOfBaryonFields > 0) {
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum);
   
   /* Find Multi-species fields. */
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, 
-      H2IINum, DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
   if (MultiSpecies)
     if (IdentifySpeciesFields(DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, 
 		     HMNum, H2INum, H2IINum, DINum, DIINum, HDINum) == FAIL) {
@@ -229,10 +200,9 @@ int grid::AddToVerticalProfile(FLOAT SphereCenter[MAX_DIMENSION],
 	if (radius2 > SphereRadius*SphereRadius)
 	  continue;
 
-	/* Compute radius in plane. */  
+	/* Compute height above/below disk plane. */
 
-	height = DiskVector[0]*delx + DiskVector[1]*dely + DiskVector[2]*delz;  
-	dradius2 = radius2 - height*height;
+	height = DiskVector[0]*delx + DiskVector[1]*dely + DiskVector[2]*delz;
 
 	if (height*height <= SphereRadius*SphereRadius) 
 	  for (n = 0; n < NumberOfBins; n++)
@@ -393,7 +363,7 @@ int grid::AddToVerticalProfile(FLOAT SphereCenter[MAX_DIMENSION],
 
   /* Clean up. */
 
-  delete temperature;
+  delete [] temperature;
 
   } // end: if (NumberOfBaryonFields > 0)
 
@@ -412,10 +382,9 @@ int grid::AddToVerticalProfile(FLOAT SphereCenter[MAX_DIMENSION],
     if (radius2 > SphereRadius*SphereRadius)
       continue;
 
-    /* Compute radius in plane. */
+    /* Compute height above/below disk plane. */
 
     height = DiskVector[0]*delx + DiskVector[1]*dely + DiskVector[2]*delz;
-    dradius2 = radius2 - height*height;
 
 
     if (height*height <= SphereRadius*SphereRadius)
