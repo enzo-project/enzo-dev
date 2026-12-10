@@ -38,8 +38,9 @@ int grid::OneZoneFreefallTestInitializeGrid(float InitialDensity,
 
   int dim, i, j, k, size, index;
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum, MetalNum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+      MetalNum = 0;
 
   int ExtraField[2];
 

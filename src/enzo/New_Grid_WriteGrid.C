@@ -64,8 +64,8 @@ int grid::Group_WriteGrid(FILE *fptr, char *base_name, int grid_id, HDF5_hid_t f
   int WriteStartIndex[MAX_DIMENSION], WriteEndIndex[MAX_DIMENSION];
 
   float *temp;
-  float *temperature, *dust_temperature,
-    *cooling_time;
+  float *temperature = NULL, *dust_temperature = NULL,
+    *cooling_time = NULL;
  
  
   hid_t       group_id, dset_id;
@@ -717,10 +717,11 @@ int grid::Group_WriteGrid(FILE *fptr, char *base_name, int grid_id, HDF5_hid_t f
  
     temp = new float[active_size];
 
-    int NumberOfDMFields;
+    int NumberOfDMFields = 0;
     switch (OutputSmoothedDarkMatter) {
     case 1: NumberOfDMFields = 1; break;  // density
     case 2: NumberOfDMFields = 5; break;  // + rms velocity + 3-velocity
+    default: NumberOfDMFields = 0; break;
     } // ENDSWITCH
       
     for (field = 0; field < NumberOfDMFields; field++) {

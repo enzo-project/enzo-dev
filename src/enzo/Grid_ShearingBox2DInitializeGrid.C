@@ -211,7 +211,7 @@ int grid::ShearingBox2DInitializeGrid(float ThermalMagneticRatio, float fraction
 	vy =BaryonField[ivy][n];
 	vz= BaryonField[ivz][n];
 
-	float eint, h, cs_temp, dpdrho, dpde;
+	float eint = 0.0, h = 0.0, cs_temp = 0.0, dpdrho = 0.0, dpde = 0.0;
 	EOS(pres, BaryonField[iden][n], eint, h, cs_temp, dpdrho, dpde, EOSType, 1);
   	//EOS(pres, rho, eint, h, cs_temp, dpdrho, dpde, EOSType, 1);
 

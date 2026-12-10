@@ -100,7 +100,7 @@ int grid::PutSinkRestartInitialize(int level, int *NumberOfCellsSet)
 	  }
 #endif
 	  this->ClearParticleAccelerations();
-	  printf("Completed particle %" ISYM ", position %g,%g,%g \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
+	  printf("Completed particle %" ISYM ", position %" GOUTSYM ",%" GOUTSYM ",%" GOUTSYM " \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
 	}
       }
     }

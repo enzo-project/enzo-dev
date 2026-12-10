@@ -162,7 +162,7 @@ int EvolveHierarchy(HierarchyEntry &TopGrid, TopGridData &MetaData,
   int i, Stop = FALSE;
   int StoppedByOutput = FALSE;
   int Restart = FALSE;
-  double tlev0, tlev1, treb0, treb1, tloop0, tloop1;
+  double tlev0 = 0.0, tlev1 = 0.0, treb0 = 0.0, treb1 = 0.0, tloop0 = 0.0, tloop1 = 0.0;
   LevelHierarchyEntry *Temp;
   double LastCPUTime;
 
@@ -305,7 +305,7 @@ int EvolveHierarchy(HierarchyEntry &TopGrid, TopGridData &MetaData,
 
   /* Open the OutputLevelInformation file. */
  
-  FILE *LevelInfofptr;
+  FILE *LevelInfofptr = NULL;
  
   if (MyProcessorNumber == ROOT_PROCESSOR) {
     LevelInfofptr = fopen("OutputLevelInformation.out", "w");
@@ -742,9 +742,9 @@ int EvolveHierarchy(HierarchyEntry &TopGrid, TopGridData &MetaData,
   /* Done, so report on current time, etc. */
  
   if (MyProcessorNumber == ROOT_PROCESSOR) {
-    printf("Time     = %9" FSYM"   CycleNumber = %6" ISYM"    Wallclock   = %9" FSYM"\n",
+    printf("Time     = %9" PSYM "   CycleNumber = %6" ISYM "    Wallclock   = %9" FSYM "\n",
 	   MetaData.Time, MetaData.CycleNumber, MetaData.CPUTime);
-    printf("StopTime = %9" FSYM"   StopCycle   = %6" ISYM"\n",
+    printf("StopTime = %9" PSYM "   StopCycle   = %6" ISYM "\n",
 	   MetaData.StopTime, MetaData.StopCycle);
   }
  

@@ -102,8 +102,8 @@ int grid::CommunicationSendPhotonPackages(grid *ToGrid, int ToProcessor,
 	buffer[index].SuperSourceID = -1;
       
       if (PP->CurrentTime < 0 || PP->CurrentTime > 1e10) {
-	ENZO_VFAIL("CTPhotons[0][P%" ISYM"->P%" ISYM"]: "
-		"(%" ISYM" of %" ISYM") Bad photon time %" GSYM"\n",
+	ENZO_VFAIL("CTPhotons[0][P%" ISYM "->P%" ISYM "]: "
+		"(%" ISYM " of %" ISYM ") Bad photon time %" GOUTSYM "\n",
 		ProcessorNumber, ToProcessor, index, NumberOfPhotonPackages, 
 		PP->CurrentTime)
       }
@@ -248,8 +248,8 @@ int grid::CommunicationSendPhotonPackages(grid *ToGrid, int ToProcessor,
       NewPP->SourcePositionDiff   = buffer[index].SourcePositionDiff;
 
       if (NewPP->CurrentTime < 0 || NewPP->CurrentTime > 1e10) {
-	ENZO_VFAIL("CTPhotons[1][P%" ISYM"->P%" ISYM"]: "
-		"(%" ISYM" of %" ISYM") Bad photon time %" GSYM"\n",
+	ENZO_VFAIL("CTPhotons[1][P%" ISYM "->P%" ISYM "]: "
+		"(%" ISYM " of %" ISYM ") Bad photon time %" GOUTSYM "\n",
 		ProcessorNumber, ToProcessor, index, FromNumber, 
 		NewPP->CurrentTime)
       }

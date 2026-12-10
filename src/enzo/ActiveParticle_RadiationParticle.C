@@ -109,7 +109,7 @@ int ActiveParticleType_RadiationParticle::BeforeEvolveLevel
   FLOAT  a = 0.0, dadt = 0.0;
   InitData *node = Root;
   ActiveParticleList<ActiveParticleType> RadiationParticleList;
-  int nParticles = 0, ipart = 0, j = 0;
+  int nParticles = 0, ipart = 0;
   CosmologyComputeExpansionFactor(Time, &a, &dadt);
   current_redshift = (1 + InitialRedshift)/a - 1;
   CR = current_redshift;
@@ -164,7 +164,7 @@ int ActiveParticleType_RadiationParticle::BeforeEvolveLevel
 	    source->SED = new float[RadiationSEDNumberOfBins];
 	    source->Type = Isotropic; //Can be Isotropic, Beamed or Episodic
 	    source->IsActiveParticle = true;
-	    for (j = 0; j < RadiationSEDNumberOfBins; j++) {
+	    for (int j = 0; j < RadiationSEDNumberOfBins; j++) {
 	      source->Energy[j] = RadiationEnergyBins[j];
 	      source->SED[j] = RadiationSED[j];
 	    }

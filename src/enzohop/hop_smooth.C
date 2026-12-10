@@ -428,12 +428,12 @@ void smOutDensity(SMX smx,FILE *fp)
 {
 	int i,iCnt;
  
-	fprintf(fp,"%"ISYM"\n",smx->kd->nParticles);
+	fprintf(fp,"%" ISYM "\n",smx->kd->nParticles);
 	iCnt = 0;
 	for (i=0;i<smx->kd->nGas;++i) {
 		if (smx->kd->bGas) {
 			if (IMARK)
-				fprintf(fp,"%.8"GSYM"\n",smx->kd->p[iCnt].fDensity);
+				fprintf(fp,"%.8" GSYM "\n",smx->kd->p[iCnt].fDensity);
 			else fprintf(fp,"0\n");
 			++iCnt;
 			}
@@ -442,7 +442,7 @@ void smOutDensity(SMX smx,FILE *fp)
 	for (i=0;i<smx->kd->nDark;++i) {
 		if (smx->kd->bDark) {
 			if (IMARK)
-				fprintf(fp,"%.8"GSYM"\n",smx->kd->p[iCnt].fDensity);
+				fprintf(fp,"%.8" GSYM "\n",smx->kd->p[iCnt].fDensity);
 			else fprintf(fp,"0\n");
 			++iCnt;
 			}
@@ -451,7 +451,7 @@ void smOutDensity(SMX smx,FILE *fp)
 	for (i=0;i<smx->kd->nStar;++i) {
 		if (smx->kd->bStar) {
 			if (IMARK)
-				fprintf(fp,"%.8"GSYM"\n",smx->kd->p[iCnt].fDensity);
+				fprintf(fp,"%.8" GSYM "\n",smx->kd->p[iCnt].fDensity);
 			else fprintf(fp,"0\n");
 			++iCnt;
 			}

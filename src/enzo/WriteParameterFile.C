@@ -443,12 +443,12 @@ int WriteParameterFile(FILE *fptr, TopGridData &MetaData, char *name = NULL)
         }
       }
       if (strstr(DataLabel[dim], "velocity") != NULL) {
-        fprintf(fptr, "#DataCGSConversionFactor[%" ISYM"] = %" GOUTSYM"\n", dim, VelocityUnits);
+        fprintf(fptr, "#DataCGSConversionFactor[%" ISYM "] = %" GOUTSYM "\n", dim, (FLOAT) VelocityUnits);
       }
     }
   }
-  fprintf(fptr, "#TimeUnits                 = %" GOUTSYM"\n", TimeUnits);
-  fprintf(fptr, "#TemperatureUnits          = %" GOUTSYM"\n", TemperatureUnits);
+  fprintf(fptr, "#TimeUnits                 = %" GOUTSYM "\n", (FLOAT) TimeUnits);
+  fprintf(fptr, "#TemperatureUnits          = %" GOUTSYM "\n", (FLOAT) TemperatureUnits);
   fprintf(fptr, "\n");
  
   fprintf(fptr, "UniformGravity             = %" ISYM"\n", UniformGravity);
@@ -535,7 +535,7 @@ int WriteParameterFile(FILE *fptr, TopGridData &MetaData, char *name = NULL)
   fprintf(fptr, "ParticleCourantSafetyNumber = %" FSYM"\n\n", ParticleCourantSafetyNumber);
   fprintf(fptr, "RootGridCourantSafetyNumber = %" FSYM"\n\n", RootGridCourantSafetyNumber);
   fprintf(fptr, "RandomForcing                  = %" ISYM"\n", RandomForcing);
-  fprintf(fptr, "RandomForcingEdot              = %" GSYM"\n", RandomForcingEdot);
+  fprintf(fptr, "RandomForcingEdot              = %" GOUTSYM "\n", RandomForcingEdot);
   fprintf(fptr, "DrivenFlowProfile              = %" ISYM"\n", DrivenFlowProfile);
   if (DrivenFlowProfile)
     Forcing.WriteParameters(fptr);
@@ -727,13 +727,13 @@ int WriteParameterFile(FILE *fptr, TopGridData &MetaData, char *name = NULL)
       fprintf(fptr, "MultiRefineRegionGeometry[%" ISYM"] = %" ISYM"\n", ireg,
               MultiRefineRegionGeometry[ireg]);
 
-      fprintf(fptr, "MultiRefineRegionRadius[%" ISYM"] = %" GSYM"\n", ireg,
+      fprintf(fptr, "MultiRefineRegionRadius[%" ISYM "] = %" GOUTSYM "\n", ireg,
               MultiRefineRegionRadius[ireg]);
 
-      fprintf(fptr, "MultiRefineRegionWidth[%" ISYM"] = %" GSYM"\n", ireg,
+      fprintf(fptr, "MultiRefineRegionWidth[%" ISYM "] = %" GOUTSYM "\n", ireg,
               MultiRefineRegionWidth[ireg]);
 
-      fprintf(fptr, "MultiRefineRegionStaggeredRefinement[%" ISYM"] =%" GSYM"\n",
+      fprintf(fptr, "MultiRefineRegionStaggeredRefinement[%" ISYM "] =%" GOUTSYM "\n",
               ireg, MultiRefineRegionStaggeredRefinement[ireg]);
 
       fprintf(fptr, "MultiRefineRegionLeftEdge[%" ISYM"] = ", ireg);
@@ -781,7 +781,7 @@ int WriteParameterFile(FILE *fptr, TopGridData &MetaData, char *name = NULL)
   fprintf(fptr, "Debug1                          = %" ISYM"\n", debug1);
   fprintf(fptr, "Debug2                          = %" ISYM"\n", debug2);
 
-  fprintf(fptr, "MemoryLimit                     = %" ISYM "\n", MemoryLimit);
+  fprintf(fptr, "MemoryLimit                     = %lld\n", MemoryLimit);
 
 #ifdef STAGE_INPUT
   fprintf(fptr, "StageInput                      = %" ISYM"\n", StageInput);

@@ -44,7 +44,7 @@ int ShockInABoxInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
   /* declarations */
  
   char line[MAX_LINE_LENGTH];
-  int dim, ret, NumberOfSubgridZones[MAX_DIMENSION],
+  int dim, ret, NumberOfSubgridZones[MAX_DIMENSION] = {0},
        SubgridDims[MAX_DIMENSION], ShockInABoxDirection;
   float ShockInABoxDensity[2], ShockInABoxPressure[2], ShockInABoxVelocity[2];
   FLOAT LeftEdge[MAX_DIMENSION], RightEdge[MAX_DIMENSION];

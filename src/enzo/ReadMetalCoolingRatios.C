@@ -54,7 +54,7 @@ int ReadMetalCoolingRatios(char *filename)
     ENZO_FAIL("Error reading number of ranges (line 3)\n");
   }
 
-  int prev_pos;
+  long prev_pos = ftell(fptr);
   int icool, ixe, itemp, index;
   float dummy;
 

@@ -60,9 +60,10 @@ int grid::CosmoIonizationInitializeGrid(int NumChemicals,
     return SUCCESS;
 
   // create necessary baryon fields
-  int RhoNum, TENum, GENum, V0Num, V1Num, V2Num, EgNum, DeNum, 
-    HINum, HIINum, HeINum, HeIINum, HeIIINum, kphHINum, kphHeINum, 
-    kphHeIINum, gammaNum, kdissH2INum, etaNum;
+  int RhoNum = 0, TENum = 0, GENum = 0, V0Num = 0, V1Num = 0, V2Num = 0,
+    EgNum = 0, DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0,
+    HeIIINum = 0, kphHINum = 0, kphHeINum = 0, kphHeIINum = 0, gammaNum = 0,
+    kdissH2INum = 0, etaNum = 0;
   NumberOfBaryonFields = 0;
   FieldType[RhoNum = NumberOfBaryonFields++]   = Density;
   FieldType[TENum = NumberOfBaryonFields++]    = TotalEnergy;

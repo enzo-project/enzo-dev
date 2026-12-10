@@ -98,11 +98,11 @@ int grid::CollectParticles(int GridNum, int* &NumberToMove,
  
     /* Allocate space for the particles. */
 
-    FLOAT *Position[MAX_DIMENSION];
-    float *Velocity[MAX_DIMENSION], *Mass,
-          *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
-    int *Type;
-    PINT *Number;
+    FLOAT *Position[MAX_DIMENSION] = {NULL};
+    float *Velocity[MAX_DIMENSION] = {NULL}, *Mass = NULL,
+          *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES] = {NULL};
+    int *Type = NULL;
+    PINT *Number = NULL;
  
     if (TotalNumberOfParticles > 0) {
 

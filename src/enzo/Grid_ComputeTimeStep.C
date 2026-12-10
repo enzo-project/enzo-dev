@@ -274,7 +274,7 @@ float grid::ComputeTimeStep()
   if (NumberOfBaryonFields > 0 && HydroMethod == MHD_RK) {
 
     int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, 
-      B1Num, B2Num, B3Num, PhiNum, CRNum;
+      B1Num, B2Num, B3Num, PhiNum, CRNum = 0;
     if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 					 Vel3Num, TENum, B1Num, B2Num, B3Num, PhiNum) == FAIL)
       ENZO_FAIL("Error in IdentifyPhysicalQuantities.");
@@ -289,7 +289,7 @@ float grid::ComputeTimeStep()
     FLOAT dzinv = (GridRank > 2) ? 1.0 / CellWidth[2][0]/a : 0.0;
     float dt_temp = 1.e-20, dt_ltemp, dt_x, dt_y, dt_z;
     float rho, p, vx, vy, vz, v2, eint, etot, h, cs, cs2, dpdrho, dpde,
-      v_signal_x, v_signal_y, v_signal_z, cf, cf2, temp1, Bx, By, Bz, B2, ca2, Pcr;
+      v_signal_x, v_signal_y, v_signal_z, cf, cf2, temp1, Bx, By, Bz, B2, ca2, Pcr = 0.0;
     int n = 0;
     float v_dt;
     for (k = 0; k < GridDimension[2]; k++) {

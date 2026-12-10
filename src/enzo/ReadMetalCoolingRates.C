@@ -74,7 +74,7 @@ int ReadMetalCoolingRates(float TemperatureUnits, float LengthUnits,
 	    CoolData.TemperatureEnd)
   }
 
-  int prev_pos;
+  long prev_pos = ftell(fptr);
   int ixe, itemp, index, nbins;
   nbins = CoolData.NumberOfTemperatureBins * CoolData.NumberOfElectronFracBins;
   CoolData.metals = new float[nbins];

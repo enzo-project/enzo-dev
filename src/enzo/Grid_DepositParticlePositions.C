@@ -80,16 +80,19 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
  
   /* Declarations. */
  
-  int dim, i, j, k, size, index1, index2;
+  int dim, i, j, k, index1, index2;
+#ifdef USE_MPI
+  int size = 0;
+#endif /* USE_MPI */
   int Dimension[] = {1,1,1};
   int OriginalDimension[] = {1,1,1};
   long_int Offset[] = {0,0,0};
-  float MassFactor = 1.0, *ParticleMassTemp, *ParticleMassPointer; 
+  float MassFactor = 1.0, *ParticleMassTemp = NULL, *ParticleMassPointer = NULL;
   FLOAT CellSize, CloudSize;
-  float *ParticleMassPointerSink;    
+  float *ParticleMassPointerSink = NULL;
   float TimeDifference = 0;
   FLOAT LeftEdge[MAX_DIMENSION], OriginalLeftEdge[MAX_DIMENSION];
-  float *DepositFieldPointer, *OriginalDepositFieldPointer;
+  float *DepositFieldPointer = NULL, *OriginalDepositFieldPointer = NULL;
 
   /* 1) GravitatingMassField. */
  
@@ -165,7 +168,9 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
     /* Resize the deposit region so it is just big enough to contain the
        grid where the particles reside. */
 
+#ifdef USE_MPI
     size = 1;
+#endif /* USE_MPI */
     for (dim = 0; dim < GridRank; dim++) {
       LeftEdge[dim] = (long_int((FLOAT)GridLeftEdge[dim]/CellSize)-2)*CellSize;
       Offset[dim] = nlongint((LeftEdge[dim] - OriginalLeftEdge[dim])/CellSize);
@@ -184,17 +189,19 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 		GridRightEdge[2]);
 	fprintf(stderr, "P(%" ISYM ")(5): %" GOUTSYM" %" GOUTSYM" %" GOUTSYM"\n",
 		MyProcessorNumber, LeftEdge[0], LeftEdge[1], LeftEdge[2]);
-	fprintf(stderr, "P(%" ISYM ")(6): %" ISYM " %" ISYM " %" ISYM " - %" ISYM " %" ISYM " %" ISYM "\n",
+	fprintf(stderr, "P(%" ISYM ")(6): %lld %lld %lld - %" ISYM " %" ISYM " %" ISYM "\n",
 		MyProcessorNumber, Offset[0], Offset[1], Offset[2],
 		Dimension[0], Dimension[1], Dimension[2]);
-	fprintf(stderr, "P(%" ISYM ")(7): %" GOUTSYM" %" ISYM "\n",
+	fprintf(stderr, "P(%" ISYM ")(7): %" GOUTSYM " %" ISYM "\n",
 		MyProcessorNumber, (int(GridLeftEdge[dim]/CellSize)-2)*CellSize, 
 		int(GridLeftEdge[dim]/CellSize));
 
-	ENZO_VFAIL("Offset[%" ISYM "] = %" ISYM " < 0\n", dim, Offset[dim])
+	ENZO_VFAIL("Offset[%" ISYM "] = %lld < 0\n", dim, Offset[dim])
       }
       Dimension[dim] = int((GridRightEdge[dim] - LeftEdge[dim])/CellSize) + 3;
+#ifdef USE_MPI
       size *= Dimension[dim];
+#endif /* USE_MPI */
     }
 
     /* Allocate buffer to communicate deposit region (unless in receive-mode
@@ -322,8 +329,6 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 	   LeftEdge, Dimension, Dimension+1, Dimension+2, &FCellSize, &FCloudSize);
       }
 
-      delete [] ParticleMassPointerSink;
-
     }
  
     /* Deposit particles. */
@@ -361,8 +366,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 	 &DepositPositionsParticleSmoothRadius);
     }
     
-    if ((this->ReturnNumberOfStarParticles() > 0) && 
-        (StarParticleCreation == (1 << SINK_PARTICLE)) && SmoothField == TRUE) {
+    if (ParticleMassPointerSink != NULL) {
       for (i = 0; i < NumberOfParticles; i++) {
         if (ParticleType[i] == PARTICLE_TYPE_STAR) {
           ParticleMassPointer[i] = ParticleMassPointerSink[i];
@@ -490,8 +494,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 
     /* If necessary, delete the particle mass temporary. */
 
-    if (MassFactor != 1.0)
-
+    if (ParticleMassTemp != NULL)
       delete [] ParticleMassTemp;
 
     /* Return particles to positions at Time. */

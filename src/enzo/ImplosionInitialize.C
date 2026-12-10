@@ -108,9 +108,9 @@ int ImplosionInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
 		        &ImplosionDiamondDensity);
     ret += sscanf(line, "ImplosionDiamondPressure = %" FSYM,
 		        &ImplosionDiamondPressure);
-    ret += sscanf(line, "ImplosionSubgridLeft = %" FSYM,
+    ret += sscanf(line, "ImplosionSubgridLeft = %" PSYM,
 		        &ImplosionSubgridLeft);
-    ret += sscanf(line, "ImplosionSubgridRight = %" FSYM,
+    ret += sscanf(line, "ImplosionSubgridRight = %" PSYM,
 		        &ImplosionSubgridRight);
  
     /* if the line is suspicious, issue a warning */

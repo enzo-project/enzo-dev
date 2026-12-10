@@ -45,11 +45,11 @@ int WriteHDF5HierarchyFile(char *base_name, HierarchyEntry *TopGrid, TopGridData
 
   int level, i;
   int FinestLevel=0;
-  int *ParentGridIDs, *DaughterGridIDs;
+  int *ParentGridIDs = NULL, *DaughterGridIDs = NULL;
   int *LevelLookupTable;
   int *OriginalIDs;
 
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
 
   LevelHierarchyEntry *LTemp;
   HierarchyEntry *HTemp, *HTemp2;
@@ -172,6 +172,9 @@ int WriteHDF5HierarchyFile(char *base_name, HierarchyEntry *TopGrid, TopGridData
 
     // create all grid groups and and write its datasets
     for (LTemp = LevelArray[level]; LTemp; LTemp=LTemp->NextGridThisLevel) {
+
+      ParentGridIDs = NULL;
+      DaughterGridIDs = NULL;
 
       // find ParentGridIs
       if (level > 0) {

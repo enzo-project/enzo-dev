@@ -46,7 +46,7 @@ int FastFourierTransformPrepareComplex(FLOAT *buffer, int Rank,
   // Error check.
  
   if (Rank < 1 || Rank > 3) {
-    fprintf(stderr, "Does not support Rank = %"ISYM"\n", Rank);
+    fprintf(stderr, "Does not support Rank = %" ISYM "\n", Rank);
     return FAIL;
   }
  
@@ -94,7 +94,7 @@ int FastFourierTransformPrepareComplex(FLOAT *buffer, int Rank,
  
   // Clean up.
  
-    delete tempbuffer;
+    delete [] tempbuffer;
  
   }
  

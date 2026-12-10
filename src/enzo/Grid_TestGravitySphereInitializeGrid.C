@@ -34,7 +34,7 @@ int grid::TestGravitySphereInitializeGrid(float SphereInteriorDensity,
 {
   /* declarations */
  
-  int dim, i, j, k, size, vel;
+  int dim, i, j, k, size, vel = 0;
   float phi, r, theta;
  
   if (UseBaryons) {
@@ -146,7 +146,7 @@ int grid::TestGravitySphereInitializeGrid(float SphereInteriorDensity,
  
     /* Set densities. */
  
-    float density, r, x, y = 0, z = 0;
+    float density = SphereExteriorDensity, r, x, y = 0, z = 0;
  
     for (k = 0; k < GridDimension[2]; k++)
       for (j = 0; j < GridDimension[1]; j++)

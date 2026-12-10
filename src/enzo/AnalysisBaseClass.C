@@ -129,12 +129,12 @@ void AnalysisBaseClass::PrintGridInfo(grid *Grid){
 
   printf("  LeftEdge  = " );
   for( i = 0; i < MAX_DIMENSION; i++ )
-    printf(" %8.6" FSYM, grid_left[i]);
+    printf(" %8.6" PSYM, grid_left[i]);
   printf("\n" );
 
   printf("  RightEdge = " );
   for( i = 0; i < MAX_DIMENSION; i++ )
-    printf(" %8.6" FSYM, grid_right[i]);
+    printf(" %8.6" PSYM, grid_right[i]);
   printf("\n" );
 }
 

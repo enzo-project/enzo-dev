@@ -117,7 +117,7 @@ int grid::ApplySmartStarParticleFeedback(ActiveParticleType** ThisParticle){
    
     FLOAT radius2 = 0.0;
     float EjectaVolume = 4.0/3.0 * PI * pow(SS->AccretionRadius, 3);
-    printf("%s: OuterRadius = %e\n", __FUNCTION__, sqrt(outerRadius2)*LengthUnits/pc_cm);
+    printf("%s: OuterRadius = %" GOUTSYM "\n", __FUNCTION__, sqrt(outerRadius2)*LengthUnits/pc_cm);
     float BHMass =  SS->ReturnMass()*MassConversion/SolarMass; //In solar masses
     float eddrate = 4*M_PI*GravConst*BHMass*mh/(SS->eta_disk*clight*sigma_thompson); // Msolar/s
     eddrate = eddrate*3.154e7; //in Msolar/yr

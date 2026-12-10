@@ -89,7 +89,7 @@ int grid::ShearingBoxInitializeGrid(float ThermalMagneticRatio, float fraction, 
   float lengthy=DomainRightEdge[1]-DomainLeftEdge[1];
   float lengthz=DomainRightEdge[2]-DomainLeftEdge[2];
 
-  float h, cs, dpdrho, dpde, pressure;
+  float h = 0.0, cs = 0.0, dpdrho = 0.0, dpde = 0.0, pressure = c_s*c_s*rho/Gamma;
   float bunit=sqrt(4.0*pi*rhou*velu*velu);
 
   FLOAT x,y,z;
@@ -98,8 +98,8 @@ int grid::ShearingBoxInitializeGrid(float ThermalMagneticRatio, float fraction, 
     for (j = 0; j < GridDimension[1]; j++) {
       for (i = 0; i < GridDimension[0]; i++, n++) {
 
-	FLOAT xPos[3] = {CellLeftEdge[0][i] + 0.5*CellWidth[0][i]-lengthx/2.0,
-		       CellLeftEdge[1][j] + 0.5*CellWidth[1][j]-lengthy/2.0,
+	FLOAT xPos[3] = {(FLOAT)(CellLeftEdge[0][i] + 0.5*CellWidth[0][i]-lengthx/2.0),
+		       (FLOAT)(CellLeftEdge[1][j] + 0.5*CellWidth[1][j]-lengthy/2.0),
 		       0.0};
 
 	

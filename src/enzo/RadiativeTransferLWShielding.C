@@ -133,7 +133,7 @@ int grid::RadiativeTransferLWShielding(PhotonPackageEntry **PP, FLOAT &dP,
     dP = (*PP)->Photons * (1 - shield2/shield1);
     if (MYPROC && DEBUG) 
       {
-	fprintf(stdout, "%s: Column Density = %e\t dP(D&B) = %e\n", __FUNCTION__,
+	fprintf(stdout, "%s: Column Density = %e\t dP(D&B) = %" GOUTSYM "\n", __FUNCTION__,
 		(*PP)->ColumnDensity, dP);
 	fprintf(stdout, "%s: shield = %g\n",  __FUNCTION__, shield2);
       }
@@ -150,7 +150,7 @@ int grid::RadiativeTransferLWShielding(PhotonPackageEntry **PP, FLOAT &dP,
     {
 #if DEBUG
       fprintf(stdout, "Changing kdissH2I  from %g to %g\n", BaryonField[kdissH2INum][cellindex], tiny_number);
-      fprintf(stdout, "(*PP)->Photons = %g\t shield2 = %g\t dP = %g\n", (*PP)->Photons, shield2, dP );
+      fprintf(stdout, "(*PP)->Photons = %g\t shield2 = %g\t dP = %" GOUTSYM "\n", (*PP)->Photons, shield2, dP );
 #endif
       BaryonField[kdissH2INum][cellindex] = tiny_number;
     }

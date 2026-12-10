@@ -101,7 +101,7 @@ int RestartPhotons(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
 	 (MetaData->Time >= PhotonTime))  {
 
     if (debug) 
-      printf("EvolvePhotons[restart]: dt = %" GSYM", Time = %" FSYM", ", 
+      printf("EvolvePhotons[restart]: dt = %" GSYM ", Time = %" PSYM ", ",
 	     dtPhoton, PhotonTime);
     EvolvePhotons(MetaData, LevelArray, AllStars, MetaData->Time, 0, FALSE);
 

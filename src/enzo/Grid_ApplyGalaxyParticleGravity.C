@@ -68,7 +68,7 @@ int grid::ApplyGalaxyParticleGravity(ActiveParticleType** ThisParticle){
   rad2dx = (rad + dx) * (rad + dx);
   
   printf("I would be applying gravity to this grid:\n");
-  printf("%f %f %f : %f %f %f\n", GravitatingMassFieldLeftEdge[0],
+  printf("%" PSYM " %" PSYM " %" PSYM " : %" PSYM " %" PSYM " %" PSYM "\n", GravitatingMassFieldLeftEdge[0],
     GravitatingMassFieldLeftEdge[1], GravitatingMassFieldLeftEdge[2],
     GravitatingMassFieldLeftEdge[0] + GravitatingMassFieldDimension[0]* GravitatingMassFieldCellSize,
     GravitatingMassFieldLeftEdge[1] + GravitatingMassFieldDimension[1]* GravitatingMassFieldCellSize,

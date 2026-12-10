@@ -56,8 +56,8 @@ int grid::PoissonSolver(int level)
   
   int iBx=FindField(Bfield1, FieldType, NumberOfBaryonFields);
   int iBy=FindField(Bfield2, FieldType, NumberOfBaryonFields);
-  int iBz;
-  if (GridRank==3) iBz=FindField(Bfield3, FieldType, NumberOfBaryonFields);
+  int iBz = 0;
+  if (GridRank > 2) iBz=FindField(Bfield3, FieldType, NumberOfBaryonFields);
 
   /* Calculating divB_p */
   
@@ -74,7 +74,7 @@ int grid::PoissonSolver(int level)
     size *= GridDimension[dim];
   }
 
-  float monopoleDensity = 0.0, current, Bdiff;
+  float monopoleDensity = 0.0, current = 0.0, Bdiff;
 
   double *divB_p = new double[size];
 
@@ -168,8 +168,8 @@ int grid::PoissonCleanStep(int level)
 
   int iBx=FindField(Bfield1, FieldType, NumberOfBaryonFields);
   int iBy=FindField(Bfield2, FieldType, NumberOfBaryonFields);
-  int iBz;
-  if (GridRank==3) iBz=FindField(Bfield3, FieldType, NumberOfBaryonFields);
+  int iBz = 0;
+  if (GridRank > 2) iBz=FindField(Bfield3, FieldType, NumberOfBaryonFields);
   
 
   int size = 1;
@@ -726,12 +726,12 @@ int grid::PrintToScreenBoundaries(float *field, const char *display, int directi
    if (fail){
     printf("\n\n\n\n");
     printf("%s\n", display); 	  
-    printf("Grid Edges %g %g %g\n", GridLeftEdge[0], GridLeftEdge[1], GridLeftEdge[2]);
+    printf("Grid Edges %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n", GridLeftEdge[0], GridLeftEdge[1], GridLeftEdge[2]);
     printf( "\n\n*******Processor # %" ISYM " ********\n", ProcessorNumber);
     printf( "\n\n*******Displaying Data (Slice in %" ISYM " on cell %" ISYM ") (TopGrid %d)  ********\n", direction, slice, isTopGrid() );
     
     
-    int ind1, ind2;
+    int ind1 = 1, ind2 = 2;
     if (direction==0){ ind1=1; ind2=2;}
     else if (direction==1){ ind1=0; ind2=2;}
     else if (direction==2){ ind1=1; ind2=0;}

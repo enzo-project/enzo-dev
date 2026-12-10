@@ -44,7 +44,7 @@ int grid::Shine(RadiationSourceEntry *RadiationSource)
   const float EnergyThresholds[] = {13.6, 24.6, 54.4, 100.0}; //Only used for determining HI,HeI,HeII
  
   RadiationSourceEntry *RS = RadiationSource;
-  FLOAT min_beam_zvec, dot_prod;
+  FLOAT min_beam_zvec = 0.0, dot_prod = 0.0;
   double vec[3];
   long long BasePackages = 0, NumberOfNewPhotonPackages = 0;
   int dim = 0;
@@ -70,7 +70,7 @@ int grid::Shine(RadiationSourceEntry *RadiationSource)
   
   NumberOfNewPhotonPackages = BasePackages*stype;
   if (MYPROC && DEBUG) 
-    fprintf(stdout, "grid::Shine: Maximum Number of New Photon Packages %" ISYM"\n",
+    fprintf(stdout, "grid::Shine: Maximum Number of New Photon Packages %lld\n",
 	    NumberOfNewPhotonPackages);
 
   if (MyProcessorNumber != ProcessorNumber) {
@@ -124,7 +124,7 @@ int grid::Shine(RadiationSourceEntry *RadiationSource)
   //ShakeSource[dim] = (-0.01 + 0.02*float(rand())/RAND_MAX) * CellWidth[dim][0];
 
   if (MYPROC && DEBUG)
-    printf("Shine: ramp = %lf, lapsed = %lf/%" FSYM", L = %" GSYM"\n", RampPercent, 
+    printf("Shine: ramp = %lf, lapsed = %" GOUTSYM "/%" FSYM ", L = %g\n", RampPercent,
 	   PhotonTime-RS->CreationTime+dtPhoton, RS->LifeTime, 
 	   RS->Luminosity);
 
@@ -185,9 +185,9 @@ int grid::Shine(RadiationSourceEntry *RadiationSource)
 
     if (MYPROC && DEBUG)
       {
-	fprintf(stdout, "Shine: Photons/package[%" ISYM"]: %" GSYM" eV, Luminosity = %" GSYM"\n " \
-		"Ramp Luminosity = %" GSYM" \n " \
-		"SED = %" GSYM"\n Photons per Package = %" GSYM"\n Type = %" ISYM"\n",
+	fprintf(stdout, "Shine: Photons/package[%" ISYM "]: %g eV, Luminosity = %g\n " \
+		"Ramp Luminosity = %g \n " \
+		"SED = %g\n Photons per Package = %g\n Type = %" ISYM "\n",
 		ebin, RS->Energy[ebin], RS->Luminosity, RampPercent*RS->Luminosity, 
 		RS->SED[ebin], photons_per_package, this_type);
       }

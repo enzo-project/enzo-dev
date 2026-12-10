@@ -41,7 +41,7 @@ int RadiativeTransferCallFLD(LevelHierarchyEntry *LevelArray[], int level,
 {
 
   LevelHierarchyEntry *Temp;
-  int l, CallLevel;
+  int l, CallLevel = INT_UNDEFINED;
   float dtLocal, dtGrid;
   FLOAT LevelTime;
 

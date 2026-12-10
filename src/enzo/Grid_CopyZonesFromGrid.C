@@ -68,7 +68,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
   int i, j, k, dim, loop, iLoop, field, otherindexB;
   float vx, vy, vz, v2, rho, bx, by, bz, b2;
 
-  bool shiftPos, shiftNeg; float delta; FLOAT L;
+  bool shiftPos = false, shiftNeg = false; float delta = 0.0; FLOAT L = 0.0;
 
   if (ShearingBoundaryDirection!=-1){
     L=(DomainRightEdge[ShearingBoundaryDirection]-DomainLeftEdge[ShearingBoundaryDirection]);
@@ -184,7 +184,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
 
   //Shearing Boundary Variables
   int thisindex, otherindex=0;
-  FLOAT a,b;  FLOAT val1=-9999;FLOAT val2=-9999;
+  FLOAT a = 0.0, b = 0.0;  FLOAT val1=-9999;FLOAT val2=-9999;
   
   if (isShearing){
     a=(CellLeftEdge[ShearingVelocityDirection][Start[ShearingVelocityDirection]] + 
@@ -261,7 +261,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
 
   // If DualEnergyFormalism is turned off, subtract v and b from Etotal to get Eint
 
-  int iden, ivx, ivy, ivz, ietot, ieint, iBx, iBy, iBz;
+  int iden = 0, ivx = 0, ivy = 0, ivz = 0, ietot = 0, ieint = 0, iBx = 0, iBy = 0, iBz = 0;
   if (isShearing){
 
     iden=FindField(Density, FieldType, NumberOfBaryonFields);

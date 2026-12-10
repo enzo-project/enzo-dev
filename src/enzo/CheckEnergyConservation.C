@@ -121,10 +121,11 @@ int CheckEnergyConservation(HierarchyEntry *Grids[], int grid,
       fprintf(fptr, "\n");
       PrintHeader = FALSE;
     }
-    fprintf(fptr, "%8.4" FSYM"  ", Time);
-    if (ComovingCoordinates) fprintf(fptr, "%8.3" FSYM"  ", a);
-    fprintf(fptr, "%8.3e  %8.3e  %8.3e  %8.3e  %8.3e", Energy[4], a*Energy[0],
-	    a*Energy[1], a*Energy[2], a*Energy[3]);
+    fprintf(fptr, "%8.4" PSYM "  ", Time);
+    if (ComovingCoordinates) fprintf(fptr, "%8.3" PSYM "  ", a);
+    fprintf(fptr, "%8.3e  %8.3e  %8.3e  %8.3e  %8.3e", Energy[4],
+	    (double)(a*Energy[0]), (double)(a*Energy[1]),
+	    (double)(a*Energy[2]), (double)(a*Energy[3]));
     if (ComovingCoordinates) fprintf(fptr, "  %8.3e", Energy[6]);
 
     fprintf(fptr, "\n");

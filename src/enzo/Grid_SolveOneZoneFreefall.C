@@ -155,7 +155,7 @@ int grid::SolveOneZoneFreefall()
     freefall_pressure[0][i] = pressure[i];
   }
 
-  int max_rho_index;
+  int max_rho_index = -1;
   float max_rho = -1.0;
   for (k = GridStartIndex[2]; k <= GridEndIndex[2]; k++) { // nothing
     for (j = GridStartIndex[1]; j <= GridEndIndex[1]; j++) { // metallicity

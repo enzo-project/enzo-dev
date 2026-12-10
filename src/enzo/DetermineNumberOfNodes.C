@@ -33,7 +33,7 @@ int DetermineNumberOfNodes(void)
   }
 
   int i, j, NumberOfNodes = 0;
-  char *AllHosts, *UniqueHosts, hostname[MAX_LINE_LENGTH];
+  char *AllHosts = NULL, *UniqueHosts = NULL, hostname[MAX_LINE_LENGTH];
   char host1[MAX_LINE_LENGTH], host2[MAX_LINE_LENGTH];
   bool unique;
 

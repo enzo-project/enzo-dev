@@ -43,6 +43,7 @@ int Collapse3DInitialize(FILE *fptr, FILE *Outfptr,
   const char *DIName    = "DI_Density";
   const char *DIIName   = "DII_Density";
   const char *HDIName   = "HDI_Density";
+#ifdef TRANSFER
   const char *kphHIName    = "HI_kph";
   const char *gammaHIName  = "HI_gamma";
   const char *kphHeIName   = "HeI_kph";
@@ -53,6 +54,7 @@ int Collapse3DInitialize(FILE *fptr, FILE *Outfptr,
   const char *RadAccel1Name = "RadAccel1";
   const char *RadAccel2Name = "RadAccel2";
   const char *RadAccel3Name = "RadAccel3";
+#endif
 
 
   /* declarations */
@@ -392,14 +394,14 @@ int Collapse3DInitialize(FILE *fptr, FILE *Outfptr,
 			SphereVelocity[sphere]);
       //      fprintf(Outfptr, "FracKeplarianRot[%" ISYM"] = %" GOUTSYM"\n", sphere,
       //              FracKeplarianRot[sphere]);
-      fprintf(Outfptr, "SphereTurbulence[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              SphereTurbulence[sphere]);
-      fprintf(Outfptr, "SphereCutOff[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              SphereCutOff[sphere]);
-      fprintf(Outfptr, "SphereAng1[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              SphereAng1[sphere]);
-      fprintf(Outfptr, "SphereAng2[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              SphereAng2[sphere]);
+      fprintf(Outfptr, "SphereTurbulence[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) SphereTurbulence[sphere]);
+      fprintf(Outfptr, "SphereCutOff[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) SphereCutOff[sphere]);
+      fprintf(Outfptr, "SphereAng1[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) SphereAng1[sphere]);
+      fprintf(Outfptr, "SphereAng2[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) SphereAng2[sphere]);
       fprintf(Outfptr, "SphereNumShells[%" ISYM"] = %" ISYM"\n", sphere,
               SphereNumShells[sphere]);
     }

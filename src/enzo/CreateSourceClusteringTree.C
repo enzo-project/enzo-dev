@@ -300,9 +300,9 @@ void PrintSourceClusteringTree(SuperSourceEntry *leaf, FILE *fptr)
     return;
 
   fprintf(fptr, 
-	 "Source clustering[P%" ISYM"]: leaf %" ISYM", SRC = %p, parent = %p,\n"
+	 "Source clustering[P%" ISYM "]: leaf %" ISYM ", SRC = %p, parent = %p,\n"
 	 "                        children = %p %p\n"
-	 "                        pos = %" FSYM" %" FSYM" %" FSYM", cradius = %" GSYM"\n",
+	 "                        pos = %" PSYM " %" PSYM " %" PSYM ", cradius = %" GSYM "\n",
 	 MyProcessorNumber, leaf->LeafID, leaf, leaf->ParentSource,
 	 leaf->ChildSource[0], leaf->ChildSource[1], leaf->Position[0],
 	 leaf->Position[1], leaf->Position[2], leaf->ClusteringRadius);

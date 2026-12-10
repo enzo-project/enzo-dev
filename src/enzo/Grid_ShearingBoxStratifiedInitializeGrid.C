@@ -114,8 +114,8 @@ int grid::ShearingBoxStratifiedInitializeGrid(float ThermalMagneticRatio, float 
     for (j = 0; j < GridDimension[1]; j++) {
       for (i = 0; i < GridDimension[0]; i++, n++) {
 
-	FLOAT xPos[3] = {CellLeftEdge[0][i] + 0.5*CellWidth[0][i]-lengthx/2.0,
-		       CellLeftEdge[1][j] + 0.5*CellWidth[1][j]-lengthy/2.0,
+	FLOAT xPos[3] = {(FLOAT)(CellLeftEdge[0][i] + 0.5*CellWidth[0][i]-lengthx/2.0),
+		       (FLOAT)(CellLeftEdge[1][j] + 0.5*CellWidth[1][j]-lengthy/2.0),
 		       0.0};
 
 	

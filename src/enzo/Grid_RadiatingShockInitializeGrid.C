@@ -197,7 +197,7 @@ int grid::RadiatingShockInitializeGrid(FLOAT dr,
  
   int i, j, k;
 
-  float therandomfraction;
+  float therandomfraction = 0.5;
 
   if( RadiatingShockRandomSeedInitialize == 0)
     mt_init(((unsigned_int) RadiatingShockRandomSeed));
@@ -328,7 +328,7 @@ int grid::RadiatingShockInitializeGrid(FLOAT dr,
 	      if(r >= sedovradius[numbins-1]) sedovindex = numbins-1;
 
 	      if(sedovindex < 0 || sedovindex >= numbins){
-		fprintf(stderr,"Grid:RadiatingShockInitializeGrid: Argh!  %" ISYM "  %e  %e  %e\n",
+		fprintf(stderr,"Grid:RadiatingShockInitializeGrid: Argh!  %" ISYM "  %" GOUTSYM "  %e  %e\n",
 			sedovindex, r, sedovradius[0], sedovradius[numbins-1]);
 		return FAIL;
 	      }
@@ -627,7 +627,7 @@ int grid::RadiatingShockInitializeGrid(FLOAT dr,
 	    /* If we have primordial species turned on, leave their fractional abundances alone, but
 	       scale them appropriately. */
 
-	  if(TestProblemData.MultiSpecies > 0){
+	  if(RadiatingShockUseDensityFluctuations && TestProblemData.MultiSpecies > 0){
 
 	    BaryonField[HINum][cellindex] *= (1.0 +  RadiatingShockDensityFluctuationLevel*(therandomfraction - 0.5) );
 	    BaryonField[HIINum][cellindex] *= (1.0 +  RadiatingShockDensityFluctuationLevel*(therandomfraction - 0.5) );
@@ -714,7 +714,8 @@ int grid::RadiatingShockInitializeGrid(FLOAT dr,
 float cell_fraction(FLOAT cellx, FLOAT celly, FLOAT cellz, FLOAT shockx, FLOAT shocky, FLOAT shockz, FLOAT dx, FLOAT radius, int GridRank){
 
   float fraction=0.0, weighting=0.0;;
-  FLOAT cellleftedge_x, cellleftedge_y, cellleftedge_z, thisx, thisy, thisz, thisradius;
+  FLOAT cellleftedge_x = 0.0, cellleftedge_y = 0.0, cellleftedge_z = 0.0,
+    thisx = 0.0, thisy = 0.0, thisz = 0.0, thisradius = 0.0;
   int i,j,k;
 
   

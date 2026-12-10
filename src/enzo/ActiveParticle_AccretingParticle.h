@@ -143,7 +143,7 @@ void ActiveParticleType_AccretingParticle::MergeAccretingParticles(
   for (i=0; i<(*nParticles); i++) {
     tempPos = ParticleList[i]->ReturnPosition();
 #if DEBUG
-    printf("%s: tempPos = %p\t tempPos = (%lf, %lf, %lf)\n", __FUNCTION__,
+    printf("%s: tempPos = %p\t tempPos = (%" PSYM ", %" PSYM ", %" PSYM ")\n", __FUNCTION__,
     tempPos, tempPos[0], tempPos[1], tempPos[2]);
 #endif
     for (dim=0; dim<3; dim++)
@@ -151,7 +151,7 @@ void ActiveParticleType_AccretingParticle::MergeAccretingParticles(
   }
 
   /* Find mergeable groups using an FOF search */
-  printf("LinkingLength = %lf\n", LinkingLength);
+  printf("LinkingLength = %" PSYM "\n", LinkingLength);
   *ngroups = FofList((*nParticles), ParticleCoordinates, LinkingLength, 
       GroupNumberAssignment, &groupsize, &grouplist);
   

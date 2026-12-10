@@ -44,8 +44,8 @@ int grid::MHDSourceTerms(float **dU, float min_coeff)
     return SUCCESS;
   }
 
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, 
-    B1Num, B2Num, B3Num, PhiNum, CRNum;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0,
+    B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0, CRNum = 0;
 
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, 
 				   TENum, B1Num, B2Num, B3Num, PhiNum, CRNum);
@@ -54,7 +54,7 @@ int grid::MHDSourceTerms(float **dU, float min_coeff)
       ENZO_FAIL("Cannot Find Cosmic Rays");
   }
 
-  FLOAT a = 1, dadt;
+  FLOAT a = 1, dadt = 0;
   if (ComovingCoordinates)
     if (CosmologyComputeExpansionFactor(Time+0.5*dtFixed, &a, &dadt) 
 	== FAIL) {
@@ -223,7 +223,7 @@ int grid::MHDSourceTerms(float **dU, float min_coeff)
 	  dU[iEtot][n] += dtFixed*rho*(gx*vx + gy*vy + gz*vz);
 
 	if (i==3 && j==3 && k==4 && GridLeftEdge[0]==0.0 && GridLeftEdge[1]==1.0)
-	  printf("StermStart4 old %" GSYM" \n", dU[iS2][n])  ;
+	  printf("StermStart4 old %g \n", dU[iS2][n])  ;
 	}
       }
     }
@@ -252,7 +252,7 @@ int grid::MHDSourceTerms(float **dU, float min_coeff)
 				       GasDragCoefficient*vz*vz);
 
 	if (i==3 && j==3 && k==4 && GridLeftEdge[0]==0.0 && GridLeftEdge[1]==1.0)
-	  printf("StermStart4 old %" GSYM" \n", dU[iS2][n])  ;
+	  printf("StermStart4 old %g \n", dU[iS2][n])  ;
 	}
       }
     }
@@ -428,7 +428,7 @@ int grid::MHDSourceTerms(float **dU, float min_coeff)
     int iden=FindField(Density, FieldType, NumberOfBaryonFields);
     int ivx=FindField(Velocity1, FieldType, NumberOfBaryonFields);
     int ivy=FindField(Velocity2, FieldType, NumberOfBaryonFields);
-    int ivz;
+    int ivz = 0;
     if (GridRank==3)  ivz=FindField(Velocity3, FieldType, NumberOfBaryonFields);
  
     int indexNumbers[3]={iS1,iS2,iS3};

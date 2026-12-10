@@ -208,7 +208,7 @@ int grid::SolveRateAndCoolEquations(int RTCoupledSolverIntermediateStep)
   /* If both metal fields (Pop I/II and III) exist, create a field
      that contains their sum */
 
-  float *MetalPointer;
+  float *MetalPointer = NULL;
   float *TotalMetals = NULL;
 
   if (MetalNum != -1 && SNColourNum != -1) {
@@ -324,11 +324,11 @@ int grid::SolveRateAndCoolEquations(int RTCoupledSolverIntermediateStep)
     CloudyCoolingData.CloudyCooling, CloudyCoolingData.CloudyHeating);
 
   if (ierr) {
-      fprintf(stdout, "GridLeftEdge = %" FSYM" %" FSYM" %" FSYM"\n",
+      fprintf(stdout, "GridLeftEdge = %" PSYM " %" PSYM " %" PSYM "\n",
 	      GridLeftEdge[0], GridLeftEdge[1], GridLeftEdge[2]);
-      fprintf(stdout, "GridRightEdge = %" FSYM" %" FSYM" %" FSYM"\n",
+      fprintf(stdout, "GridRightEdge = %" PSYM " %" PSYM " %" PSYM "\n",
 	      GridRightEdge[0], GridRightEdge[1], GridRightEdge[2]);
-      fprintf(stdout, "GridDimension = %" ISYM" %" ISYM" %" ISYM"\n",
+      fprintf(stdout, "GridDimension = %" ISYM " %" ISYM " %" ISYM "\n",
 	      GridDimension[0], GridDimension[1], GridDimension[2]);
       ENZO_FAIL("Error in FORTRAN rate/cool solver!\n");
   }
@@ -351,7 +351,7 @@ int grid::SolveRateAndCoolEquations(int RTCoupledSolverIntermediateStep)
       
     }
     
-    delete totalenergy;
+    delete [] totalenergy;
   }
 
   delete [] TotalMetals;

@@ -97,11 +97,11 @@ int grid::WriteNewMovieDataSeparateParticles(FLOAT RegionLeftEdge[], FLOAT Regio
     int NumberOfNonDMParticles = 0;
     int iattr;
 
-    FLOAT *TempPosition[3];
-    float *TempVelocity[3], *TempMass;
+    FLOAT *TempPosition[3] = {NULL, NULL, NULL};
+    float *TempVelocity[3] = {NULL, NULL, NULL}, *TempMass = NULL;
     float *TempAttr[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
-    int *TempType;
-    PINT *TempNumber;
+    int *TempType = NULL;
+    PINT *TempNumber = NULL;
     
     for (i = 0; i < NumberOfParticles; i++)
       NonDMParticleIndices[i] = -1;

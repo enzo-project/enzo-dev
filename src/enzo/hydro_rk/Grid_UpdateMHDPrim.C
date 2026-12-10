@@ -36,8 +36,8 @@ int grid::UpdateMHDPrim(float **dU, float c1, float c2)
     return SUCCESS;
   }
 
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, 
-    B1Num, B2Num, B3Num, PhiNum, CRNum;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0,
+    B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0, CRNum = 0;
 
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum, B1Num, B2Num, B3Num, PhiNum);
@@ -56,7 +56,7 @@ int grid::UpdateMHDPrim(float **dU, float c1, float c2)
     activesize *= (GridDimension[dim] - 2*NumberOfGhostZones);
   }
 
-  float *D, *sum;
+  float *D = NULL, *sum = NULL;
   float SmallX = 1e-20;
 
   // ORIGINAL
@@ -134,7 +134,7 @@ int grid::UpdateMHDPrim(float **dU, float c1, float c2)
   } //close if (NoMultiSpeciesButColors == 1)
   /* Update conserved variables */
 
-  float rho_old, vx_old, vy_old, vz_old, etot_old, Tau_old, eint_old, rho, vx, vy, vz, etot, Tau, eint, p, v2, D_new, S1_new, S2_new, S3_new, Tau_new, h, cs, dpdrho, dpde, Eint_new, Bx_old, By_old, Bz_old, Bx, By, Bz, Bx_new, By_new, Bz_new, Phi_old, Phi, Phi_new, B2, ecr_old, ecr, ECR_new;
+  float rho_old, vx_old, vy_old, vz_old, etot_old, Tau_old, eint_old = 0.0, rho, vx, vy, vz, etot, Tau, eint = 0.0, p = 0.0, v2 = 0.0, D_new, S1_new, S2_new, S3_new, Tau_new, h, cs, dpdrho, dpde, Eint_new = 0.0, Bx_old, By_old, Bz_old, Bx, By, Bz, Bx_new, By_new, Bz_new, Phi_old, Phi, Phi_new, B2, ecr_old = 0.0, ecr = 0.0, ECR_new = 0.0;
 
   float rhou, lenu, tempu, tu, velu;
   GetUnits(&rhou, &lenu, &tempu, &tu, &velu, Time);
@@ -199,10 +199,10 @@ int grid::UpdateMHDPrim(float **dU, float c1, float c2)
 
 	if (D_new < 0 || isnan(D_new)) {
 
-	  printf("UpdateMHDPrim: rho <0 at %" ISYM" %" ISYM" %" ISYM": rho_old=%" FSYM", rho=%" FSYM", rho_new=%" FSYM", dU[iD]=%" FSYM"\n", 
+	  printf("UpdateMHDPrim: rho <0 at %" ISYM " %" ISYM " %" ISYM ": rho_old=%" FSYM ", rho=%" FSYM ", rho_new=%" FSYM ", dU[iD]=%" FSYM "\n",
 		 i, j, k, rho_old, rho, D_new, dU[iD][n]);
 	  D_new = max(rho, SmallRho);
-	  printf("UpdateMHDPrim: use rho: %" FSYM"\n", D_new);
+	  printf("UpdateMHDPrim: use rho: %" FSYM "\n", D_new);
 	  //	  D_new = rho;
 
 	  return FAIL;
@@ -221,11 +221,12 @@ int grid::UpdateMHDPrim(float **dU, float c1, float c2)
         }
 	
 	if (etot < 0 && EOSType == 0) {
+	  v2 = vx*vx + vy*vy + vz*vz;
 	  float v2_old = vx_old*vx_old + vy_old*vy_old + vz_old*vz_old;
 	  float B2_old = Bx_old*vx_old + By_old*By_old + Bz_old*Bz_old;
-	  printf("UpdateMHDPrim: tau < 0. etot_old=%" GSYM", etot=%" GSYM", etot_new=%" GSYM", v2=%" GSYM", v2old=%" GSYM", dU[iTau] = %" GSYM", dtFixed = %" GSYM"\n", 
+	  printf("UpdateMHDPrim: tau < 0. etot_old=%g, etot=%g, etot_new=%g, v2=%g, v2old=%g, dU[iTau] = %" GOUTSYM ", dtFixed = %g\n",
 		 Tau_old/rho_old, Tau/rho, Tau_new/D_new, v2, v2_old, dU[iEtot][n]*CellWidth[0][0]/dtFixed, dtFixed);
-	  printf("rho_new=%" GSYM", rho=%" GSYM", rho_old=%" GSYM", B2_old/rho_old=%" GSYM"\n", D_new, rho, rho_old, B2_old/rho_old);
+	  printf("rho_new=%g, rho=%g, rho_old=%g, B2_old/rho_old=%g\n", D_new, rho, rho_old, B2_old/rho_old);
 	  //return FAIL;
 	}
 
@@ -282,9 +283,9 @@ int grid::UpdateMHDPrim(float **dU, float c1, float c2)
 	    }
 
 	  if (BaryonField[GENum][igrid] < 0.0) {
-	    printf("UpdateMHDPrim: eint < 0, cs2=%" GSYM", eta*v2=%" GSYM", eint=%" GSYM", etot=%" GSYM", 0.5*v2=%" GSYM", p=%" GSYM", rho=%" GSYM",0.5*B2/rho=%" GSYM"\n", 
+	    printf("UpdateMHDPrim: eint < 0, cs2=%g, eta*v2=%g, eint=%g, etot=%g, 0.5*v2=%g, p=%g, rho=%g,0.5*B2/rho=%g\n",
 		   cs*cs, DualEnergyFormalismEta1*v2, eint, etot, 0.5*v2, p, D_new, 0.5*B2/rho);
-	    printf("dU[%" ISYM"]=%" GSYM", dU[ieint]=%" GSYM", eint_old=%" GSYM",eint1=%" GSYM"\n", iEtot, dU[iEtot][n], dU[iEint][n], eint_old, eint1);
+	    printf("dU[%" ISYM "]=%g, dU[ieint]=%g, eint_old=%g,eint1=%g\n", iEtot, dU[iEtot][n], dU[iEint][n], eint_old, eint1);
 	    return FAIL;
 	  }
 	}

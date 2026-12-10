@@ -72,7 +72,7 @@ int grid::CreateChildParticles(float dx, int NumberOfParticles, float *ParticleM
   //Reproducible random seed
   mt_init(((unsigned_int) ParticleSplitterRandomSeed));
   
-  FLOAT sep[3], midpoint[3], newsep[3];
+  FLOAT sep[3] = {0, 0, 0}, midpoint[3] = {0, 0, 0}, newsep[3] = {0, 0, 0};
 
   /* 
    * The following three options determine over what region 
@@ -119,11 +119,11 @@ int grid::CreateChildParticles(float dx, int NumberOfParticles, float *ParticleM
   }
 
  #ifdef DEBUG_PS
-  fprintf(stdout, "%s: Iteration %" ISYM ": midpoint = (%lf, %lf, %lf)\n", 
+  fprintf(stdout, "%s: Iteration %" ISYM ": midpoint = (%" PSYM ", %" PSYM ", %" PSYM ")\n",
 	  __FUNCTION__, iter, midpoint[0], midpoint[1], midpoint[2]);
-  fprintf(stdout, "%s: Iteration %" ISYM ": newsep = (%lf, %lf, %lf)\n", 
+  fprintf(stdout, "%s: Iteration %" ISYM ": newsep = (%" PSYM ", %" PSYM ", %" PSYM ")\n",
 	  __FUNCTION__, iter, newsep[0], newsep[1], newsep[2]);
-  fprintf(stdout, "%s: Iteration %" ISYM ": Refine Particles between (%lf, %lf, %lf) and (%lf, %lf, %lf)\n", 
+  fprintf(stdout, "%s: Iteration %" ISYM ": Refine Particles between (%" PSYM ", %" PSYM ", %" PSYM ") and (%" PSYM ", %" PSYM ", %" PSYM ")\n",
 	  __FUNCTION__, iter, LeftEdge[0], LeftEdge[1], LeftEdge[2],
 	  RightEdge[0], RightEdge[1], RightEdge[2]);
  #endif
@@ -323,7 +323,7 @@ int grid::CreateChildParticles(float dx, int NumberOfParticles, float *ParticleM
 		 this->ParticlePosition[2][child] > 1.0)
 		{
 		  fprintf(stderr, "WARNING - Child kicked outside domain\n");
-		  fprintf(stderr, "OldPos[%" ISYM "] = (%f %f %f)\n NewPos[%" ISYM "] = (%f %f %f)\n\n", 
+		  fprintf(stderr, "OldPos[%" ISYM "] = (%" PSYM " %" PSYM " %" PSYM ")\n NewPos[%" ISYM "] = (%" PSYM " %" PSYM " %" PSYM ")\n\n",
 			 partnum, ParticlePosition[0][partnum],
 			 ParticlePosition[1][partnum], ParticlePosition[2][partnum], 
 			 child, this->ParticlePosition[0][child],
@@ -334,14 +334,14 @@ int grid::CreateChildParticles(float dx, int NumberOfParticles, float *ParticleM
 		  fprintf(stderr, "l13 = %f\n", l13);
 		  for(i = 0; i < 3; i++)
 		    {
-		      fprintf(stderr, "NewPos[%" ISYM "][%" ISYM "] = %f\n", i, child, NewPos[0][innerchild]);
+		      fprintf(stderr, "NewPos[%" ISYM "][%" ISYM "] = %" PSYM "\n", i, child, NewPos[0][innerchild]);
 		    }
-		  fprintf(stderr, "l11*NewPos[0][%" ISYM "] = %f\n", child, l11*NewPos[0][innerchild]);
-		  fprintf(stderr, "l12*NewPos[1][%" ISYM "] = %f\n", child, l12*NewPos[1][innerchild]);
-		  fprintf(stderr, "l13*NewPos[2][%" ISYM "] = %f\n", child, l13*NewPos[2][innerchild]);
-		  fprintf(stderr, "l21*NewPos[0][%" ISYM "] = %f\n", child, l21*NewPos[0][innerchild]);
-		  fprintf(stderr, "l22*NewPos[1][%" ISYM "] = %f\n", child, l22*NewPos[1][innerchild]);
-		  fprintf(stderr, "l23*NewPos[2][%" ISYM "] = %f\n", child, l23*NewPos[2][innerchild]);
+		  fprintf(stderr, "l11*NewPos[0][%" ISYM "] = %" PSYM "\n", child, l11*NewPos[0][innerchild]);
+		  fprintf(stderr, "l12*NewPos[1][%" ISYM "] = %" PSYM "\n", child, l12*NewPos[1][innerchild]);
+		  fprintf(stderr, "l13*NewPos[2][%" ISYM "] = %" PSYM "\n", child, l13*NewPos[2][innerchild]);
+		  fprintf(stderr, "l21*NewPos[0][%" ISYM "] = %" PSYM "\n", child, l21*NewPos[0][innerchild]);
+		  fprintf(stderr, "l22*NewPos[1][%" ISYM "] = %" PSYM "\n", child, l22*NewPos[1][innerchild]);
+		  fprintf(stderr, "l23*NewPos[2][%" ISYM "] = %" PSYM "\n", child, l23*NewPos[2][innerchild]);
 		 
 		  return FAIL;
 		  

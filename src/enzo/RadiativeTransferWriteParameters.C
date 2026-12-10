@@ -25,8 +25,8 @@
 int RadiativeTransferWriteParameters(FILE *fptr)
 {
 
-  fprintf(fptr, "dtPhoton                                  = %" GOUTSYM"\n",
-	  dtPhoton);
+  fprintf(fptr, "dtPhoton                                  = %" GOUTSYM "\n",
+	  (FLOAT) dtPhoton);
   fprintf(fptr, "RadiativeTransferLoadBalance              = %" ISYM"\n", 
 	  RadiativeTransferLoadBalance);
   fprintf(fptr, "RadiativeTransferRadiationPressure        = %" ISYM"\n", 
@@ -43,8 +43,8 @@ int RadiativeTransferWriteParameters(FILE *fptr)
 	  RadiativeTransferCoupledRateSolver);
   fprintf(fptr, "RadiativeTransferOpticallyThinH2          = %" ISYM"\n", 
 	  RadiativeTransferOpticallyThinH2);
-  fprintf(fptr, "RadiativeTransferOpticallyThinH2CharLength = %" GOUTSYM"\n", 
-	  RadiativeTransferOpticallyThinH2CharLength);
+  fprintf(fptr, "RadiativeTransferOpticallyThinH2CharLength = %" GOUTSYM "\n",
+	  (FLOAT) RadiativeTransferOpticallyThinH2CharLength);
   fprintf(fptr, "RadiativeTransferFLDCallOnLevel           = %" ISYM"\n", 
 	  RadiativeTransferFLDCallOnLevel);
   fprintf(fptr, "RadiativeTransferPeriodicBoundary         = %" ISYM"\n", 

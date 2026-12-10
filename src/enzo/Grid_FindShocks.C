@@ -56,7 +56,7 @@ int grid::FindShocks()
   int ke=GridEndIndex[2];
 
   int i, j, k, index,
-    tempi, posti, prei;
+    tempi = 0, posti = 0, prei = 0;
   float preT, postT, tempjumpmag,
     gradtx, gradty, gradtz,
     maxdiv, temprat, tempmach;
@@ -253,7 +253,7 @@ int grid::FindShocks()
 	
 	num=0.0;
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = posti = index;
 	while(true){
 	  //Find next post-cell along temperature gradient
 	  //Make sure you are still in the grid
@@ -318,7 +318,7 @@ int grid::FindShocks()
 	//Now find pre-shock cell
 	num=0.0;
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = prei = index;
 	while(true){
 	  //Find next pre-cell along max(ShockTemperatureFloor,temperature gradient
 	  //Make sure you are still in the grid
@@ -438,7 +438,7 @@ int grid::FindVelShocks()
   int ke=GridEndIndex[2];
 
   int i, j, k, index,
-    tempi, posti, prei;
+    tempi = 0, posti = 0, prei = 0;
   float Csound, centervelx, centervely, centervelz, veljumpmag, v1jump, v2jump, v3jump, gradvx, gradvy, gradvz, maxdiv, thisjump, oldjump, velmach;
   float num;
 
@@ -635,7 +635,7 @@ int grid::FindVelShocks()
 	  centervelz = velocity3[index];
 
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = posti = index;
 	while(true){
 	  //Find next post-cell along velocity gradient
 	  //Make sure you are still in the grid
@@ -719,7 +719,7 @@ int grid::FindVelShocks()
 	//Now find pre-shock cell
 	num=0.0;
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = prei = index;
 	while(true){
 	  //Find next pre-cell along max(ShockTemperatureFloor,temperature gradient
 	  //Make sure you are still in the grid

@@ -31,7 +31,7 @@ int ReadEquilibriumTable(char* name, FLOAT Time)
   }
 
   long_int* size = new long_int[1];
-  hid_t       file_id, grp_id, dset_id, attr_id; 
+  hid_t       file_id = -1, grp_id, dset_id, attr_id;
   herr_t      status;
   herr_t      h5_error = -1;   
 

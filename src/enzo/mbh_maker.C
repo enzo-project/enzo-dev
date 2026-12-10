@@ -84,7 +84,7 @@ int mbh_maker(int *nx, int *ny, int *nz, int *size, float *d, float *u,
 
 	/* order: MBH mass (in Ms), MBH position[3], MBH creation time (w.r.t. the current time) */
 
-	if (sscanf(line, " %" FSYM"  %" PSYM"  %" PSYM"  %" PSYM"  %" FSYM, 
+	if (sscanf(line, " %" FSYM "  %lf  %lf  %lf  %" FSYM,
 		   &dummy_float[0], &dummy_double[0], &dummy_double[1],
 		   &dummy_double[2], &dummy_float[1]) != 5) {
 	  fprintf(stderr, "mbh_maker: File structure wrong in %s\n", MBHInsertLocationFilename);
@@ -148,7 +148,7 @@ int mbh_maker(int *nx, int *ny, int *nz, int *size, float *d, float *u,
 	    }
 #endif
 
-	    fprintf(stdout, "mbh_maker: A MBH inserted at (%lf,%lf,%lf) with v=(%f,%f,%f), m=%f (d=%f), tc=%f, type=%" ISYM "\n",
+	    fprintf(stdout, "mbh_maker: A MBH inserted at (%" PSYM ",%" PSYM ",%" PSYM ") with v=(%f,%f,%f), m=%f (d=%f), tc=%f, type=%" ISYM "\n",
 		    xp[ii], yp[ii], zp[ii], up[ii], vp[ii], wp[ii], mp[ii], d[index], tcp[ii], type[ii]);
 
 	    // increase the counter

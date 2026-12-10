@@ -212,7 +212,7 @@ int TurbulenceSimulationInitialize(FILE *fptr, FILE *Outfptr,
       ret += sscanf(line, "TurbulenceSimulationGridLevel[%" ISYM"] = %" ISYM,
                     &gridnum, &TurbulenceSimulationGridLevel[gridnum]);
                                                                                 
-    if( sscanf(line, "TurbulenceSimulationInitialMagneticField = %" PSYM" %" PSYM" %" PSYM,
+    if( sscanf(line, "TurbulenceSimulationInitialMagneticField = %" FSYM " %" FSYM " %" FSYM,
 		  TurbulenceSimulationInitialMagneticField,
 		  TurbulenceSimulationInitialMagneticField+1,
 	       TurbulenceSimulationInitialMagneticField+2) > 0){
@@ -298,7 +298,7 @@ int TurbulenceSimulationInitialize(FILE *fptr, FILE *Outfptr,
  
   if (RandomForcing)
     if (MyProcessorNumber == ROOT_PROCESSOR)
-      printf("RandomForcingEdot: %" GSYM"\n", RandomForcingEdot);
+      printf("RandomForcingEdot: %" GOUTSYM "\n", RandomForcingEdot);
  
   /* -------------------------------------------------------------------- */
   /* Generate the root grid and set-up the hierarchy. */

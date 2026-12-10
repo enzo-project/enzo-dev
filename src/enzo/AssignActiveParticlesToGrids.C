@@ -47,8 +47,11 @@ int AssignActiveParticlesToGrids(
     int nParticles, 
     LevelHierarchyEntry *LevelArray[]) 
 {
-  int LevelMax, GlobalLevelMax = -1, SavedGrid, NumberOfGrids = -1, i, level, NumberOfLevelGrids = -1, gridnum;
-  int dim, SavedGridOffProc = -1;
+  int LevelMax, SavedGrid, NumberOfGrids = -1, i, level, NumberOfLevelGrids = -1, gridnum;
+  int dim;
+#ifdef USE_MPI
+  int GlobalLevelMax = -1, SavedGridOffProc = -1;
+#endif
   HierarchyEntry **LevelGrids = NULL;
   FLOAT* pos, pos1[3];
   
@@ -66,19 +69,26 @@ int AssignActiveParticlesToGrids(
       }
     }
     // Find the grid and processor this particle lives on
-    GlobalLevelMax = LevelMax = SavedGrid = SavedGridOffProc = -1;
+    LevelMax = SavedGrid = -1;
+#ifdef USE_MPI
+    GlobalLevelMax = SavedGridOffProc = -1;
+#endif
     for (level = 0; level < MAX_DEPTH_OF_HIERARCHY; level++) {
       NumberOfLevelGrids = GenerateGridArray(LevelArray, level, &LevelGrids);     
       for (gridnum = 0; gridnum < NumberOfLevelGrids; gridnum++) {
         if (LevelGrids[gridnum]->GridData->PointInGrid(pos1) == true) {
+#ifdef USE_MPI
 	      SavedGridOffProc = gridnum;
+#endif
 	      if (LevelGrids[gridnum]->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
 	        if (LevelGrids[gridnum]->GridData->isLocal() == true) { 
 	          SavedGrid = gridnum;
 	          LevelMax = level;
 	        }
 	      }
+#ifdef USE_MPI
           GlobalLevelMax = level;
+#endif
 	    } // if MyProc
 	  } // for gridnum
       delete [] LevelGrids;

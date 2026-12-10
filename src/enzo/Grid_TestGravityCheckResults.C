@@ -35,7 +35,7 @@ int grid::TestGravityCheckResults(FILE *fptr, grid *TopGrid)
  
   int dim, i;
   float dist[MAX_DIMENSION], Middle[MAX_DIMENSION], Width[MAX_DIMENSION];
-  float r, fanalytic, fradial, ftang;
+  float r, fanalytic = 0.0, fradial, ftang;
  
   /* Set constants. */
  
@@ -99,7 +99,7 @@ int grid::TestGravityCheckResults(FILE *fptr, grid *TopGrid)
  
     /* Output results. */
  
-    fprintf(fptr, "%" FSYM"  %e   %e   %e\n", r/TopGridCellWidth, ftang,
+    fprintf(fptr, "%" FSYM "  %e   %e   %e\n", r/TopGridCellWidth, ftang,
 	    -fradial, fanalytic);
  
   } // end loop over particles.

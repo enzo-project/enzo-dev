@@ -126,7 +126,7 @@ int grid::FindPhotonNewGrid(int cindex, FLOAT *r, double *u, int *g,
   /* Error check */
 
   if (DEBUG && MoveToGrid != NULL) {
-    fprintf(stdout, "Walk: left grid: sent photon to grid %" ISYM " [dx=%g] (DeltaL = %" ISYM ")\n", 
+    fprintf(stdout, "Walk: left grid: sent photon to grid %" ISYM " [dx=%" GOUTSYM "] (DeltaL = %" ISYM ")\n",
 	    MoveToGrid->ID, MoveToGrid->CellWidth[0][0], DeltaLevel);
   }
 

@@ -271,7 +271,7 @@ int InitializeNew(char *filename, HierarchyEntry &TopGrid,
  
   // Declarations
  
-  FILE *fptr, *BCfptr, *Outfptr;
+  FILE *fptr = NULL, *BCfptr = NULL, *Outfptr = NULL;
   int dim, i;
  
   // Open parameter file

@@ -43,7 +43,7 @@ int grid::ComputeCRDiffusion(){
 
   // Some locals
   int size = 1, idx, i,j,k, Nsub=0; 
-  float *cr, crOld, kappa;
+  float *cr = NULL, crOld = 0.0, kappa = 0.0;
   float dtSubcycle, dtSoFar;
 
   float *dx = new float[GridRank];

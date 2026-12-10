@@ -109,7 +109,7 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
 
   // Compute total gas energy (erg/gm) and radiation energy 
   // density (erg/cc) from input temperatures
-  float gas_pressure;
+  float gas_pressure = 0.0;
   if ( CGSType == 1 ) 
     gas_pressure  = DensityConstant * kboltz * GasTempConstant / DEF_MU / mh;
   if ( CGSType == 2 ) 
@@ -118,7 +118,7 @@ int RadHydroRadShockInitialize(FILE *fptr, FILE *Outfptr,
   float TEConstant = gas_pressure/(Gamma-1.0)/DensityConstant 
                    + 0.5 * VelocityConstant * VelocityConstant;
 
-  float rc;
+  float rc = 0.0;
   if ( CGSType == 1 ) rc = rc_ast;
   if ( CGSType == 2 ) rc = rc_lab;
 

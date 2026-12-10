@@ -117,15 +117,16 @@ int grid::NestedCosmologySimulationInitializeGrid(
  
   // Declarations
  
-  int idim, ndim, dim, i, j, vel, OneComponentPerFile, level;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum, MetalNum, MetalIaNum;
+  int idim, ndim, dim, i, j, vel = 0, OneComponentPerFile = TRUE, level;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+    MetalNum = 0, MetalIaNum = 0;
  
   int iTE = ietot;
-  int ExtraField[2];
-  int ForbidNum;
-  int MachNum, PSTempNum, PSDenNum;
-  int RePsiNum, ImPsiNum, FDMDensNum;
+  int ExtraField[2] = {0, 0};
+  int ForbidNum = 0;
+  int MachNum = 0, PSTempNum = 0, PSDenNum = 0;
+  int RePsiNum = 0, ImPsiNum = 0, FDMDensNum = 0;
 
  
   inits_type *tempbuffer = NULL;
@@ -157,7 +158,7 @@ int grid::NestedCosmologySimulationInitializeGrid(
  
   //  float SubDomainLeftEdge[3];
   //  float SubDomainRightEdge[3];
-  float SubCellWidth[3];
+  float SubCellWidth[3] = {0.0, 0.0, 0.0};
  
   int enzo_layout[3];
   int A,B,CC,I,J,K,M;
@@ -165,7 +166,7 @@ int grid::NestedCosmologySimulationInitializeGrid(
   //  MPI_Arg NOP,RNK;
   //  MPI_Arg mpi_layout[3];
 
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
  
 #ifdef IO_LOG
   int         io_log = 1;
@@ -314,13 +315,13 @@ int grid::NestedCosmologySimulationInitializeGrid(
     }
  
     for (dim = 0; dim < GridRank; dim++)
-      if (io_log) fprintf(log_fptr, "DDim %" ISYM" : LHS %10.4" FSYM"  RHS %10.4" FSYM"\n", dim, DomainLeftEdge[dim], DomainRightEdge[dim]);
+      if (io_log) fprintf(log_fptr, "DDim %" ISYM " : LHS %10.4" PSYM "  RHS %10.4" PSYM "\n", dim, DomainLeftEdge[dim], DomainRightEdge[dim]);
  
     for (dim = 0; dim < GridRank; dim++)
-      if (io_log) fprintf(log_fptr, "SDim %" ISYM" : LHS %10.4" FSYM"  RHS %10.4" FSYM"\n", dim, SubDomainLeftEdge[dim], SubDomainRightEdge[dim]);
+      if (io_log) fprintf(log_fptr, "SDim %" ISYM " : LHS %10.4" PSYM "  RHS %10.4" PSYM "\n", dim, SubDomainLeftEdge[dim], SubDomainRightEdge[dim]);
  
     for (dim = 0; dim < GridRank; dim++)
-      if (io_log) fprintf(log_fptr, "GDim %" ISYM" : LHS %10.4" FSYM"  RHS %10.4" FSYM"\n", dim, GridLeftEdge[dim], GridRightEdge[dim]);
+      if (io_log) fprintf(log_fptr, "GDim %" ISYM " : LHS %10.4" PSYM "  RHS %10.4" PSYM "\n", dim, GridLeftEdge[dim], GridRightEdge[dim]);
  
   } // end: if (ParallelRootGridIO == TRUE && TotalRefinement < 0)
  
@@ -734,7 +735,7 @@ int grid::NestedCosmologySimulationInitializeGrid(
       // Get the total number of particles from this file by reading the file attributes
  
       int TempInt, Dim[1], Start[1] = {0}, End[1];
-      int TempIntArray[MAX_DIMENSION], TotalParticleCount;
+      int TempIntArray[MAX_DIMENSION], TotalParticleCount = 0;
       if (!CosmologySimulationCalculatePositions) {
 
 	ReadAttr(CosmologySimulationParticlePositionName,
@@ -817,7 +818,7 @@ int grid::NestedCosmologySimulationInitializeGrid(
 	/* Generate names for ring particle files. */
  
 	int fln, ext, lex;
-	char *Extension;
+	char *Extension = NULL;
  
 	lex = 0;
 	fln = strlen(CosmologySimulationParticlePositionName);
@@ -1539,7 +1540,7 @@ int grid::NestedCosmologySimulationInitializeGrid(
 	} else {
 	  for (i = 0; i < NumberOfParticles; i++)
 	    ParticleNumber[i] = CurrentParticleNumber + i + Offset[0]; // Unique ID's calculated here!
-          printf("P(%" ISYM "): CurrentParticleNumber = %" ISYM "  Offset = %" ISYM "\n", MyProcessorNumber, CurrentParticleNumber, Offset[0]);
+          printf("P(%" ISYM "): CurrentParticleNumber = %" PISYM "  Offset = %" ISYM "\n", MyProcessorNumber, CurrentParticleNumber, Offset[0]);
 	  CurrentParticleNumber += TotalParticleCount; // set this so the calling routine knows the total number of particles on this level
 	}
       } else {

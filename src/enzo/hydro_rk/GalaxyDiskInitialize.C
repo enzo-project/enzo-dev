@@ -59,6 +59,7 @@ int GalaxyDiskInitialize(FILE *fptr, FILE *Outfptr,
   const char *DIName    = "DI_Density";
   const char *DIIName   = "DII_Density";
   const char *HDIName   = "HDI_Density";
+#ifdef TRANSFER
   const char *kphHIName    = "HI_kph";
   const char *gammaHIName  = "HI_gamma";
   const char *kphHeIName   = "HeI_kph";
@@ -69,6 +70,7 @@ int GalaxyDiskInitialize(FILE *fptr, FILE *Outfptr,
   const char *RadAccel1Name = "RadAccel1";
   const char *RadAccel2Name = "RadAccel2";
   const char *RadAccel3Name = "RadAccel3";
+#endif
   const char *Phi_pName = "Phip";
 
   /* declarations */
@@ -165,8 +167,8 @@ int GalaxyDiskInitialize(FILE *fptr, FILE *Outfptr,
     if (sscanf(line, "HaloSpin[%" ISYM"]", &sphere) > 0)
       ret += sscanf(line, "HaloSpin[%" ISYM"] = %" FSYM, &sphere,
 		    &HaloSpin[sphere]);
-    if (sscanf(line, "HaloPosition[%" ISYM"]", &sphere) > 0)
-      ret += sscanf(line, "HaloPosition[%" ISYM"] = %" FSYM" %" FSYM" %" FSYM, 
+    if (sscanf(line, "HaloPosition[%" ISYM "]", &sphere) > 0)
+      ret += sscanf(line, "HaloPosition[%" ISYM "] = %" PSYM " %" PSYM " %" PSYM,
 		    &sphere, &HaloPosition[sphere][0],
 		    &HaloPosition[sphere][1],
 		    &HaloPosition[sphere][2]);
@@ -178,8 +180,8 @@ int GalaxyDiskInitialize(FILE *fptr, FILE *Outfptr,
     if (sscanf(line, "DiskRadius[%" ISYM"]", &sphere) > 0)
       ret += sscanf(line, "DiskRadius[%" ISYM"] = %" PSYM, &sphere,
 		    &DiskRadius[sphere]);
-    if (sscanf(line, "DiskHeight[%" ISYM"]", &sphere) > 0)
-      ret += sscanf(line, "DiskHeight[%" ISYM"] = %" FSYM, &sphere,
+    if (sscanf(line, "DiskHeight[%" ISYM "]", &sphere) > 0)
+      ret += sscanf(line, "DiskHeight[%" ISYM "] = %" PSYM, &sphere,
 		    &DiskHeight[sphere]);
     if (sscanf(line, "DiskDensity[%" ISYM"]", &sphere) > 0)
       ret += sscanf(line, "DiskDensity[%" ISYM"] = %" FSYM, &sphere,
@@ -216,7 +218,7 @@ int GalaxyDiskInitialize(FILE *fptr, FILE *Outfptr,
 	 MagneticUnits, PressureUnits);
 
   printf("timeu=%g(year)\n", TimeUnits/3.1558e7);
-  printf("temp=%g, diskmassf=%g diskflarF=%g radius=%g, height=%g, density=%g\n",
+  printf("temp=%g, diskmassf=%g diskflarF=%g radius=%" GOUTSYM ", height=%" GOUTSYM ", density=%g\n",
 	 DiskTemperature[0], DiskMassFraction[0], DiskFlaringParameter[0], DiskRadius[0], DiskHeight[0], DiskDensity[0]);
 
   if (UsePhysicalUnit) {

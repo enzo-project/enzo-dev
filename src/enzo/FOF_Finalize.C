@@ -81,10 +81,9 @@ void FOF_Finalize(FOFData &D, LevelHierarchyEntry *LevelArray[],
   int dummy, Zero = 0;
   LevelHierarchyEntry *Temp;
 
-  D.P++;  // convert to zero-based for convenience
   for (Temp = LevelArray[0]; Temp; Temp = Temp->NextGridThisLevel)
     if (Temp->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
-      Temp->GridData->MoveParticlesFOF(Zero, D.P, dummy, D, 
+      Temp->GridData->MoveParticlesFOF(Zero, D.Pbase, dummy, D,
 				       VelocityUnits, MassUnits, COPY_IN);
       break;
     }
@@ -92,7 +91,9 @@ void FOF_Finalize(FOFData &D, LevelHierarchyEntry *LevelArray[],
   /* Particles are copied into the grid, now delete them in the FOF
      variable. */
 
-  delete [] D.P;
+  delete [] D.Pbase;
+  D.Pbase = NULL;
+  D.P = NULL;
 
   if (FOFOnly == FALSE) {
 

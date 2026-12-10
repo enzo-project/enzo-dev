@@ -44,7 +44,7 @@ int DetermineParallelism(HierarchyEntry *TopGrid, TopGridData &MetaData)
 
   /* Determine grid corresponding to this process from the Hierarchy */ 
   HierarchyEntry *ThisGrid = TopGrid;
-  int i, j, foundgrid=0;
+  int i, foundgrid=0;
   for (i=0; i<=MAX_NUMBER_OF_SUBGRIDS; i++) {
     if (MyProcessorNumber != ThisGrid->GridData->ReturnProcessorNumber()) 
       ThisGrid = ThisGrid->NextGridThisLevel;
@@ -91,7 +91,7 @@ int DetermineParallelism(HierarchyEntry *TopGrid, TopGridData &MetaData)
   X0ProcMesh[0] = MyLeftEdge[0];  
   X1ProcMesh[0] = MyLeftEdge[1];
   X2ProcMesh[0] = MyLeftEdge[2];
-  int x0procs=1, x1procs=1, x2procs=1;
+  int j, x0procs=1, x1procs=1, x2procs=1;
 
   /* Set periodicity-related faces */
   FLOAT MyNeighborFace[3][2];

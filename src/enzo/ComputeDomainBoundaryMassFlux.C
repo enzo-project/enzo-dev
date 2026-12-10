@@ -94,7 +94,7 @@ int ComputeDomainBoundaryMassFlux(HierarchyEntry *Grids[], int level,
       ENZO_VFAIL("Error opening file %s\n", BoundaryMassFluxFilename);
     }
 
-    fprintf(fptr, "%" ISYM" %" GSYM" ", MetaData->CycleNumber, MetaData->Time);
+    fprintf(fptr, "%" ISYM " %" GOUTSYM " ", MetaData->CycleNumber, MetaData->Time);
     for (int i = 0; i < MAX_NUMBER_OF_BARYON_FIELDS; i++){
       if( BoundaryMassFluxFieldNumbers[i] < 0) break;
       fprintf(fptr, "%" GSYM" ", allgrid_BoundaryMassFluxContainer[i]);

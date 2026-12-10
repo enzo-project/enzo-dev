@@ -38,8 +38,8 @@ int grid::AddViscosity()
   if (NumberOfBaryonFields == 0)
     return SUCCESS;
 
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
-  int B1Num, B2Num, B3Num, PhiNum;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0;
+  int B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0;
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, 
 				   TENum, B1Num, B2Num, B3Num, PhiNum);
 
@@ -162,9 +162,9 @@ int grid::AddViscosity()
   }
 
   for (int i = 0; i < 5; i++) {
-    delete d2Vx[i];
-    delete d2Vy[i];
-    delete d2Vz[i];
+    delete [] d2Vx[i];
+    delete [] d2Vy[i];
+    delete [] d2Vz[i];
   }
   
   delete [] viscosity;
@@ -196,11 +196,11 @@ int grid::ComputeViscosity(float *viscosity, int DensNum)
     double alpha = 0.1;
     double Msun = 1.989e33;
     double GravConst = 6.672e-8;
-    double M;
+    double M = 0.0;
     if (ExternalGravity == 4) M = 2.0*ExternalGravityDensity*Msun;
     if (ExternalGravity == 5) M = ExternalGravityDensity*Msun;
     
-    float Omega, rho, p, eint, h, cs, dpdrho, dpde;
+    float Omega = 0.0, rho = 0.0, p = 0.0, eint = 0.0, h = 0.0, cs = 0.0, dpdrho = 0.0, dpde = 0.0;
     FLOAT x, y, R;
     for (int k = GridStartIndex[2]; k <= GridEndIndex[2]; k++) {
       for (int j = GridStartIndex[1]; j <= GridEndIndex[1]; j++) {

@@ -100,7 +100,7 @@ int RadiativeTransferReadParameters(FILE *fptr)
 		  &RadiativeTransferSourceRadius);
     ret += sscanf(line, "RadiativeTransferPropagationSpeedFraction = %" FSYM, 
 		  &RadiativeTransferPropagationSpeedFraction);
-    ret += sscanf(line, "RadiativeTransferPropagationDistance = %" FSYM, 
+    ret += sscanf(line, "RadiativeTransferPropagationDistance = %" PSYM,
 		  &RadiativeTransferPropagationDistance);
     ret += sscanf(line, "RadiativeTransferCoupledRateSolver = %" ISYM, 
 		  &RadiativeTransferCoupledRateSolver);

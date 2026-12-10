@@ -428,10 +428,10 @@ int NestedCosmologySimulationInitialize(FILE *fptr, FILE *Outfptr,
 	      POW(FLOAT(RefineBy), CosmologySimulationGridLevel[gridnum]));
 
       if (debug1) {
-	printf("  %" GSYM"\n", SubgridCellSize);
-	printf("  %" GSYM"\n", POW(FLOAT(RefineBy), CosmologySimulationGridLevel[gridnum]));
-	printf("  %" ISYM" %" ISYM"\n", MetaData.TopGridDims[dim], dim);
-	printf("  %" GSYM" %" GSYM"\n", CosmologySimulationGridRightEdge[gridnum][dim],
+	printf("  %" GOUTSYM "\n", SubgridCellSize);
+	printf("  %" GSYM "\n", POW(FLOAT(RefineBy), CosmologySimulationGridLevel[gridnum]));
+	printf("  %" ISYM " %" ISYM "\n", MetaData.TopGridDims[dim], dim);
+	printf("  %" GOUTSYM " %" GOUTSYM "\n", CosmologySimulationGridRightEdge[gridnum][dim],
 	       CosmologySimulationGridLeftEdge[gridnum][dim]);
 	printf("  %" ISYM"\n", nint((CosmologySimulationGridRightEdge[gridnum][dim] -
 				    CosmologySimulationGridLeftEdge[gridnum][dim]   )

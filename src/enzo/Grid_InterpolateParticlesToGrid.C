@@ -61,10 +61,11 @@ int grid::InterpolateParticlesToGrid(FOFData *D)
 
   int ActiveDim[MAX_DIMENSION];
   int min_slab, max_slab, NumberOfFields = 0;
-  int i, j, k, n, field, dim, proc, size;
+  int i, j, k, n, field, dim, size;
   int DensNum, VrmsNum, Vel1Num, Vel3Num;
 
 #ifdef USE_MPI
+  int proc;
   MPI_Datatype DataType = (sizeof(float) == 4) ? MPI_FLOAT : MPI_DOUBLE;
   MPI_Arg Count;
   MPI_Arg Source;

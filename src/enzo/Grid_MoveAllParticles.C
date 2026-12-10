@@ -42,8 +42,8 @@ int grid::MoveAllParticles(int NumberOfGrids, grid* FromGrid[])
   int NumberOfSubgridActiveParticles = 0;
   int TotalNumberOfParticles = NumberOfParticles;
   int TotalNumberOfActiveParticles = NumberOfActiveParticles;
-  int i, j, grid, dim, *Type;
-  PINT *Number;
+  int i, j, grid, dim, *Type = NULL;
+  PINT *Number = NULL;
  
   for (grid = 0; grid < NumberOfGrids; grid++)
     if (MyProcessorNumber == FromGrid[grid]->ProcessorNumber) {
@@ -66,9 +66,9 @@ int grid::MoveAllParticles(int NumberOfGrids, grid* FromGrid[])
  
   /* Allocate space for the particles. */
  
-  FLOAT *Position[MAX_DIMENSION];
-  float *Velocity[MAX_DIMENSION], *Mass,
-        *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
+  FLOAT *Position[MAX_DIMENSION] = {NULL};
+  float *Velocity[MAX_DIMENSION] = {NULL}, *Mass = NULL,
+        *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES] = {NULL};
  
   Mass = new float[TotalNumberOfParticles];
   Number = new PINT[TotalNumberOfParticles];
@@ -80,7 +80,7 @@ int grid::MoveAllParticles(int NumberOfGrids, grid* FromGrid[])
   for (int i = 0; i < NumberOfParticleAttributes; i++)
     Attribute[i] = new float[TotalNumberOfParticles];
   
-  if (Velocity[GridRank-1] == NULL) {
+  if (GridRank > 0 && Velocity[GridRank-1] == NULL) {
     ENZO_FAIL("malloc error (out of memory?)\n");
   }
  
@@ -202,8 +202,8 @@ int grid::MoveAllParticlesOld(int NumberOfGrids, grid* FromGrid[])
   /* Determine total number of particles. */
 
   int TotalNumberOfParticles = NumberOfParticles;
-  int i, j, grid, dim, *Type;
-  PINT *Number;
+  int i, j, grid, dim, *Type = NULL;
+  PINT *Number = NULL;
 
   for (grid = 0; grid < NumberOfGrids; grid++)
     TotalNumberOfParticles += FromGrid[grid]->NumberOfParticles;
@@ -217,9 +217,9 @@ int grid::MoveAllParticlesOld(int NumberOfGrids, grid* FromGrid[])
 
   /* Allocate space for the particles. */
 
-  FLOAT *Position[MAX_DIMENSION];
-  float *Velocity[MAX_DIMENSION], *Mass,
-        *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
+  FLOAT *Position[MAX_DIMENSION] = {NULL};
+  float *Velocity[MAX_DIMENSION] = {NULL}, *Mass = NULL,
+        *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES] = {NULL};
 
   if (MyProcessorNumber == ProcessorNumber) {
      Mass = new float[TotalNumberOfParticles];

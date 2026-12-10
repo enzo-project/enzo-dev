@@ -206,10 +206,10 @@ int grid::CommunicationTransferParticles(grid* Grids[], int NumberOfGrids,
     MPI_Wtime();
 #endif
  
-    FLOAT *Position[MAX_DIMENSION];
-    float *Velocity[MAX_DIMENSION], *Mass,
-      *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
-    PINT *Number;
+    FLOAT *Position[MAX_DIMENSION] = {NULL};
+    float *Velocity[MAX_DIMENSION] = {NULL}, *Mass = NULL,
+      *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES] = {NULL};
+    PINT *Number = NULL;
     int *Type = NULL;
 
     if (TotalNumberOfParticles > 0) {

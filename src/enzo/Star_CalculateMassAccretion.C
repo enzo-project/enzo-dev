@@ -145,9 +145,9 @@ int Star::CalculateMassAccretion(float &BondiRadius, float &density)
     this->accretion_time[0] = time;
 
     if (mdot > 0.0)
-      fprintf(stdout, "BH Accretion[%" ISYM"]: time = %" FSYM", mdot = %" GSYM" SolarMass/yr, "
-	      "M_BH = %lf SolarMass, rho = %" GSYM" g/cm3, T = %" GSYM" K, v_rel = %" GSYM" cm/s, "
-	      "pos = %" GOUTSYM" %" GOUTSYM" %" GOUTSYM", vel = %f %f %f\n",
+      fprintf(stdout, "BH Accretion[%" PISYM "]: time = %" PSYM ", mdot = %" GSYM " SolarMass/yr, "
+	      "M_BH = %lf SolarMass, rho = %" GSYM " g/cm3, T = %" GSYM " K, v_rel = %" GSYM " cm/s, "
+	      "pos = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM ", vel = %f %f %f\n",
 	      Identifier, time, mdot*yr_s, Mass, density*DensityUnits,
 	      temperature[index], v_rel,
 	      pos[0], pos[1], pos[2], vel[0], vel[1], vel[2]);
@@ -307,9 +307,9 @@ int Star::CalculateMassAccretion(float &BondiRadius, float &density)
       mdot *= POW(1 + POW(0.34 / (1 + POW(vorticity, 0.9)), -2.0), -0.5);
 
       if (mdot > 0.0) {
-	fprintf(stdout, "BH Accretion[%" ISYM"]: time = %" FSYM", mdot = %" GSYM" SolarMass/yr, "
-		"M_BH = %lf SolarMass, rho = %" GSYM" g/cm3, c_s = %" GSYM" cm/s, "
-		"vorticity = %" GSYM" /s, suppression factor = %" GSYM"\n",
+	fprintf(stdout, "BH Accretion[%" PISYM "]: time = %" PSYM ", mdot = %" GSYM " SolarMass/yr, "
+		"M_BH = %lf SolarMass, rho = %" GSYM " g/cm3, c_s = %" GSYM " cm/s, "
+		"vorticity = %" GSYM " /s, suppression factor = %" GSYM "\n",
 		Identifier, time, mdot*yr_s, Mass, density*DensityUnits, c_s, vorticity,
 		POW(1 + POW(0.34 / (1 + POW(vorticity, 0.9)), -2.0), -0.5));
 //	this->PrintInfo();  
@@ -334,9 +334,9 @@ int Star::CalculateMassAccretion(float &BondiRadius, float &density)
 	     GravConst * (old_mass * SolarMass) / POW(CurrentGrid->CellWidth[0][0]*LengthUnits/2.0, 3.0));
 
       if (mdot > 0.0) {
-	fprintf(stdout, "BH Accretion[%" ISYM"]: time = %" FSYM", mdot = %" GSYM" SolarMass/yr, "
-		"M_BH = %lf SolarMass, rho = %" GSYM" g/cm3, c_s = %" GSYM" cm/s, T = %" GSYM" K, "
-                "Omega1 = %" GSYM" /s, Omeag2 = %" GSYM" /s\n",
+	fprintf(stdout, "BH Accretion[%" PISYM "]: time = %" PSYM ", mdot = %" GSYM " SolarMass/yr, "
+		"M_BH = %lf SolarMass, rho = %" GSYM " g/cm3, c_s = %" GSYM " cm/s, T = %" GSYM " K, "
+                "Omega1 = %" GSYM " /s, Omeag2 = %" GSYM " /s\n",
 		Identifier, time, mdot*yr_s, Mass, density*DensityUnits, c_s, temperature[index],
 		sqrt(GravConst * density * DensityUnits * 8.0), 	     
 		sqrt(GravConst * old_mass * SolarMass / POW(CurrentGrid->CellWidth[0][0]*LengthUnits/2.0, 3.0)));
@@ -526,8 +526,8 @@ int Star::CalculateMassAccretion(float &BondiRadius, float &density)
     this->accretion_time[0] = time;
     
     if (mdot > 0.0) {
-      fprintf(stdout, "BH Accretion[%" ISYM"]: time = %" FSYM", mdot = %" GSYM" (%" GSYM"/%" GSYM") SolarMass/yr, "
-	      "M_BH = %lf SolarMass, rho = %" GSYM" g/cm3, T = %" GSYM" K, v_rel = %" GSYM" cm/s\n",
+      fprintf(stdout, "BH Accretion[%" PISYM "]: time = %" PSYM ", mdot = %" GSYM " (%" GSYM "/%" GSYM ") SolarMass/yr, "
+	      "M_BH = %lf SolarMass, rho = %" GSYM " g/cm3, T = %" GSYM " K, v_rel = %" GSYM " cm/s\n",
 	      Identifier, time, mdot*yr_s, mdot_original*yr_s, mdot_Edd*yr_s, Mass, density*DensityUnits,
 	      temperature[index], v_rel);
       //    this->PrintInfo();  

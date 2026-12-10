@@ -89,8 +89,8 @@ void free_ivector(int *v, long nl, long nh);
 }
 #endif
 
-void myerror(char *message);
-void mywarn(char *message);
+void myerror(const char *message);
+void mywarn(const char *message);
 
 int read_header(FILE *f, Slice *s);
 void normalizedata(Slice *s, int conp, int conv);

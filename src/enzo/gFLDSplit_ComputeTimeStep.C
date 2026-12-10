@@ -53,18 +53,21 @@ float gFLDSplit::ComputeTimeStep(EnzoVector *uold, EnzoVector *unew, int flag)
     ENZO_FAIL("ComputeTimeStep error: x2 vector sizes do not match");
 
   // set internal dtfactor array based on user inputs and flag:
-  float dtfactor[Nchem+2];
+  if (Nchem < 0)
+    ENZO_FAIL("ComputeTimeStep error: illegal Nchem < 0");
+  int Nspecies = Nchem + 2;
+  float dtfactor[Nspecies];
   int i;
-  for (i=0; i<2+Nchem; i++)  dtfactor[i]=huge_number;
+  for (i=0; i<Nspecies; i++)  dtfactor[i]=huge_number;
   if (flag == 0)  
     dtfactor[0] = dtfac[0];
   if (flag == 1)  {
     dtfactor[1]=dtfac[1];
-    for (i=2; i<2+Nchem; i++)  dtfactor[i]=dtfac[2];
+    for (i=2; i<Nspecies; i++)  dtfactor[i]=dtfac[2];
   }
   if (flag == 2) {
     for (i=0; i<2; i++)        dtfactor[i]=dtfac[i];
-    for (i=2; i<2+Nchem; i++)  dtfactor[i]=dtfac[2];
+    for (i=2; i<Nspecies; i++)  dtfactor[i]=dtfac[2];
   }
 
 
@@ -93,7 +96,7 @@ float gFLDSplit::ComputeTimeStep(EnzoVector *uold, EnzoVector *unew, int flag)
   //    step length equal to 1.
   float dt_est = huge_number;    // max time step (normalized units)
   float test = dtfactor[0];
-  for (i=0; i<2+Nchem; i++)  test = min(dtfactor[i],test);
+  for (i=1; i<Nspecies; i++)  test = min(dtfactor[i],test);
   if (test != huge_number) {
 
     // initialize variables

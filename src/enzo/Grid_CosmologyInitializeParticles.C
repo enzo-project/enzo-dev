@@ -132,7 +132,9 @@ int grid::CosmologyInitializeParticles(
     file_id = openH5File(CosmologySimulationParticleVelocityNames[0]);
   else
     file_id = openH5File(CosmologySimulationParticleVelocityName);
-  assert(file_id != h5_error);
+  if (file_id == h5_error) {
+    ENZO_FAIL("Error opening particle velocity file.\n");
+  }
 
   /* Calculate conversion factor for displacement factor (partly
      stored in the file from mpgrafic)
@@ -147,8 +149,10 @@ int grid::CosmologyInitializeParticles(
   hid_t grp_id = H5Gopen(file_id,"/");
   err |= readAttribute(grp_id, H5T_NATIVE_FLOAT, "vfact", &vfact);
   H5Gclose(grp_id);
-  assert(err == 0);
   H5Fclose(file_id);
+  if (err != 0) {
+    ENZO_FAIL("Error reading vfact attribute from particle velocity file.\n");
+  }
 
   disp_factor = 1e-5*VelocityUnits / vfact / (ComovingBoxSize / HubbleConstantNow);
 

@@ -108,7 +108,7 @@ int CommunicationLoadBalanceRootGrids(LevelHierarchyEntry *LevelArray[],
   for (dim = 0; dim < TopGridRank; dim++)
     Layout[TopGridRank-1-dim] = LayoutTemp[dim];
   for (dim = TopGridRank; dim < MAX_DIMENSION; dim++)
-    Layout[TopGridRank-1-dim] = 0;
+    Layout[dim] = 0;
 
   /* Fill out (processor number)->(grid number) map in level-0, then
      count subgrid cells contained in each root grid */

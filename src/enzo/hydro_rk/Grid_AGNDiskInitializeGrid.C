@@ -29,13 +29,13 @@ int grid::AGNDiskInitializeGrid(float BlackHoleMass,
   /* declarations */
 
   int dim, i, j, k;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
 
   /* create fields */
 
   NumberOfBaryonFields = 0;
-  int ivel;
+  int ivel = 0;
   if (UseGas) {
     FieldType[NumberOfBaryonFields++] = Density;
     ivel = NumberOfBaryonFields;
@@ -143,7 +143,7 @@ int grid::AGNDiskInitializeGrid(float BlackHoleMass,
 	      temperature = DiskTemperature;
 	      double DiskMass = 2.0*M_PI*DiskDensity*DiskHeight*DiskRadius*(R-DiskHeight*log(R/DiskHeight+1))*MassUnits;
 	      double Mass = BlackHoleMass*SolarMass + DiskMass;
-	      printf("BH=%" GSYM", Disk=%" GSYM", r=%" GSYM"\n", BlackHoleMass, DiskMass/SolarMass, R);
+	      printf("BH=%g, Disk=%g, r=%" GOUTSYM "\n", BlackHoleMass, DiskMass/SolarMass, R);
 	      vrot = sqrt(GravConst*Mass/(max(R,5*CellWidth[0][0])*LengthUnits))/VelocityUnits;
 	      Velocity[0] = -vrot*sinphi;
 	      Velocity[1] = vrot*cosphi;

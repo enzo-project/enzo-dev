@@ -112,11 +112,11 @@ int grid::CommunicationSendParticles(grid *ToGrid, int ToProcessor,
  
   /* Allocate Number field on from processor. */
  
-  FLOAT *TempPos[MAX_DIMENSION];
-  float  *TempVel[MAX_DIMENSION], *TempMass,
-        *TempAttribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
-  PINT *TempNumber;
-  int NewNumber = FromNumber, *TempType;
+  FLOAT *TempPos[MAX_DIMENSION] = {NULL};
+  float  *TempVel[MAX_DIMENSION] = {NULL}, *TempMass = NULL,
+        *TempAttribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES] = {NULL};
+  PINT *TempNumber = NULL;
+  int NewNumber = FromNumber, *TempType = NULL;
   if (ToStart == -1)
     NewNumber += ToGrid->NumberOfParticles;
  

@@ -37,9 +37,7 @@ int CommunicationShareActiveParticles(int *NumberToMove,
 				      ActiveParticleList<ActiveParticleType> &SharedList)
 {
 
-  int i, type, proc;
-  int NumberOfNewParticles;
-  ActiveParticleType_info *ap_info;
+  int proc;
 
   int TotalNumberToMove = 0, GlobalNumberToMove;
   for (proc = 0; proc < NumberOfProcessors; proc++)
@@ -56,6 +54,10 @@ int CommunicationShareActiveParticles(int *NumberToMove,
   if (NumberOfProcessors > 1) {
 
 #ifdef USE_MPI
+
+    int i, type;
+    int NumberOfNewParticles;
+    ActiveParticleType_info *ap_info;
 
     /* We will have one collective communication per particle type.
        In the future, there might be a way to consolidate all of the

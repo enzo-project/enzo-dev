@@ -13,7 +13,7 @@ static int groupid;
 
 void walk_tree_and_unbind(void)
 {
-  int i,j,p,len,start;
+  int i,j,len,start;
   int *saveptr;
 
 
@@ -22,7 +22,7 @@ void walk_tree_and_unbind(void)
   for(i=1; i<=NumInGroup; i++)
     NewHead[i]= 1; /* default group is the background one */
 
-  iindexx(NumInGroup, Head, Index);
+  iindexx(NumInGroup, Head, (unsigned int *) Index);
 
   
   for(i=1, groupid=2; i<=NumInGroup; )
@@ -75,7 +75,7 @@ void walk_tree_and_unbind(void)
        assigned to a group -> backround group (tagged with 1)*/
 
 
-  iindexx(NumInGroup, Head, Node);
+  iindexx(NumInGroup, Head, (unsigned int *) Node);
 	  
   for(i=2; i<=NumInGroup; i++)
     Next[Node[i-1]]=Node[i];
@@ -124,23 +124,20 @@ void walk_tree_and_unbind(void)
 
 void unbind_node(int k)
 {
-  int flagleft, flagright;
-  int i, p;
-
   while(k>=1)
     {
       if(GroupTree[k].leftlen < GroupTree[k].rightlen)
 	{
-	  flagleft= unbind(GroupTree[k].lefthead, GroupTree[k].leftlen);
+	  unbind(GroupTree[k].lefthead, GroupTree[k].leftlen);
 	}
       else if(GroupTree[k].rightlen < GroupTree[k].leftlen) 
 	{
-	  flagright= unbind(GroupTree[k].righthead, GroupTree[k].rightlen);
+	  unbind(GroupTree[k].righthead, GroupTree[k].rightlen);
 	}
       else
 	{
-	  flagright= unbind(GroupTree[k].righthead, GroupTree[k].rightlen);
-	  flagleft = unbind(GroupTree[k].lefthead, GroupTree[k].leftlen);
+	  unbind(GroupTree[k].righthead, GroupTree[k].rightlen);
+	  unbind(GroupTree[k].lefthead, GroupTree[k].leftlen);
 	}
 
       k--;
@@ -166,18 +163,13 @@ int number_of_unbound(int head, int len)
 int unbind(int head, int len)  
 {
   
-  int    i,j,k,ind,p;
-  int    ii,pp;
-  int    first, last, num;
-  float  *r2list;
-  int    *ngblist;
-  double s[3], dx[3], v[3], dv[3], r2, rmax;
-  int    numinbox;
-  double maxenergy,minenergy,energy,minpot;
-  int    maxindex,minindex;
-  int    headid;
-  int    max_remove_per_step, count_removed;
-  int    iter,flag,newnum;
+  int    i,j,p;
+  int    first, last = 0, num;
+  double s[3], dx[3], v[3], dv[3];
+  double minpot;
+  int    minindex;
+  int    max_remove_per_step;
+  int    flag,newnum;
   float  sqa, H_of_a;
   void sort2_flt_int(unsigned long n, float arr[], int brr[]);
   float  frac;
@@ -223,7 +215,6 @@ int unbind(int head, int len)
     }
 
 
-  iter=0;
   do
     {
       for(i=0,p=first,s[0]=s[1]=s[2]=v[0]=v[1]=v[2]=0; i<num; i++,p=Index[p])

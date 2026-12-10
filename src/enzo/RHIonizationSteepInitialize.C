@@ -131,7 +131,7 @@ int RHIonizationSteepInitialize(FILE *fptr, FILE *Outfptr,
 
   // convert input temperature to internal energy
   RadHydroTemperature = max(RadHydroTemperature,MIN_TEMP); // enforce minimum
-  float nH, HI, HII, nHe, HeI, HeII, HeIII, ne, num_dens, mu;
+  float nH, HI, HII, nHe, HeI, HeII, HeIII, ne, num_dens, mu = DEFAULT_MU;
   if (RadHydroChemistry == 1) {
     HI = 1.0 - RadHydroInitialFractionHII;
     HII = RadHydroInitialFractionHII;

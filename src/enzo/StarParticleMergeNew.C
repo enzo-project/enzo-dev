@@ -45,7 +45,7 @@ int StarParticleMergeNew(LevelHierarchyEntry *LevelArray[], Star *&AllStars)
 
   Star *ThisStar, *OtherStar, *LastStar, *MoveStar;
   float rmerge2, rmerge2o, dx, dx2;
-  FLOAT TimeNow;
+  FLOAT TimeNow = 0.0;
   int level;
 
   /* Get the time at the finest level */

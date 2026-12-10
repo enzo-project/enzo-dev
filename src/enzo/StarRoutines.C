@@ -483,7 +483,7 @@ void Star::PrintInfo(void)
 	 delta_vel[2]);
   printf("\t naccr = %" ISYM, naccretions);
   if (naccretions > 0)
-    printf(", accr_rate[0] = %" GSYM", accr_time[0] = %" GSYM"\n", 
+    printf(", accr_rate[0] = %" GSYM ", accr_time[0] = %" GOUTSYM "\n",
 	   accretion_rate[0], accretion_time[0]);
   else
     printf("\n");

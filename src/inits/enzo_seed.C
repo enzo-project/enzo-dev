@@ -40,12 +40,12 @@ extern "C" void enzo_seed_(int *seed, int *irangen)
   }
 
   if (*irangen == 1) {
-    printf("RAN1 Seed value %d\n", *seed);
+    printf("RAN1 Seed value %" ISYM "\n", *seed);
     FORTRAN_NAME(ran1)(seed);
   }
 
   if (*irangen < 0 || *irangen > 1) {
-    printf("Value of RandomNumberGenerator = %d is unknown.\n", *irangen);
+    printf("Value of RandomNumberGenerator = %" ISYM " is unknown.\n", *irangen);
     exit(EXIT_FAILURE);
   }
 

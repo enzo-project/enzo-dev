@@ -42,8 +42,8 @@ int grid::RotatingCylinderInitializeGrid(FLOAT RotatingCylinderRadius,
     fflush(stdout);
   }
  
-  printf("RotatingCylinderRadius = %e\n",RotatingCylinderRadius);
-  printf("RotatingCylinderCenterPosition = %e %e %e\n", 
+  printf("RotatingCylinderRadius = %" GOUTSYM "\n",RotatingCylinderRadius);
+  printf("RotatingCylinderCenterPosition = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",
 	 RotatingCylinderCenterPosition[0],
 	 RotatingCylinderCenterPosition[1],
 	 RotatingCylinderCenterPosition[2]);
@@ -72,7 +72,7 @@ int grid::RotatingCylinderInitializeGrid(FLOAT RotatingCylinderRadius,
   /* set fields in the cylinder region */
  
   int i, j, k;
-  float outside_rho, outside_TE, outside_GE;
+  float outside_rho = 0.0, outside_TE = 0.0, outside_GE = 0.0;
 
   outside_rho =  BaryonField[DensNum][0];
 

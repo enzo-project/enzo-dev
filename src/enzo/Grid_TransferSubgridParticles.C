@@ -36,7 +36,7 @@ int grid::TransferSubgridParticles(grid* Subgrids[], int NumberOfSubgrids,
   /* Declarations. */
 
   int i, j, index, dim, n1, proc;
-  int i0, j0, k0;
+  int i0 = 0, j0 = 0, k0 = 0;
 
   /* ----------------------------------------------------------------- */
   /* Copy particle out of grid. */
@@ -209,10 +209,10 @@ int grid::TransferSubgridParticles(grid* Subgrids[], int NumberOfSubgrids,
 
     /* Allocate space for the particles. */
 
-    FLOAT *Position[MAX_DIMENSION];
-    float *Velocity[MAX_DIMENSION], *Mass,
-          *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES];
-    PINT *Number;
+    FLOAT *Position[MAX_DIMENSION] = {NULL};
+    float *Velocity[MAX_DIMENSION] = {NULL}, *Mass = NULL,
+          *Attribute[MAX_NUMBER_OF_PARTICLE_ATTRIBUTES] = {NULL};
+    PINT *Number = NULL;
     int  *Type = NULL;
  
     if (TotalNumberOfParticles > 0) {

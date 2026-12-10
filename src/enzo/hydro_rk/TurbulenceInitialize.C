@@ -64,6 +64,7 @@ int TurbulenceInitialize(FILE *fptr, FILE *Outfptr,
   const char *DIName    = "DI_Density";
   const char *DIIName   = "DII_Density";
   const char *HDIName   = "HDI_Density";
+#ifdef TRANSFER
   const char *kphHIName    = "HI_kph";
   const char *gammaHIName  = "HI_gamma";
   const char *kphHeIName   = "HeI_kph";
@@ -74,6 +75,7 @@ int TurbulenceInitialize(FILE *fptr, FILE *Outfptr,
   const char *RadAccel1Name = "RadAccel1";
   const char *RadAccel2Name = "RadAccel2";
   const char *RadAccel3Name = "RadAccel3";
+#endif
   const char *Drive1Name = "DrivingField1";
   const char *Drive2Name = "DrivingField2";
   const char *Drive3Name = "DrivingField3";
@@ -136,7 +138,7 @@ int TurbulenceInitialize(FILE *fptr, FILE *Outfptr,
 printf("Plasma beta=%" GSYM"\n", CloudDensity*CloudSoundSpeed*CloudSoundSpeed/(InitialBField*InitialBField/2.0));
   printf("DensityUnits=%" GSYM",VelocityUnits=%" GSYM",LengthUnits=%" GSYM",TimeUnits=%" GSYM" (%" GSYM" yr),PressureUnits=%" GSYM"\n", 
 	 DensityUnits, VelocityUnits, LengthUnits, TimeUnits, TimeUnits/3.1558e7, PressureUnits);
-  printf("CloudDensity=%" GSYM", CloudSoundSpeed=%" GSYM", CloudRadius=%" GSYM", CloudAngularVelocity=%" GSYM"\n", 
+  printf("CloudDensity=%" GSYM ", CloudSoundSpeed=%" GSYM ", CloudRadius=%" GOUTSYM ", CloudAngularVelocity=%" GSYM "\n",
 	 CloudDensity, CloudSoundSpeed, CloudRadius, CloudAngularVelocity);
 
 

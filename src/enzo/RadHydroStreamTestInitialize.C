@@ -134,6 +134,11 @@ int RadHydroStreamTestInitialize(FILE *fptr, FILE *Outfptr,
 
   return SUCCESS;
 
+#else
+
+  fprintf(stderr,"Error: TRANSFER must be enabled for this test!\n");
+  return FAIL;
+
 #endif
 
 }

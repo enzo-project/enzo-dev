@@ -220,7 +220,7 @@ int grid::SchrodingerSolver( int nhy )
 	xh = r0*cos(sqrt(worb2)*Time);
 	yh = r0*sin(sqrt(worb2)*Time);
 	if (MyProcessorNumber == ROOT_PROCESSOR) {
-    fprintf(stderr, "orbital freq w, host position x,y =%" GSYM", %" GSYM",%" GSYM"\n", worb2, xh, yh);
+    fprintf(stderr, "orbital freq w, host position x,y =%" GOUTSYM ", %" GOUTSYM ",%" GOUTSYM "\n", worb2, xh, yh);
 	}
 
     for (k = 0; k < GridDimension[2]; k++) {

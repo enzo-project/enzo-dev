@@ -23,31 +23,34 @@
 void subfind(FOFData &D, int CycleNumber, FLOAT EnzoTime)
 {
 
-  FILE *fd;
-  hid_t  file_id, dset_id, dspace_id, group_id;
+  FILE *fd = NULL;
+  hid_t  file_id = -1, dset_id, dspace_id, group_id;
   hsize_t hdims[2];
 
-  int i, k, Index, dim, gr, task, head, len, nsubs;
+  int i, k, Index, dim, gr, task, head = 0, len = 0, nsubs = 0;
   int    start=0;
   int parent;
   float  cm[3], cmv[3], AM[3], mtot, mstars, redshift, spin, vrms;
   float  mvir, rvir;
   float  corner[3];
-  FOF_particle_data *Pbuf, *partbuf;
-  int    *sublen, *suboffset, *bufsublen, *bufsuboffset;
-  int    *fsuboffset, *fbufsuboffset;
+  FOF_particle_data *Pbuf = NULL;
+  int    *sublen = NULL, *suboffset = NULL;
+  int    *fsuboffset = NULL;
 
   const char *FOF_dirname = "FOF";
   char   catalogue_fname[200];
   char   particle_fname[200];
   char   halo_name[200];
 
-  PINT    *TempPINT;
-  double *temp;
-  float  *msub, *bufmsub;
+  PINT    *TempPINT = NULL;
+  double *temp = NULL;
+  float  *msub = NULL;
 
 #ifdef USE_MPI
   MPI_Status status;
+  FOF_particle_data *partbuf = NULL;
+  int    *bufsublen = NULL, *bufsuboffset = NULL, *fbufsuboffset = NULL;
+  float  *bufmsub = NULL;
 #endif
 
   sprintf(catalogue_fname, "%s/subgroups_%5.5" ISYM ".dat", FOF_dirname, CycleNumber);
@@ -64,8 +67,8 @@ void subfind(FOFData &D, int CycleNumber, FLOAT EnzoTime)
     // Write header
 
     redshift = 1.0 / D.Time - 1.0;
-    fprintf(fd, "# Time     = %" PSYM"\n", EnzoTime);
-    fprintf(fd, "# Redshift = %" PSYM"\n", redshift);
+    fprintf(fd, "# Time     = %" PSYM "\n", EnzoTime);
+    fprintf(fd, "# Redshift = %" FSYM "\n", redshift);
     //fprintf(fd, "# Number of subhalos = %" ISYM"\n", AllVars.NgroupsAll);
     fprintf(fd, "#\n");
     fprintf(fd, "# Column 1.  Center of mass (x)\n");
@@ -177,10 +180,10 @@ void subfind(FOFData &D, int CycleNumber, FLOAT EnzoTime)
 			   &mvir, &rvir, AM, &vrms, &spin);
 	    msub[i] = mtot;
 
-	    fprintf(fd, "%12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" ISYM" %12" ISYM" %12" ISYM" %12" ISYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM"\n",
-		    cm[0], cm[1], cm[2], i, parent, suboffset[i], sublen[i], 
-		    mtot, mstars, cmv[0], cmv[1], cmv[2], vrms, AM[0], 
-		    AM[1], AM[2], spin);
+	    fprintf(fd, "%12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" ISYM " %12" ISYM " %12" ISYM " %12" ISYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM "\n",
+		    (FLOAT) cm[0], (FLOAT) cm[1], (FLOAT) cm[2], i, parent, suboffset[i], sublen[i],
+		    (FLOAT) mtot, (FLOAT) mstars, (FLOAT) cmv[0], (FLOAT) cmv[1], (FLOAT) cmv[2], (FLOAT) vrms, (FLOAT) AM[0],
+		    (FLOAT) AM[1], (FLOAT) AM[2], (FLOAT) spin);
 
 	  } // ENDFOR subgroups
 
@@ -313,10 +316,10 @@ void subfind(FOFData &D, int CycleNumber, FLOAT EnzoTime)
 			   cmv, &mtot, &mstars, &mvir, &rvir, AM, &vrms, &spin);
 	    bufmsub[i] = mtot;
 
-	    fprintf(fd, "%12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" ISYM" %12" ISYM" %12" ISYM" %12" ISYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM"\n",
-		    cm[0], cm[1], cm[2], i, parent, suboffset[i], sublen[i], 
-		    mtot, mstars, cmv[0], cmv[1], cmv[2], vrms, AM[0], 
-		    AM[1], AM[2], spin);
+	    fprintf(fd, "%12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" ISYM " %12" ISYM " %12" ISYM " %12" ISYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM "\n",
+		    (FLOAT) cm[0], (FLOAT) cm[1], (FLOAT) cm[2], i, parent, suboffset[i], sublen[i],
+		    (FLOAT) mtot, (FLOAT) mstars, (FLOAT) cmv[0], (FLOAT) cmv[1], (FLOAT) cmv[2], (FLOAT) vrms, (FLOAT) AM[0],
+		    (FLOAT) AM[1], (FLOAT) AM[2], (FLOAT) spin);
 	  } // ENDFOR subgroups
 
 	  if (HaloFinderOutputParticleList) {

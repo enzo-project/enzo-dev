@@ -435,9 +435,14 @@ int CommunicationCollectParticles(LevelHierarchyEntry *LevelArray[],
   if ((CollectMode == SIBLINGS_ONLY || CollectMode == ALLGRIDS) &&
       NumberOfProcessors > 1) {
 
-    int StartGrid, EndGrid, StartNum, TotalNumberToMove, AllMovedParticles;
-    int TotalStarsToMove, AllMovedStars;
-    int TotalActiveParticlesToMove, AllMovedActiveParticles;
+    int StartGrid, EndGrid, StartNum, TotalNumberToMove;
+    int TotalStarsToMove;
+#if defined(USE_MPI) || defined(DEBUG_CCP)
+    int TotalActiveParticlesToMove, AllMovedParticles;
+#endif
+#ifdef USE_MPI
+    int AllMovedStars, AllMovedActiveParticles;
+#endif
     StartGrid = 0;
     EndGrid = 0;
     //for (StartGrid = 0; StartGrid < NumberOfGrids; StartGrid += GRIDS_PER_LOOP) {
@@ -469,7 +474,9 @@ int CommunicationCollectParticles(LevelHierarchyEntry *LevelArray[],
 
       TotalNumberToMove = 0;
       TotalStarsToMove = 0;
+#if defined(USE_MPI) || defined(DEBUG_CCP)
       TotalActiveParticlesToMove = 0;
+#endif
       for (i = StartGrid; i < EndGrid; i++)
 	if (GridHierarchyPointer[i]->GridData->ReturnProcessorNumber() != 
 	    MyProcessorNumber) {
@@ -477,14 +484,18 @@ int CommunicationCollectParticles(LevelHierarchyEntry *LevelArray[],
 	    ReturnNumberOfParticles();
 	  TotalStarsToMove += GridHierarchyPointer[i]->GridData->
 	    ReturnNumberOfStars();
-      TotalActiveParticlesToMove += GridHierarchyPointer[i]->GridData->
-        ReturnNumberOfActiveParticles();
+#if defined(USE_MPI) || defined(DEBUG_CCP)
+	  TotalActiveParticlesToMove += GridHierarchyPointer[i]->GridData->
+	    ReturnNumberOfActiveParticles();
+#endif
 	}
 
+#if defined(USE_MPI) || defined(DEBUG_CCP)
       AllMovedParticles = TotalNumberToMove;
+#endif
+#ifdef USE_MPI
       AllMovedStars = TotalStarsToMove;
       AllMovedActiveParticles = TotalActiveParticlesToMove;
-#ifdef USE_MPI
       int ibuffer[3];
       if (NumberOfProcessors > 1) {
 	ibuffer[0] = AllMovedParticles;

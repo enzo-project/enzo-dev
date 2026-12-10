@@ -184,7 +184,7 @@ int OutputAsParticleData(TopGridData &MetaData,
   }
  
   if (debug)
-    printf("OutputAsParticleData: Left = %" GSYM" %" GSYM" %" GSYM"   Right = %" GSYM" %" GSYM" %" GSYM"\n",
+    printf("OutputAsParticleData: Left = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "   Right = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",
 	   RegionLeft[0], RegionLeft[1], RegionLeft[2],
 	   RegionRight[0], RegionRight[1], RegionRight[2]);
  
@@ -302,6 +302,7 @@ int OutputAsParticleData(TopGridData &MetaData,
       /* Allocate a field for these particles. */
  
       ListOfParticles FullList;
+      FullList.ParticleIndex = NULL;
       FullList.NumberOfValues = ListOfParticlesHead[i]->NumberOfValues;
       if (debug)
 	printf("NumberOfValues[%" ISYM"] = %" ISYM"\n", i, FullList.NumberOfValues);
@@ -312,7 +313,7 @@ int OutputAsParticleData(TopGridData &MetaData,
       FullList.ParticleRadius = new float[TotalNumberOfParticles[i]];
       for (j = 0; j < FullList.NumberOfValues; j++)
 	FullList.ParticleValue[j] = new float[TotalNumberOfParticles[i]];
-      if (i == 1)
+      if (i >= 1)
 	FullList.ParticleIndex = new PINT[TotalNumberOfParticles[i]];
  
       /* Copy grid lists into the full list. */
@@ -334,7 +335,7 @@ int OutputAsParticleData(TopGridData &MetaData,
 	  for (part = 0; part < Temp->NumberOfParticles; part++)
 	    FullList.ParticleValue[j][count+part] =
 	      Temp->ParticleValue[j][part];
-	if (i == 1)
+	if (i >= 1)
 	  for (part = 0; part < Temp->NumberOfParticles; part++)
 	    FullList.ParticleIndex[count+part] = Temp->ParticleIndex[part];
  

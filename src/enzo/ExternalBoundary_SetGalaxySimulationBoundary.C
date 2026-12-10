@@ -219,8 +219,8 @@ int ExternalBoundary::SetGalaxySimulationBoundary(FLOAT time)
 					if (line[0] != '#' && line[0] != 'N') {
 						
 						// read values
-						sscanf(line,"%lf %lf %lf %lf %lf %lf",&ICMTimeTable[f_index],&ICMDensityTable[f_index], 
-						       &temperature,&ICMVelocityXTable[f_index],&ICMVelocityYTable[f_index],&ICMVelocityZTable[f_index]);
+						sscanf(line, "%lf %lf %" FSYM " %lf %lf %lf", &ICMTimeTable[f_index], &ICMDensityTable[f_index],
+						       &temperature, &ICMVelocityXTable[f_index], &ICMVelocityYTable[f_index], &ICMVelocityZTable[f_index]);
 						
 						// convert to code units
 						ICMTimeTable[f_index]        /= TimeUnits;

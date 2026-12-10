@@ -54,7 +54,7 @@ int SphericalInfallInitialize(FILE *fptr, FILE *Outfptr,
  
   char  line[MAX_LINE_LENGTH];
   int   dim, ret, i;
-  int   NumberOfSubgridZones[MAX_DIMENSION], SubgridDims[MAX_DIMENSION];
+  int   NumberOfSubgridZones[MAX_DIMENSION] = {0}, SubgridDims[MAX_DIMENSION];
   FLOAT LeftEdge[MAX_DIMENSION], RightEdge[MAX_DIMENSION];
  
   /* Error check. */
@@ -259,25 +259,25 @@ int SphericalInfallInitialize(FILE *fptr, FILE *Outfptr,
  
   if (MyProcessorNumber == ROOT_PROCESSOR) {
 
-    fprintf(Outfptr, "SphericalInfallInitialPerturbation = %" GSYM"\n",
+    fprintf(Outfptr, "SphericalInfallInitialPerturbation = %g\n",
 	    SphericalInfallInitialPerturbation);
-    fprintf(Outfptr, "SphericalInfallSubgridLeft         = %" GOUTSYM"\n",
+    fprintf(Outfptr, "SphericalInfallSubgridLeft         = %" GOUTSYM "\n",
 	    SphericalInfallSubgridLeft);
-    fprintf(Outfptr, "SphericalInfallSubgridRight        = %" GOUTSYM"\n",
+    fprintf(Outfptr, "SphericalInfallSubgridRight        = %" GOUTSYM "\n",
 	    SphericalInfallSubgridRight);
-    fprintf(Outfptr, "SphericalInfallOmegaBaryonNow      = %" GSYM"\n",
+    fprintf(Outfptr, "SphericalInfallOmegaBaryonNow      = %g\n",
 	    SphericalInfallOmegaBaryonNow);
-    fprintf(Outfptr, "SphericalInfallOmegaCDMNow         = %" GSYM"\n",
+    fprintf(Outfptr, "SphericalInfallOmegaCDMNow         = %g\n",
 	    SphericalInfallOmegaCDMNow);
-    fprintf(Outfptr, "SphericalInfallUseBaryons          = %" ISYM"\n",
+    fprintf(Outfptr, "SphericalInfallUseBaryons          = %" ISYM "\n",
 	    SphericalInfallUseBaryons);
-    fprintf(Outfptr, "SphericalInfallSubgridIsStatic     = %" ISYM"\n",
+    fprintf(Outfptr, "SphericalInfallSubgridIsStatic     = %" ISYM "\n",
 	    SphericalInfallSubgridIsStatic);
-    fprintf(Outfptr, "SphericalInfallFixedAcceleration   = %" ISYM"\n",
+    fprintf(Outfptr, "SphericalInfallFixedAcceleration   = %" ISYM "\n",
 	    SphericalInfallFixedAcceleration);
     fprintf(Outfptr, "SphericalInfallCenter              = ");
     WriteListOfFloats(Outfptr, MetaData.TopGridRank, SphericalInfallCenter);
-    fprintf(Outfptr, "SphericalInfallFixedMass           = %" GSYM"\n\n",
+    fprintf(Outfptr, "SphericalInfallFixedMass           = %g\n\n",
 	    SphericalInfallFixedMass);
   }
  

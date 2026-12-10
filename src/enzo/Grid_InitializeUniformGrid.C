@@ -34,14 +34,17 @@ int grid::InitializeUniformGrid(float UniformDensity,
  
   int dim, i, j, k, index, size, field, GCM;
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum, MetalNum, MetalIaNum, B1Num, B2Num, B3Num, PhiNum, CRNum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+    MetalNum = 0, MetalIaNum = 0, B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0,
+    CRNum = 0;
 
-  int CINum, CIINum, OINum, OIINum, SiINum, SiIINum, SiIIINum, CHINum, CH2INum, 
-    CH3IINum, C2INum, COINum, HCOIINum, OHINum, H2OINum, O2INum;
+  int CINum = 0, CIINum = 0, OINum = 0, OIINum = 0, SiINum = 0, SiIINum = 0,
+    SiIIINum = 0, CHINum = 0, CH2INum = 0, CH3IINum = 0, C2INum = 0,
+    COINum = 0, HCOIINum = 0, OHINum = 0, H2OINum = 0, O2INum = 0;
 
 
-  int ExtraField[2];
+  int ExtraField[2] = {0, 0};
 
   /* create fields */
  

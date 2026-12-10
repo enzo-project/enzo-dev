@@ -58,9 +58,9 @@ int grid::ReadGrid(FILE *fptr, int GridID, char DataFilename[],
  
   int ActiveDim[MAX_DIMENSION];
  
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
  
-  hid_t       file_id, dset_id;
+  hid_t       file_id = -1, dset_id = -1;
   hid_t       float_type_id, FLOAT_type_id;
   hid_t FILE_type_id;
   hid_t       file_dsp_id;

@@ -55,7 +55,7 @@ int grid::AddStellarWind()
 
 
 
-  FLOAT r, x, y, z = 0;
+  FLOAT r = 0, x = 0, y = 0, z = 0;
 
   for (k = 0; k < GridDimension[2]; k++)
     for (j = 0; j < GridDimension[1]; j++)

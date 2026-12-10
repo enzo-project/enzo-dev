@@ -62,7 +62,6 @@ int main(int argc, char *argv[]){
 
   char *myname= argv[0];
   int i,j;
-  FILE *outputfile;
   
 
 
@@ -84,8 +83,6 @@ int main(int argc, char *argv[]){
   }
 
   float MassConv = OmegaMatterNow / Hubble * pow(boxsize, 3) * 2.76e11;
-  float DensityFactor = 1.0/(2.78e11*OmegaMatterNow*pow(Hubble, 2) *
-		pow(boxsize/Hubble, 3));
 
   /* get hierarchy file name */
   char *hierfile = new char[inlen+13];
@@ -175,7 +172,7 @@ int main(int argc, char *argv[]){
        ypositions[i] < 0.0 || ypositions[i] > 1.0 ||
        zpositions[i] < 0.0 || zpositions[i] > 1.0 ||
        particleID[i] < 0 || particlemasses[i] < 0)
-      fprintf(stderr,"uh-oh %f %f %f %d %f\n",xpositions[i],ypositions[i],zpositions[i],particleID[i],
+      fprintf(stderr,"uh-oh %f %f %f %ld %f\n",xpositions[i],ypositions[i],zpositions[i],particleID[i],
       particlemasses[i]);
 
 	/* copy values into dm-only lists */
@@ -235,7 +232,7 @@ int main(int argc, char *argv[]){
   /* initialize the kd hop structure */
 
   KD kd;
-  int nBucket = 16, kdcount = 0;
+  int nBucket = 16;
   kdInit(&kd, nBucket);
   if (nostars) {
     kd->nActive = total_number_dm_particles;
@@ -290,16 +287,16 @@ int main(int argc, char *argv[]){
   int nActive, nGroups;
   fread(&nActive, SIZE_OF_INT, 1, fptr);
   fread(&nGroups, SIZE_OF_INT, 1, fptr);
-  printf("nActive = %"ISYM"(=%"ISYM")   nGroups = %"ISYM"\n", nActive, kd->nActive, nGroups);
+  printf("nActive = %" ISYM "(=%" ISYM ")   nGroups = %" ISYM "\n", nActive, kd->nActive, nGroups);
  
   /* Allocate space and read group memberships for the particles. */
  
   int *GroupID = new int[nActive];
-  if (fread(GroupID, SIZE_OF_INT, nActive, fptr) != nActive) {
+  if (fread(GroupID, SIZE_OF_INT, (size_t)nActive, fptr) != (size_t)nActive) {
     fprintf(stderr, "Error reading GroupID file zregroup.tag\n"); /* S Skory */
   }
    int *realID = new int[nActive];
-  if (fread(realID, SIZE_OF_INT, nActive, fptr) != nActive) {
+  if (fread(realID, SIZE_OF_INT, (size_t)nActive, fptr) != (size_t)nActive) {
     fprintf(stderr, "Error reading GroupID file zregroup.tag\n"); /* S Skory */
   }
   fclose(fptr);
@@ -311,7 +308,7 @@ int main(int argc, char *argv[]){
     fprintf(stderr, "Error opening regroup output output_hop.den\n");
   }
   fread(&nActive, SIZE_OF_INT, 1, fptr);
-  if (fread(Density, SIZE_OF_FLOAT, nActive, fptr) != nActive) {
+  if (fread(Density, SIZE_OF_FLOAT, (size_t)nActive, fptr) != (size_t)nActive) {
     fprintf(stderr, "Error reading GroupID file output_hop.den\n");
   }
   fclose(fptr);
@@ -334,15 +331,14 @@ int main(int argc, char *argv[]){
 
   /* Loop over particles, adding to group properties. */
   FILE *blahfp = fopen("Part-Final.txt","w"); /* S Skory */
-  float Luminosity;
   for (i = 0; i < nActive; i++)
     if ((j = GroupID[i]) >= 0) {
 
     if (nostars) {
-     fprintf(blahfp, "%"ISYM" %"ISYM" %"FSYM" %"FSYM" %"FSYM"\n", realID[i],j, dmxpositions[i],
+     fprintf(blahfp, "%" ISYM " %" ISYM " %" FSYM " %" FSYM " %" FSYM "\n", realID[i],j, dmxpositions[i],
 	      dmypositions[i],dmzpositions[i]); 
 	} else {
-	 fprintf(blahfp, "%"ISYM" %"ISYM" %"FSYM" %"FSYM" %"FSYM"\n", realID[i],j, xpositions[i],
+	 fprintf(blahfp, "%" ISYM " %" ISYM " %" FSYM " %" FSYM " %" FSYM "\n", realID[i],j, xpositions[i],
 	      ypositions[i],zpositions[i]);
 	}
 
@@ -426,10 +422,10 @@ int main(int argc, char *argv[]){
  
   fprintf(fptr, "#Group     Mass      # part     max dens     x        y       z        xmin     xmax     ymin     ymax      zmin     zmax\n"); /* S Skory */
   for (j = 0; j < nGroups; j++) {
-    fprintf(fptr, "%"ISYM"      ", j);
+    fprintf(fptr, "%" ISYM "      ", j);
     for (i = 0; i < 14; i++) /* S Skory */
       if (i < 1 || i > 2)
-	fprintf(fptr, " %.9"GSYM" ", GroupProperties[i][j]);
+	fprintf(fptr, " %.9" GSYM " ", GroupProperties[i][j]);
     fprintf(fptr, "\n");
   }
  
@@ -468,7 +464,6 @@ int CosmologyParameters(char *filename, float *Hubble, float *OmegaMatterNow, fl
     fprintf (stderr,"Error opening file %s: exiting\n",filename);
     exit(1);
   }
- float Htemp, Otemp, Btemp;
  
   /* read through hierarchy file, counting # of grids
    lines that start with "Grid = " are the beginning of a new
@@ -576,7 +571,7 @@ int GetGridInfo(int numberofgrids,char *hierfilename){
   int grid=0,i;
 
   int griddimx,griddimy,griddimz,gridsex,gridsey,gridsez,
-    grideex,grideey,grideez,nbfields, particleonly, ijunk;
+    grideex,grideey,grideez,nbfields;
 
   float fjunk;
   
@@ -614,8 +609,6 @@ int GetGridInfo(int numberofgrids,char *hierfilename){
       sscanf(line,"NumberOfBaryonFields = %d",&nbfields);
 
       if(nbfields==0){
-	particleonly=1;
-
 	fgets(line, MAX_LINE_LENGTH, hierfile);
 	sscanf(line,"NumberOfParticles   = %d",
 	       &gridnump[grid]);  /* number of particles on this grid */
@@ -697,7 +690,7 @@ int AddParticlesToArrays(int gridnum){
   	*particle_dyntime_buffer, *particle_mfrac_buffer;;
   double *particle_posx_buffer, *particle_posy_buffer, 
     *particle_posz_buffer;
-  int numberofparticles,totalnumberofstars=0;
+  int numberofparticles;
   long *particle_ID_buffer;
   char groupname[20];
   hid_t group_id;

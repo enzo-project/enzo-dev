@@ -39,7 +39,7 @@ int grid::SourceTerms(float **dU, float min_coeff)
     return SUCCESS;
   }
 
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, B1Num, B2Num, B3Num;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, B1Num = 0, B2Num = 0, B3Num = 0;
   if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				       Vel3Num, TENum, B1Num, B2Num, B3Num) == FAIL) {
     fprintf(stderr, "Error in IdentifyPhysicalQuantities.\n");
@@ -66,7 +66,7 @@ int grid::SourceTerms(float **dU, float min_coeff)
       FLOAT dtdx = 0.5*dtFixed/CellWidth[0][0]/a,
 	dtdy = (GridRank > 1) ? 0.5*dtFixed/CellWidth[1][0]/a : 0.0,
 	dtdz = (GridRank > 2) ? 0.5*dtFixed/CellWidth[2][0]/a : 0.0;
-      float rho, eint, p, divVdt, h, cs, dpdrho, dpde;
+      float rho, eint, p = 0.0, divVdt, h, cs, dpdrho, dpde;
       int n = 0;
       for (int k = GridStartIndex[2]; k <= GridEndIndex[2]; k++) {
 	for (int j = GridStartIndex[1]; j <= GridEndIndex[1]; j++) {
@@ -100,7 +100,7 @@ int grid::SourceTerms(float **dU, float min_coeff)
       FLOAT dtdx = 0.5*dtFixed/dx,
 	dtdy = (GridRank > 1) ? 0.5*dtFixed/dy : 0.0,
 	dtdz = (GridRank > 2) ? 0.5*dtFixed/dz : 0.0;
-      float rho, eint, p, divVdt, h, cs, dpdrho, dpde;
+      float rho, eint, p = 0.0, divVdt, h, cs, dpdrho, dpde;
       int n = 0;
       for (int k = GridStartIndex[2]; k <= GridEndIndex[2]; k++) {
 	for (int j = GridStartIndex[1]; j <= GridEndIndex[1]; j++) {
@@ -132,7 +132,7 @@ int grid::SourceTerms(float **dU, float min_coeff)
   }
 
   if (Coordinate == Spherical) {
-    float rho, etot, eint, vx, vy, vz, v2, h, cs, p, dpdrho, dpde, coty;
+    float rho, etot, eint, vx, vy, vz, v2, h, cs, p = 0.0, dpdrho, dpde, coty;
     FLOAT x, y, dtxinv;
     float pi = 4.0*atan(1.0);
     int n = 0, igrid;
@@ -315,7 +315,7 @@ int grid::SourceTerms(float **dU, float min_coeff)
     int iden=FindField(Density, FieldType, NumberOfBaryonFields);
     int ivx=FindField(Velocity1, FieldType, NumberOfBaryonFields);
     int ivy=FindField(Velocity2, FieldType, NumberOfBaryonFields);
-    int ivz;
+    int ivz = 0;
     if (GridRank==3)  ivz=FindField(Velocity3, FieldType, NumberOfBaryonFields);
  
     int indexNumbers[3]={iS1,iS2,iS3};

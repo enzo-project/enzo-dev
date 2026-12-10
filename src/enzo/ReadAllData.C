@@ -76,7 +76,9 @@ int ReadAllData(char *name, HierarchyEntry *TopGrid, TopGridData &MetaData,
  
   /* declarations */
  
+#ifdef USE_MPI
   char pid[MAX_TASK_TAG_SIZE];
+#endif
   char hierarchyname[MAX_LINE_LENGTH], radiationname[MAX_LINE_LENGTH];
   char mtname[MAX_LINE_LENGTH], forcingname[MAX_LINE_LENGTH];
   char HDF5hierarchyname[MAX_LINE_LENGTH * 2];
@@ -84,10 +86,10 @@ int ReadAllData(char *name, HierarchyEntry *TopGrid, TopGridData &MetaData,
   // char taskmapname[MAX_LINE_LENGTH];
   char memorymapname[MAX_LINE_LENGTH];
 
-  FILE *log_fptr;
-  FILE *fptr;
+  FILE *log_fptr = NULL;
+  FILE *fptr = NULL;
 
-  hid_t Hfile_id;
+  hid_t Hfile_id = -1;
   herr_t h5_status;
   herr_t h5_error = -1;
 

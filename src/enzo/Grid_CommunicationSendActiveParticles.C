@@ -63,7 +63,7 @@ int grid::CommunicationSendActiveParticles(
   ActiveParticleList<ActiveParticleType> SendParticles;
 
   MPI_Status status;
-  MPI_Arg Count, Source, Dest;
+  MPI_Arg Count = 0, Source = ProcessorNumber, Dest = ToProcessor;
 
   /* Serial case */
 

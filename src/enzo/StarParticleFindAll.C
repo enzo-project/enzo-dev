@@ -52,8 +52,8 @@ int GenerateGridArray(LevelHierarchyEntry *LevelArray[], int level,
 int StarParticleFindAll(LevelHierarchyEntry *LevelArray[], Star *&AllStars)
 {
 
-  int i, level, GridNum, TotalNumberOfStars, LocalNumberOfStars;
-  Star *LocalStars = NULL, *GridStars = NULL, *cstar = NULL, *lstar = NULL;
+  int level, GridNum, TotalNumberOfStars, LocalNumberOfStars;
+  Star *LocalStars = NULL, *GridStars = NULL, *cstar = NULL;
   HierarchyEntry **Grids;
   int NumberOfGrids, *NumberOfStarsInGrids;
 
@@ -118,6 +118,7 @@ int StarParticleFindAll(LevelHierarchyEntry *LevelArray[], Star *&AllStars)
   if (NumberOfProcessors > 1) {
 
 #ifdef USE_MPI
+    int i;
     if (FirstTimeCalled) {
       MPI_Type_contiguous(sizeof(StarBuffer), MPI_BYTE, &MPI_STAR);
       MPI_Type_commit(&MPI_STAR);
@@ -201,7 +202,7 @@ int StarParticleFindAll(LevelHierarchyEntry *LevelArray[], Star *&AllStars)
 
       int i0, i1;
       cstar = AllStars;
-      lstar = LocalStars;
+      Star *lstar = LocalStars;
       for (i = 0; i < TotalNumberOfStars; i++) {
 	i0 = displace[MyProcessorNumber];
 	i1 = (MyProcessorNumber < NumberOfProcessors-1) ? 

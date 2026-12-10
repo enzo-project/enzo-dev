@@ -29,12 +29,12 @@ float Star::CalculateMassLoss(const float dt)
 {
 
   float MassLoss = 0.0;
-  float M0, Mform, xv1, xv2, tdyn;
 
   if (this->type != NormalStar)
     return 0.0;
 
 #ifdef TRANSFER
+  float M0, Mform, xv1, xv2, tdyn;
   tdyn = this->LifeTime / LIFETIME_IN_TDYN;
   xv1 = (PhotonTime - this->BirthTime) / tdyn;
   xv2 = (PhotonTime + dt - this->BirthTime) / tdyn;

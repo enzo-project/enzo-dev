@@ -419,7 +419,7 @@ int grid::SolveHydroEquations(int CycleNumber, int NumberOfSubgrids,
 
     //Some setup for MHDCT
 
-    float *MagneticFlux[3][2];
+    float *MagneticFlux[3][2] = {{NULL, NULL}, {NULL, NULL}, {NULL, NULL}};
     if ( UseMHDCT ) {
         MHDCT_ConvertEnergyToConservedS();  //Energy toggle.  Probably will be removed soon.
         for(field=0;field<3;field++){
@@ -570,7 +570,7 @@ int grid::SolveHydroEquations(int CycleNumber, int NumberOfSubgrids,
 
       int MetalNum = 0, SNColourNum = 0;
       int MetalFieldPresent = FALSE;
-      float *MetalPointer;
+      float *MetalPointer = NULL;
       float *TotalMetals = NULL;
 
       if (StopFirstTimeAtMetalEnrichedDensity > 0.) {

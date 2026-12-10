@@ -47,6 +47,7 @@ int AGNDiskInitialize(FILE *fptr, FILE *Outfptr,
   const char *DIName    = "DI_Density";
   const char *DIIName   = "DII_Density";
   const char *HDIName   = "HDI_Density";
+#ifdef TRANSFER
   const char *kphHIName    = "HI_kph";
   const char *gammaHIName  = "HI_gamma";
   const char *kphHeIName   = "HeI_kph";
@@ -57,6 +58,7 @@ int AGNDiskInitialize(FILE *fptr, FILE *Outfptr,
   const char *RadAccel1Name = "RadAccel1";
   const char *RadAccel2Name = "RadAccel2";
   const char *RadAccel3Name = "RadAccel3";
+#endif
   const char *GravPotenName = "PotentialField";
 
   /* declarations */

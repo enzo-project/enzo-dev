@@ -158,12 +158,12 @@ int TestOrbitInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
 
     fprintf(Outfptr, "TestOrbitNumberOfParticles = %" ISYM"\n",
 	    TestOrbitNumberOfParticles);
-    fprintf(Outfptr, "TestOrbitRadius            = %" GOUTSYM"\n",
+    fprintf(Outfptr, "TestOrbitRadius            = %" GOUTSYM "\n",
 	    TestOrbitRadius);
-    fprintf(Outfptr, "TestOrbitCentralMass       = %" GOUTSYM"\n",
-	    TestOrbitCentralMass);
-    fprintf(Outfptr, "TestOrbitTestMass          = %" GOUTSYM"\n",
-	    TestOrbitTestMass);
+    fprintf(Outfptr, "TestOrbitCentralMass       = %" GOUTSYM "\n",
+	    (FLOAT) TestOrbitCentralMass);
+    fprintf(Outfptr, "TestOrbitTestMass          = %" GOUTSYM "\n",
+	    (FLOAT) TestOrbitTestMass);
     fprintf(Outfptr, "TestOrbitUseBaryons        = %" ISYM"\n\n",
 	    TestOrbitUseBaryons);
   }

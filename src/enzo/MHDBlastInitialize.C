@@ -150,8 +150,8 @@ int MHDBlastInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
   FLOAT MHDBlastSubgridRight[3] = {DomainRightEdge[0],DomainRightEdge[1],DomainRightEdge[2]};
   
   //Obsolete variable names.
-  float Pressure0, Pressure1;
-  float Energy0, Energy1;
+  float Pressure0 = 1.0, Pressure1 = 1.0;
+  float Energy0 = TotalEnergyA, Energy1 = TotalEnergyB;
     
   //
   // Read Parameter File.
@@ -163,29 +163,29 @@ int MHDBlastInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
     //I changed some nomenclature, to make things easier on myself
     //This checks for old nominclature.
     
-    sscanf(line, "MHDBlastDA = %" PSYM, &DensityA);
-    sscanf(line, "MHDBlastDB = %" PSYM, &DensityB);
+    sscanf(line, "MHDBlastDA = %" FSYM, &DensityA);
+    sscanf(line, "MHDBlastDB = %" FSYM, &DensityB);
 
-    sscanf(line, "MHDBlastBA = %" PSYM" %" PSYM" %" PSYM, BA, BA+1, BA+2);
-    sscanf(line, "MHDBlastBB = %" PSYM" %" PSYM" %" PSYM, BB, BB+1, BB+2);
+    sscanf(line, "MHDBlastBA = %" FSYM" %" FSYM" %" FSYM, BA, BA+1, BA+2);
+    sscanf(line, "MHDBlastBB = %" FSYM" %" FSYM" %" FSYM, BB, BB+1, BB+2);
 
-    sscanf(line, "MHDBlastVelocityA = %" PSYM" %" PSYM" %" PSYM,
+    sscanf(line, "MHDBlastVelocityA = %" FSYM" %" FSYM" %" FSYM,
 		  VelocityA, VelocityA+1,VelocityA+2);
-    sscanf(line, "MHDBlastVelocityB = %" PSYM" %" PSYM" %" PSYM,
+    sscanf(line, "MHDBlastVelocityB = %" FSYM" %" FSYM" %" FSYM,
 		  VelocityB, VelocityB+1,VelocityB+2);
     
-    Pflag += sscanf(line, "MHDBlastPA = %" PSYM, &Pressure0);
-    Pflag += sscanf(line, "MHDBlastPB = %" PSYM, &Pressure1);
+    Pflag += sscanf(line, "MHDBlastPA = %" FSYM, &Pressure0);
+    Pflag += sscanf(line, "MHDBlastPB = %" FSYM, &Pressure1);
 
-    GasFlag += sscanf(line, "MHDBlastGasEnergyA = %" PSYM, &GasEnergyA);
-    GasFlag += sscanf(line, "MHDBlastGasEnergyB = %" PSYM, &GasEnergyB);
+    GasFlag += sscanf(line, "MHDBlastGasEnergyA = %" FSYM, &GasEnergyA);
+    GasFlag += sscanf(line, "MHDBlastGasEnergyB = %" FSYM, &GasEnergyB);
 
-    TotalFlag += sscanf(line, "MHDBlastTotalEnergyA = %" PSYM, &TotalEnergyA);
-    TotalFlag += sscanf(line, "MHDBlastTotalEnergyB = %" PSYM, &TotalEnergyB);
+    TotalFlag += sscanf(line, "MHDBlastTotalEnergyA = %" FSYM, &TotalEnergyA);
+    TotalFlag += sscanf(line, "MHDBlastTotalEnergyB = %" FSYM, &TotalEnergyB);
     
-    metal_ret += sscanf(line, "MHDBlastMetalDensityA = %" PSYM, &MetalDensityA);
-    metal_ret += sscanf(line, "MHDBlastMetalDensityB = %" PSYM, &MetalDensityB);
-    sscanf(line, "MHDBlastMetalOffsetInX = %" PSYM, &MetalOffsetInX); 
+    metal_ret += sscanf(line, "MHDBlastMetalDensityA = %" FSYM, &MetalDensityA);
+    metal_ret += sscanf(line, "MHDBlastMetalDensityB = %" FSYM, &MetalDensityB);
+    sscanf(line, "MHDBlastMetalOffsetInX = %" FSYM, &MetalOffsetInX);
     //shift the metal density by this fraction of the box.
     if( metal_ret > 0){
         UseMetal = TRUE;
@@ -193,11 +193,11 @@ int MHDBlastInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
     
     ////
 
-    sscanf(line, "MHDBlastRadius = %" PSYM, &Radius);
+    sscanf(line, "MHDBlastRadius = %" FSYM, &Radius);
 
     sscanf(line, "MHDBlastInitStyle = %" ISYM"", &InitStyle);
 
-    sscanf(line, "MHDBlastCenter = %" PSYM" %" PSYM" %" PSYM,
+    sscanf(line, "MHDBlastCenter = %" FSYM" %" FSYM" %" FSYM,
 		  MHDBlastCenter, MHDBlastCenter+1,MHDBlastCenter+2);
 
     sscanf(line, "MHDBlastSubgridLeft  = %" PSYM" %" PSYM" %" PSYM,
@@ -205,9 +205,9 @@ int MHDBlastInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
     sscanf(line, "MHDBlastSubgridRight = %" PSYM" %" PSYM" %" PSYM,
 		  MHDBlastSubgridRight, MHDBlastSubgridRight +1 , MHDBlastSubgridRight +2);
 
-    sscanf(line, "MHDBlastPerturbAmplitude      = %" PSYM, &PerturbAmplitude);
+    sscanf(line, "MHDBlastPerturbAmplitude      = %" FSYM, &PerturbAmplitude);
     sscanf(line, "MHDBlastPerturbMethod         = %" ISYM"", &PerturbMethod);
-    sscanf(line, "MHDBlastPerturbWavelength      = %" PSYM" %" PSYM" %" PSYM,
+    sscanf(line, "MHDBlastPerturbWavelength      = %" FSYM" %" FSYM" %" FSYM,
                   PerturbWavelength,PerturbWavelength+1,PerturbWavelength+2);
 
     sscanf(line, "MHDBlastRefineOnStartup  = %" ISYM"", &RefineOnStartup);
@@ -237,9 +237,9 @@ int MHDBlastInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
   }
 
   if( RefineOnStartup == 1 ){
-    fprintf(stderr,"Subgrid Left %" GSYM" %" GSYM" %" GSYM"\n", MHDBlastSubgridLeft[0], MHDBlastSubgridLeft[1], MHDBlastSubgridLeft[2]);
-    fprintf(stderr,"Subgrid Right %" GSYM" %" GSYM" %" GSYM"\n",MHDBlastSubgridRight[0],MHDBlastSubgridRight[1],MHDBlastSubgridRight[2]);
-    fprintf(stderr,"nCells %" ISYM" %" ISYM" %" ISYM"\n", nCells[0], nCells[1], nCells[2]);
+    fprintf(stderr,"Subgrid Left %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n", MHDBlastSubgridLeft[0], MHDBlastSubgridLeft[1], MHDBlastSubgridLeft[2]);
+    fprintf(stderr,"Subgrid Right %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",MHDBlastSubgridRight[0],MHDBlastSubgridRight[1],MHDBlastSubgridRight[2]);
+    fprintf(stderr,"nCells %" ISYM " %" ISYM " %" ISYM "\n", nCells[0], nCells[1], nCells[2]);
   }
 
   // Long Dimension is used to convert the radius from Physical units to Grid Units;
@@ -304,7 +304,7 @@ int MHDBlastInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
     //Create as many subgrids as there are refinement levels 
     //needed to resolve the initial explosion region upon the start-up. 
     
-    HierarchyEntry ** Subgrid;
+    HierarchyEntry ** Subgrid = NULL;
     if (MaximumRefinementLevel > 0) 
       Subgrid   = new HierarchyEntry*[MaximumRefinementLevel];
     

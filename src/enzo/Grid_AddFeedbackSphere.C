@@ -89,8 +89,8 @@ int grid::AddFeedbackSphere(Star *cstar, int level, float radius, float DensityU
   
   /* Find Multi-species fields. */
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
   if (MultiSpecies) 
     if (this->IdentifySpeciesFields(DeNum, HINum, HIINum, HeINum, HeIINum, 
 				    HeIIINum, HMNum, H2INum, H2IINum, DINum, 
@@ -134,8 +134,9 @@ int grid::AddFeedbackSphere(Star *cstar, int level, float radius, float DensityU
   //const float MetalRadius = 0.75;
   const float MetalRadius = 1.0;
   float ionizedFraction = 0.999;  // Assume supernova is ionized
-  float maxGE, MetalRadius2, metallicity, fhz, fhez;
-  float outerRadius2, delta_fz;
+  float maxGE = 0.0, MetalRadius2 = radius * radius * MetalRadius * MetalRadius;
+  float metallicity = 0.0, fhz = 0.0, fhez = 0.0;
+  float outerRadius2 = 1.2 * 1.2 * radius * radius, delta_fz = 0.0;
 
   if (cstar->FeedbackFlag == SUPERNOVA || 
       cstar->FeedbackFlag == CONT_SUPERNOVA) {
@@ -302,6 +303,9 @@ int grid::AddFeedbackSphere(Star *cstar, int level, float radius, float DensityU
 
   if (cstar->FeedbackFlag == MBH_THERMAL) {
 
+    EjectaMetalDensity *= pow(MetalRadius, -3.0);
+    MetalRadius2 = radius * radius * MetalRadius * MetalRadius;
+    outerRadius2 = 1.2 * 1.2 * radius * radius;
     maxGE = MAX_TEMPERATURE / (TemperatureUnits * (Gamma-1.0) * 0.6);
 
     for (k = 0; k < GridDimension[2]; k++) {

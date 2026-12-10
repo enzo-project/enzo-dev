@@ -68,7 +68,7 @@ int GenerateRealization(parmstruct *Parameters, parmstruct *SubGridParameters)
   GrowthFunction = FORTRAN_NAME(calc_f)(&aye);  /* dlog(D)/dlog(a) */
   ayed           = FORTRAN_NAME(calc_ayed)(&aye);
  
-  if (debug) printf("GrowthFunction: dlog(D+)/dlog(a) = %"GSYM"\n", GrowthFunction);
+  if (debug) printf("GrowthFunction: dlog(D+)/dlog(a) = %" GSYM "\n", GrowthFunction);
  
   // Compute the position of the left corner of the particle grid
  
@@ -89,9 +89,9 @@ int GenerateRealization(parmstruct *Parameters, parmstruct *SubGridParameters)
   }
  
   if (debug) {
-    printf("ParticleSubgridLeftEdge  = %"FSYM" %"FSYM" %"FSYM"\n", LeftEdge[0], LeftEdge[1],
+    printf("ParticleSubgridLeftEdge  = %" FSYM " %" FSYM " %" FSYM "\n", LeftEdge[0], LeftEdge[1],
 	   LeftEdge[2]);
-    printf("ParticleSubgridRightEdge = %"FSYM" %"FSYM" %"FSYM"\n", RightEdge[0],
+    printf("ParticleSubgridRightEdge = %" FSYM " %" FSYM " %" FSYM "\n", RightEdge[0],
 	   RightEdge[1], RightEdge[2]);
   }
  
@@ -108,17 +108,17 @@ int GenerateRealization(parmstruct *Parameters, parmstruct *SubGridParameters)
     for (dim = 0; dim < Parameters->Rank; dim++) {
       size *= (Parameters->ParticleDims[dim] + ((dim == 0) ? 2 : 0));
       NumberOfParticles *= Parameters->ParticleDims[dim];
-        fprintf(stderr, "PARTICLEDIMS %"ISYM" are %"ISYM"\n", dim,
+        fprintf(stderr, "PARTICLEDIMS %" ISYM " are %" ISYM "\n", dim,
 Parameters->ParticleDims[dim]);
     }
  
 #ifdef RH_M
     big = ((long_int) (size)) * ((long_int) (sizeof(FLOAT)));
-    printf("Allocate %lld bytes (%lld) for ParticleField\n", big, size);
+    printf("Allocate %lld bytes (%" ISYM ") for ParticleField\n", big, size);
 #endif
  
     if ((ParticleField = new FLOAT[size]) == NULL) {
-      fprintf(stderr, "GenerateRealization: malloc failure (%"ISYM").\n", size);
+      fprintf(stderr, "GenerateRealization: malloc failure (%" ISYM ").\n", size);
       exit(EXIT_FAILURE);
     }
  
@@ -128,7 +128,7 @@ Parameters->ParticleDims[dim]);
 
     if (SubGridParameters) {
       for (dim = 0; dim < Parameters->Rank; dim++) {
-        printf("Parameters->MaxDims[dim] = %d  SubGridParameters->MaxDims[dim] = %d\n", Parameters->MaxDims[dim], SubGridParameters->MaxDims[dim]);
+        printf("Parameters->MaxDims[dim] = %" ISYM "  SubGridParameters->MaxDims[dim] = %" ISYM "\n", Parameters->MaxDims[dim], SubGridParameters->MaxDims[dim]);
       }
     }
 
@@ -153,7 +153,7 @@ Parameters->ParticleDims[dim]);
 	else
 	  Shift[dim] = 0;
  
-	printf("Shift[%"ISYM"] = %"ISYM"\n", dim, Shift[dim]);
+	printf("Shift[%" ISYM "] = %" ISYM "\n", dim, Shift[dim]);
  
 	// Compute start and end indices subgrid region
  
@@ -182,17 +182,17 @@ Parameters->ParticleDims[dim]);
       NumberOfParticles -= ParticlesRemoved;
  
       if (debug)
-	printf("Removing Particle Region = %"ISYM" %"ISYM" %"ISYM" -> %"ISYM" %"ISYM" %"ISYM"\n",
+	printf("Removing Particle Region = %" ISYM " %" ISYM " %" ISYM " -> %" ISYM " %" ISYM " %" ISYM "\n",
 	       SubStart[0], SubStart[1], SubStart[2],
 	       SubEnd[0], SubEnd[1], SubEnd[2]);
     }
  
-    if (debug) printf("NumberOfParticles = %"ISYM"\n", NumberOfParticles);
+    if (debug) printf("NumberOfParticles = %" ISYM "\n", NumberOfParticles);
  
       // Loop over dimensions
  
     for (dim = 0; dim < Parameters->Rank; dim++) {
-      if (debug) printf("GenerateRealization: particle dim %"ISYM".\n", dim);
+      if (debug) printf("GenerateRealization: particle dim %" ISYM ".\n", dim);
  
       /* 1) velocities
 	    -generate the displacement field (f delta_k -i vec(k)/k^2).
@@ -230,7 +230,7 @@ Parameters->ParticleDims[dim]);
                    Parameters->TopGridStart,
                    Parameters->TopGridEnd,
                    Parameters->RootGridDims);
-	delete TempField;
+	delete [] TempField;
       }
       else
 	WriteField(1, &NumberOfParticles,
@@ -258,7 +258,7 @@ Parameters->ParticleDims[dim]);
         ParticleOffset = 1.0;
 #endif /* SHIFT_FOR_LARS */
  
-      if (debug) printf("ParticleOffset = %"GSYM"\n", ParticleOffset);
+      if (debug) printf("ParticleOffset = %" GSYM "\n", ParticleOffset);
  
       for (k = 0; k < Parameters->ParticleDims[2]; k++)
 	for (j = 0; j < Parameters->ParticleDims[1]; j++) {
@@ -305,7 +305,7 @@ Parameters->ParticleDims[dim]);
                    Parameters->TopGridStart,
                    Parameters->TopGridEnd,
                    Parameters->RootGridDims);
-	delete TempField;
+	delete [] TempField;
       }
       else
 	WriteField(1, &NumberOfParticles,
@@ -337,12 +337,12 @@ Parameters->ParticleDims[dim]);
  
     // Free field
  
-    delete ParticleField;
+    delete [] ParticleField;
  
     // Generate and write out default (dark matter) type field
  
     if ((ParticleTypeField = new int[size]) == NULL) {
-      fprintf(stderr, "GenerateRealization: malloc failure (%"ISYM").\n", size);
+      fprintf(stderr, "GenerateRealization: malloc failure (%" ISYM ").\n", size);
       exit(EXIT_FAILURE);
     }
  
@@ -365,7 +365,7 @@ Parameters->ParticleDims[dim]);
  
     // Free field
  
-    delete ParticleTypeField;
+    delete [] ParticleTypeField;
  
   } // end: if (InitializeParticles)
  
@@ -388,7 +388,7 @@ Parameters->ParticleDims[dim]);
 #endif
  
     if ((GridField = new FLOAT[size]) == NULL) {
-      fprintf(stderr, "GenerateRealization: malloc failure (%"ISYM").\n", size);
+      fprintf(stderr, "GenerateRealization: malloc failure (%" ISYM ").\n", size);
       exit(EXIT_FAILURE);
     }
  
@@ -412,13 +412,13 @@ Parameters->ParticleDims[dim]);
                Parameters->TopGridEnd,
                Parameters->RootGridDims);
  
-    if (dump_ok) fprintf(dumpfile, "Density, size=%"ISYM"\n", size);
+    if (dump_ok) fprintf(dumpfile, "Density, size=%" ISYM "\n", size);
     if (dump_ok) fcol(GridField, size, 8, dumpfile);
  
     /* 2) velocities. */
  
     for (dim = 0; dim < Parameters->Rank; dim++) {
-      if (debug) printf("GenerateRealization: grid velocity dim %"ISYM".\n", dim);
+      if (debug) printf("GenerateRealization: grid velocity dim %" ISYM ".\n", dim);
  
       /* 1) velocities
 	    -generate the displacement field (f delta_k -i vec(k)/k^2).

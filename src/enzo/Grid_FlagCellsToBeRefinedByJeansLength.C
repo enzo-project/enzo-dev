@@ -102,7 +102,8 @@ int grid::FlagCellsToBeRefinedByJeansLength()
 
   if (EOSType > 0)
     {
-      float cs,dpdrho,dpde, eint, h, rho, p;
+      float cs = 0.0, dpdrho = 0.0, dpde = 0.0, eint = 0.0, h = 0.0,
+            rho = 1.0, p = 1.0;
       EOS(p, rho, eint, h, cs, dpdrho, dpde, EOSType, 1) ;
       JLSquared = cs*cs*pi/GravConst/DensityUnits*VelocityUnits*VelocityUnits/LengthUnits/LengthUnits; // TA
     }

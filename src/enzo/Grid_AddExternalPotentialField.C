@@ -42,9 +42,9 @@ int grid::AddExternalPotentialField(float *potential)
   /* declarations */
 
   int i, j, k;
-  double CircularVelocity, xpos, ypos, zpos;
+  double CircularVelocity, xpos = 0.0, ypos = 0.0, zpos = 0.0;
   double rsquared, zsquared, rcore;
-  double ExternalPotential;
+  double ExternalPotential = 0.0;
 
   /* Get unit conversions */
 

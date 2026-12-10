@@ -788,7 +788,7 @@ int gFLDSplit::RadStep(HierarchyEntry *ThisGrid, int eta_set)
   Eint32 entries[7] = {0, 1, 2, 3, 4, 5, 6};   // matrix stencil entries
   Eint32 ilower[3] = {SolvIndices[0][0],SolvIndices[1][0],SolvIndices[2][0]};
   Eint32 iupper[3] = {SolvIndices[0][1],SolvIndices[1][1],SolvIndices[2][1]};
-  Eflt64 delta;    // used for setting HYPRE solver tolerance
+  Eflt64 delta = sol_tolerance;    // used for setting HYPRE solver tolerance
   HYPRE_StructMatrixSetBoxValues(P, ilower, iupper, stSize, entries, matentries); 
   HYPRE_StructMatrixAssemble(P);
   

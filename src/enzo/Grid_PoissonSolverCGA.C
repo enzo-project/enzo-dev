@@ -87,7 +87,7 @@ int grid::multA2(T* input,T* output,  int *MatrixStartIndex, int *MatrixEndIndex
   dx_inv[0] = 1.0 / CellWidth[0][0];
   dx_inv[1] = (GridRank > 1) ? 1.0 / CellWidth[1][0] : 0.0;
   dx_inv[2] = (GridRank > 2) ? 1.0 / CellWidth[2][0] : 0.0;
-  FLOAT dx_inv2[3]={dx_inv[0]*dx_inv[0]/4.0, dx_inv[1]*dx_inv[1]/4.0, dx_inv[2]*dx_inv[2]/4.0};
+  FLOAT dx_inv2[3]={(FLOAT)(dx_inv[0]*dx_inv[0]/4.0), (FLOAT)(dx_inv[1]*dx_inv[1]/4.0), (FLOAT)(dx_inv[2]*dx_inv[2]/4.0)};
 
   int igrid;
   for (int k = MatrixStartIndex[2]; k <= MatrixEndIndex[2]; k++) {
@@ -356,7 +356,7 @@ int grid::PoissonSolverCGA(int difftype, double *divB_p)
       }
 
   double *Ap = Ax; //reuse that allocated space for Ax
-  double a, g, dotnr;
+  double a = 0.0, g = 0.0, dotnr = 0.0;
 
   bool converge = false;
 

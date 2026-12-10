@@ -36,9 +36,12 @@ int grid::Collapse3DInitializeGrid(int n_sphere,
   /* declarations */
 
   int dim, i, j, k, sphere;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum,  kphHINum, gammaNum, kphHeINum, 
-    kphHeIINum, kdissH2INum, RPresNum1, RPresNum2, RPresNum3;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
+#ifdef TRANSFER
+  int kphHINum = 0, gammaNum = 0, kphHeINum = 0,
+    kphHeIINum = 0, kdissH2INum = 0, RPresNum1 = 0, RPresNum2 = 0, RPresNum3 = 0;
+#endif
 
 
   NumberOfBaryonFields = 0;
@@ -117,7 +120,7 @@ int grid::Collapse3DInitializeGrid(int n_sphere,
   }
 #endif
 
-  printf("rho_sphere=%" GSYM", cs_sphere=%" GSYM", rho_medium=%" GSYM", p_medium=%" GSYM"\n",
+  printf("rho_sphere=%g, cs_sphere=%g, rho_medium=%g, p_medium=%g\n",
 	 rho_sphere[0], cs_sphere[0], rho_medium, p_medium);
 
   // if use BE sphere, read in the BE sphere density profile
@@ -135,7 +138,7 @@ int grid::Collapse3DInitializeGrid(int n_sphere,
         printf("BE sphere data not enough\n");
         return FAIL;
       }
-      sscanf(line, "%lf %lf", &radius[i], &rho_be[i]);
+      sscanf(line, "%" FSYM " %" FSYM, &radius[i], &rho_be[i]);
     }
     fclose(fptr);
   }
@@ -201,7 +204,7 @@ int grid::Collapse3DInitializeGrid(int n_sphere,
 	      eint = pow(cs_sphere[sphere], 2)/(Gamma-1.0);
 	      vel[0] = -omega_sphere[sphere]*ypos;
 	      vel[1] = omega_sphere[sphere]*xpos;
-	      printf("cs=%" GSYM", vel[0]=%" GSYM" ", cs, vel[0]);
+	      printf("cs=%g, vel[0]=%g ", cs, vel[0]);
 	      double mach_turb = 0.0;
 	      vel[0] += mach_turb*Gaussian(cs);
 	      vel[1] += mach_turb*Gaussian(cs);
@@ -372,10 +375,10 @@ int grid::Collapse3DInitializeGrid(int n_sphere,
     ParticleAttribute[0][0] = 0.001; // creation time
     ParticleAttribute[1][0] = t_dyn; // dynamical time
     ParticleAttribute[2][0] = 0.0; // 
-    printf("NumberOfParticles = %" ISYM"\n", NumberOfParticles);
+    printf("NumberOfParticles = %" ISYM "\n", NumberOfParticles);
   }
 
-  printf("np=%" ISYM"\n", NumberOfParticles);
+  printf("np=%" ISYM "\n", NumberOfParticles);
 
   return SUCCESS;
 }

@@ -66,7 +66,7 @@ int CreateSUBlingList(TopGridData *MetaData,
 
 
   int i, grid1, grid2, othergrid_id, count;
-  int NumberOfGrids, NumberOfChildGrids, LocalNumberOfSUBlings, TotalNumberOfSUBlings;
+  int NumberOfGrids, NumberOfChildGrids, LocalNumberOfSUBlings, TotalNumberOfSUBlings = 0;
   LevelHierarchyEntry *NextEntry, *LastEntry;
   HierarchyEntry *NextGrid, *OtherGrid;
   HierarchyEntry **Grids, **ChildGrids;

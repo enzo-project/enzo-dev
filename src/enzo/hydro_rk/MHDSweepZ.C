@@ -68,7 +68,7 @@ int MHDSweepZ(float **Prim, float **Flux3D, int GridDimension[],
     colors[field] = new float[Zactivesize+1];
   }
 
-  float etot, vx, vy, vz, v2, p, rho, Bx, By, Bz, B2;
+  float etot, vx, vy, vz, v2, p = 0.0, rho, Bx, By, Bz, B2;
   for (j = 0; j < Yactivesize; j++) {
     for (i = 0; i < Xactivesize; i++) {
 

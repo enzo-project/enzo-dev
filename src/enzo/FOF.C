@@ -192,18 +192,18 @@ void set_units(FOFData &AllVars) {
 void save_groups(FOFData &AllVars, int CycleNumber, FLOAT EnzoTime)
 {
 
-  FILE   *fd;
-  hid_t  file_id, dset_id, dspace_id, group_id;
+  FILE   *fd = NULL;
+  hid_t  file_id = -1, dset_id, dspace_id, group_id;
   hsize_t hdims[2];
 
   int i, gr, dim, index;
-  int    head, len;
+  int    head = 0, len = 0;
   float cm[3], cmv[3], AM[3], vrms, spin, mtot, mstars, redshift;
   float mvir, rvir;
   double *temp;
   PINT   *TempPINT;
 
-  FOF_particle_data *Pbuf;
+  FOF_particle_data *Pbuf = NULL;
   const char *FOF_dirname = "FOF";
   char   catalogue_fname[200];
   char   particle_fname[200];
@@ -300,9 +300,9 @@ void save_groups(FOFData &AllVars, int CycleNumber, FLOAT EnzoTime)
 		" (%" GSYM" M_sun)\n", len, mtot);
 
 
-      fprintf(fd, "%12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" ISYM" %12" ISYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM" %12" GOUTSYM"\n",
-	      cm[0], cm[1], cm[2], AllVars.NgroupsAll-1-gr, len, 
-	      mtot, mvir, mstars, rvir, cmv[0], cmv[1], cmv[2], vrms, AM[0], AM[1], AM[2], spin);
+      fprintf(fd, "%12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" ISYM " %12" ISYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM " %12" GOUTSYM "\n",
+	      (FLOAT) cm[0], (FLOAT) cm[1], (FLOAT) cm[2], AllVars.NgroupsAll-1-gr, len,
+	      (FLOAT) mtot, (FLOAT) mvir, (FLOAT) mstars, (FLOAT) rvir, (FLOAT) cmv[0], (FLOAT) cmv[1], (FLOAT) cmv[2], (FLOAT) vrms, (FLOAT) AM[0], (FLOAT) AM[1], (FLOAT) AM[2], (FLOAT) spin);
 
       if (HaloFinderOutputParticleList && !HaloFinderSubfind) {
 
@@ -376,8 +376,9 @@ int get_particles(int dest, int minid, int len, FOF_particle_data *buf,
 
 #ifdef USE_MPI
   MPI_Status status;
+  int nrecv;
 #endif
-  int i, imin, imax, pp, nlocal, nrecv;
+  int i, imin, imax, pp, nlocal;
   FOF_particle_data *localbuf;
 
   if (NumberOfProcessors == 1) {
@@ -492,7 +493,7 @@ int link_across(FOFData &AllVars)
   FOF_particle_data *buftoleft, *buftoright, *buffer;
   int i, j, slab, nl, nr, nbuf;
   int    leftTask, rightTask;
-  int nlinktot;
+  int nlinktot = 0;
   id_data *iddat;
 
   buftoleft  = new FOF_particle_data[AllVars.NtoLeft[MyProcessorNumber]];
@@ -592,6 +593,8 @@ int link_across(FOFData &AllVars)
 #ifdef USE_MPI
   MPI_Allreduce(&AllVars.NLinkAcross, &nlinktot, 1, IntDataType, MPI_SUM, 
 		MPI_COMM_WORLD);
+#else
+  nlinktot = AllVars.NLinkAcross;
 #endif
 
   return nlinktot;
@@ -605,8 +608,8 @@ void compile_group_catalogue(FOFData &AllVars)
 #ifdef USE_MPI
   MPI_Status  status;
 #endif
-  int i, n, count;
-  int nbound, Nbound;
+  int i, n;
+  int nbound, Nbound = 0;
   
   for (n = 1, AllVars.Ngroups = AllVars.Ncontrib = nbound = 0; 
        n <= AllVars.Nlocal; n++) {
@@ -679,7 +682,7 @@ void compile_group_catalogue(FOFData &AllVars)
       AllVars.GroupDatAll[i] = AllVars.GroupDat[i];
       
 #ifdef USE_MPI
-    count = AllVars.Ngroups;
+    int count = AllVars.Ngroups;
     for (i = 1; i < NumberOfProcessors; i++) {
       MPI_Recv(&AllVars.GroupDatAll[count], 
 	       AllVars.NgroupsList[i]*sizeof(gr_data), MPI_BYTE, 

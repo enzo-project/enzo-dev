@@ -145,14 +145,14 @@ int Group_WriteAllData(char *basename, int filenumber,
   int unixresult;
   int local, global;
   int ii, pe, nn;
-  double twrite0, twrite1;
+  double twrite0 = 0.0, twrite1 = 0.0;
 
   char pid[MAX_TASK_TAG_SIZE];
  
-  FILE *fptr;
-  FILE *sptr;
-  FILE *mptr;
-  FILE *optr;
+  FILE *fptr = NULL;
+  FILE *sptr = NULL;
+  FILE *mptr = NULL;
+  FILE *optr = NULL;
  
   hid_t       file_id;
  
@@ -683,7 +683,7 @@ int Group_WriteAllData(char *basename, int filenumber,
 
     //    Reset MetaData.RadHydroParameterFname
     if (MetaData.RadHydroParameterFname != NULL)
-      delete MetaData.RadHydroParameterFname;
+      delete [] MetaData.RadHydroParameterFname;
     MetaData.RadHydroParameterFname = new char[MAX_LINE_LENGTH];
     strcpy(MetaData.RadHydroParameterFname, name);
     strcat(MetaData.RadHydroParameterFname, RTSuffix);
@@ -701,6 +701,7 @@ int Group_WriteAllData(char *basename, int filenumber,
       return FAIL;
     }
     fclose(fptr);
+    fptr = NULL;
   }
 #endif		 
 
@@ -719,6 +720,7 @@ int Group_WriteAllData(char *basename, int filenumber,
     if (WriteParameterFile(fptr, MetaData, name) == FAIL)
       ENZO_FAIL("Error in WriteParameterFile");
     fclose(fptr);
+    fptr = NULL;
   
   }
 
@@ -734,6 +736,7 @@ int Group_WriteAllData(char *basename, int filenumber,
 	== FAIL)
       ENZO_FAIL("Error in WriteExternalBoundary");
     fclose(fptr);
+    fptr = NULL;
  
   }
  
@@ -916,7 +919,7 @@ int Group_WriteAllData(char *basename, int filenumber,
     
     // printing order: time, regular star count, MBH id, MBH mass, MBH angular momentum
     for (int i = 0; i < G_TotalNumberOfStars; i++) { 
-      fprintf(MBHfptr, " %" FSYM"  %" ISYM"  %" ISYM"  %lf  %" FSYM"  %" FSYM"  %" FSYM"  %lf\n", 
+      fprintf(MBHfptr, " %" PSYM"  %" ISYM"  %" ISYM"  %lf  %" FSYM"  %" FSYM"  %" FSYM"  %lf\n",
 	      MetaData.Time, NumberOfStarParticles, (int)(MBHParticleIOTemp[i][0]), 
 	      MBHParticleIOTemp[i][1], (float)(MBHParticleIOTemp[i][2]), 
 	      (float)(MBHParticleIOTemp[i][3]), (float)(MBHParticleIOTemp[i][4]),
@@ -985,7 +988,7 @@ int Group_WriteAllData(char *basename, int filenumber,
 
   if ( MyProcessorNumber == ROOT_PROCESSOR ){
     sptr = fopen("OutputLog", "a");
-    fprintf(sptr, "DATASET WRITTEN %s %8" ISYM" %18.16" GSYM" %18.8" FSYM" %18.8" FSYM"\n", 
+    fprintf(sptr, "DATASET WRITTEN %s %8" ISYM " %18" GOUTSYM " %18.8" FSYM " %18.8" FSYM "\n",
 	    name, MetaData.CycleNumber, MetaData.Time, twrite0, (twrite1-twrite0));
     fclose(sptr);
   }

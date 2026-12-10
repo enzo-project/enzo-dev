@@ -76,15 +76,15 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
   const int offset[] = {1, GridDimension[0], GridDimension[0]*GridDimension[1]};
 
   int i, index, dim, splitMe, direction;
-  int keep_walking, TemperatureField;
+  int keep_walking, TemperatureField = 0;
   int type = (*PP)->Type;
   int g[3], u_dir[3], u_sign[3];
   int cindex;
   float m[3], slice_factor, slice_factor2, sangle_inv;
-  float MinTauIfront, PhotonEscapeRadius[3], c, c_inv, tau, taua;
+  float MinTauIfront, PhotonEscapeRadius[3], c, c_inv, tau = 0.0, taua;
   float DomainWidth[3], dx, dx2, dxhalf, fraction, dColumnDensity;
   float solid_angle, midpoint, nearest_edge;
-  float tau_delete, flux_floor;
+  float tau_delete, flux_floor = 0.0;
   double dN;
   FLOAT radius, oldr, cdt, dr;
   FLOAT CellVolume = 1, Volume_inv, Area_inv, SplitCriteron, SplitWithinRadius;
@@ -142,7 +142,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
   pix2vec_nest64((int64_t) (1 << (*PP)->level), (*PP)->ipix, dir_vec);
 
   if (DEBUG) 
-    fprintf(stderr,"grid::WalkPhotonPackage: %" GSYM" %" GSYM" %" GSYM". \n", 
+    fprintf(stderr,"grid::WalkPhotonPackage: %g %g %g. \n",
 	    dir_vec[0], dir_vec[1], dir_vec[2]);
 
   /***********************************************************************/
@@ -248,7 +248,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
   double omega_package=4*pi/(n_on_this_level);
   double dtheta = sqrt(omega_package);
   if(n_on_this_level <= 0.0  || omega_package == INFINITY)  {
-    fprintf(stdout, "%s: level = %llu\n", __FUNCTION__, level);
+    fprintf(stdout, "%s: level = %" ISYM "\n", __FUNCTION__, level);
     fprintf(stdout, "%s: 2*(*PP)->level-1 = %lu\n", __FUNCTION__, res*(*PP)->level-1);
     fprintf(stdout, "%s: 12 * (1 << (2*(*PP)->level)) = %lu\n", __FUNCTION__, 
 	    BRP * (1L << (res*(*PP)->level)));
@@ -447,7 +447,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
     dr = radius - oldr;
 
     if (dr < 0) {
-      printf("dr < 0:   %" GSYM" %" GSYM" %" GSYM"\n", dr, min_dr, oldr);
+      printf("dr < 0:   %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n", dr, min_dr, oldr);
       (*PP)->Photons = -1;
       DeleteMe = TRUE;
       return SUCCESS;
@@ -486,7 +486,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
     }  // if (splitting condition)
     
     if (DEBUG > 1) 
-      fprintf(stdout, "%p %" ISYM" %" ISYM" %" ISYM" %" GSYM" %" GSYM"\t|\n",
+      fprintf(stdout, "%p %" ISYM " %" ISYM " %" ISYM " %" GOUTSYM " %" GOUTSYM "\t|\n",
 	      (*PP), g[0], g[1], g[2], (*PP)->Radius, dr);
 
     index = cindex;
@@ -506,7 +506,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
       ddr *= fraction;
       cdt *= fraction;
       if (DEBUG > 1) 
-	fprintf(stderr, "PAUSE: PP->Photons: %" GSYM"  PP->Radius: %" GSYM"\n",
+	fprintf(stderr, "PAUSE: PP->Photons: %g  PP->Radius: %" GOUTSYM "\n",
 		(*PP)->Photons, (*PP)->Radius);
       PauseMe = TRUE;
     }
@@ -800,7 +800,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
 
       break;
     default:
-      printf("Photon type = %" ISYM ", radius = %g, pos = %" FSYM" %" FSYM" %" FSYM"\n",
+      printf("Photon type = %" ISYM ", radius = %" GOUTSYM ", pos = %" PSYM " %" PSYM " %" PSYM "\n",
 	     type, radius, r[0], r[1], r[2]);
       ENZO_FAIL("Bad photon type.");
 
@@ -848,11 +848,11 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
     if ((*PP)->Photons < MinimumPhotonFlux*(solid_angle*Area_inv) || 
 	(*PP)->ColumnDensity > tau_delete) {
       if (DEBUG > 1) {
-	fprintf(stderr, "PP-Photons: %" GSYM" (%" GSYM"), PP->Radius: %" GSYM
-		"PP->CurrentTime: %" FSYM"\n",
+	fprintf(stderr, "PP-Photons: %g (%" GOUTSYM "), PP->Radius: %" GOUTSYM
+		"PP->CurrentTime: %" PSYM "\n",
 		(*PP)->Photons, MinimumPhotonFlux*solid_angle*Area_inv, 
 		(*PP)->Radius, (*PP)->CurrentTime);
-	fprintf(stderr, "\tdP: %" GSYM"\tddr: %" GSYM"\t cdt: %" GSYM"\t tau: %" GSYM"\n", 
+	fprintf(stderr, "\tdP: %" GOUTSYM "\tddr: %" GOUTSYM "\t cdt: %" GOUTSYM "\t tau: %g\n",
 		dP, ddr, cdt, tau);
       }
       (*PP)->Photons = -1;
@@ -869,7 +869,7 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
     if (RadiationFieldType > 0 && RadiativeTransferSourceClustering > 0)
       if ((*PP)->Photons < flux_floor * solid_angle) {
 	if (DEBUG)
-	  printf("Deleting photon %p: r=%g, P=%g, limit=%g\n", *PP, radius,
+	  printf("Deleting photon %p: r=%" GOUTSYM ", P=%g, limit=%g\n", *PP, radius,
 		 (*PP)->Photons, flux_floor*solid_angle);
 	(*PP)->Photons = -1;
 	DeleteMe = TRUE;

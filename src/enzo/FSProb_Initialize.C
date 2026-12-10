@@ -118,7 +118,7 @@ int FSProb::Initialize(HierarchyEntry &TopGrid, TopGridData &MetaData)
 
   ////////////////////////////////
   // if input file present, over-write defaults with module inputs
-  FILE *fptr;
+  FILE *fptr = NULL;
   char line[MAX_LINE_LENGTH];
   char *dummy = new char[MAX_LINE_LENGTH];
   dummy[0] = 0;
@@ -153,21 +153,19 @@ int FSProb::Initialize(HierarchyEntry &TopGrid, TopGridData &MetaData)
 	}
 	sscanf(line, "FSRadiationMaxDt = %" FSYM, &maxdt);
 	sscanf(line, "FSRadiationInitialGuess = %" ISYM, &initial_guess);
-	sscanf(line, "FSRadiationTolerance = %" GSYM "", &sol_tolerance);
+	sscanf(line, "FSRadiationTolerance = %f", &sol_tolerance);
 	sscanf(line, "FSRadiationMaxMGIters = %i", &sol_maxit);
 	sscanf(line, "FSRadiationMGRelaxType = %i", &sol_rlxtype);
 	sscanf(line, "FSRadiationMGPreRelax = %i", &sol_npre);
 	sscanf(line, "FSRadiationMGPostRelax = %i", &sol_npost);
 	
       }  // end loop over file lines
-
+      fclose(fptr);
     }  // end successful file open
   }  // end if file name exists
  
   // clean up
   delete[] dummy;
-  rewind(fptr);
-  fclose(fptr);
 
   ////////////////////////////////
 

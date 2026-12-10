@@ -66,20 +66,20 @@ int InitialLoadBalanceRootGrids(FILE *fptr, hid_t Hfile_id, int TopGridRank,
 
   char line[MAX_LINE_LENGTH];
   char group_name[MAX_LINE_LENGTH];
-  int i, j, dim, GridID, Rank, ThisLevel, dummy, GridDims[MAX_DIMENSION];
-  int ThisTask, *GridMap;
-  int *Workload;
+  int i, j, dim, GridID = 1, Rank = 1, ThisLevel, dummy, GridDims[MAX_DIMENSION];
+  int ThisTask = 0, *GridMap = NULL;
+  int *Workload = NULL;
   int size, grid_num, RootGridID, GridPosition[MAX_DIMENSION];
   int Layout[MAX_DIMENSION], LayoutTemp[MAX_DIMENSION];
-  double *NumberOfCells, *NumberOfSubgridCells;
+  double *NumberOfCells = NULL, *NumberOfSubgridCells = NULL;
   FLOAT LeftEdge[MAX_DIMENSION], RightEdge[MAX_DIMENSION];
-  FLOAT *GridCenters[MAX_DIMENSION];
+  FLOAT *GridCenters[MAX_DIMENSION] = {NULL};
   float ThisCellWidth;
 
   int NumberOfDaughterGrids;
   int DaughterGridDims[MAX_DIMENSION];
   hid_t group_id, dset_id, attr_id;
-  hid_t daughter_group_id;
+  hid_t daughter_group_id = -1;
 
   for (dim = 0; dim < MAX_DIMENSION; dim++) {
     Layout[dim] = 0;
@@ -139,7 +139,7 @@ int InitialLoadBalanceRootGrids(FILE *fptr, hid_t Hfile_id, int TopGridRank,
       for (dim = 0; dim < TopGridRank; dim++)
 	Layout[TopGridRank-1-dim] = LayoutTemp[dim];
       for (dim = TopGridRank; dim < MAX_DIMENSION; dim++)
-	Layout[TopGridRank-1-dim] = 0;
+	Layout[dim] = 0;
       
       GridMap = new int[NumberOfRootGrids];
       NumberOfCells = new double[NumberOfRootGrids];
@@ -160,7 +160,8 @@ int InitialLoadBalanceRootGrids(FILE *fptr, hid_t Hfile_id, int TopGridRank,
     }
 
     // Read the root grids from the hierarchy file
-    fgets(line, MAX_LINE_LENGTH, fptr);
+    if (HierarchyFileInputFormat == 1)
+      fgets(line, MAX_LINE_LENGTH, fptr);
     for(i=0;i<NumberOfRootGrids;i++) {
       
       //    if (HierarchyFileInputFormat == 0) {
@@ -209,8 +210,8 @@ int InitialLoadBalanceRootGrids(FILE *fptr, hid_t Hfile_id, int TopGridRank,
 	      size *= GridDims[dim];
 
 	    NumberOfSubgridCells[i] += size;
+	    H5Gclose(daughter_group_id);
 	  }
-	  H5Gclose(daughter_group_id);
 	}
 
 	H5Gclose(group_id);

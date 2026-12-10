@@ -60,14 +60,14 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
   /* declarations */
 
   int dim, i, j, k, m, sphere;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
 
   /* create fields */
 
   NumberOfBaryonFields = 0;
-  int ivel;
-  int phip_num;
+  int ivel = 0;
+  int phip_num = 0;
   if (UseGas) {
     FieldType[NumberOfBaryonFields++] = Density;
     ivel = NumberOfBaryonFields;
@@ -157,12 +157,12 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
   double dpdr = 0, dpdr_old;
   double r_vir = 0;
   double mean_overdensity;
-  int i_vir;
+  int i_vir = 0;
   sphere = 0;
   m200   = 0;
   //NFWPressure[0] = MediumDensity * DensityUnits * kboltz * MediumTemperature / (mu * mh);
   FILE *fptr = fopen("NFWProfile.out", "w");
-  float rhomean;
+  float rhomean = 0.0;
   for (i = 0; i < NFW_POINTS; i++) {
     NFWRadius[i] = HaloRadius[sphere]*pow(10, -3*(float(i)/NFW_POINTS));
     x1 = NFWRadius[i]/HaloCoreRadius[sphere];
@@ -188,7 +188,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
     NFWVelc[i] = f_s*sqrt(GravConst*NFWMass[i]/(NFWRadius[i]*LengthUnits));
     
     mean_overdensity = 3.0*delta_c/pow(x1,3)*(log(1.0+x1)-x1/(x1+1.0));
-    fprintf(fptr, "%" ISYM " %" GOUTSYM " %" GSYM " %" GSYM " %" GSYM " %" GSYM " %" GSYM " %" GSYM " %" GSYM "\n", i, NFWRadius[i]*LengthUnits, 
+    fprintf(fptr, "%" ISYM " %" GOUTSYM " %g %g %g %g %g %g %g\n", i, NFWRadius[i]*LengthUnits,
 	 NFWDensity[i], NFWMass[i], NFWPressure[i], NFWTemp[i], NFWSigma[i],
          mean_overdensity, NFWVelc[i]);
     if (mean_overdensity > 199 && m200 == 0) {
@@ -197,7 +197,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
       r_vir = NFWRadius[i]*LengthUnits;
       i_vir = i;
       if (i_vir != 0) {
-	printf("Halo parameters wrong: mean_overdensity=%" GSYM "\n",
+	printf("Halo parameters wrong: mean_overdensity=%g\n",
 	       mean_overdensity);
 	return FAIL;
       }
@@ -221,7 +221,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
     NFWSigma[i] *= vfac;
   }
   double T_vir = 0.5*mh/kboltz*GravConst*m200*SolarMass/r_vir; 
-  fprintf(fptr, "#m200 = %" GSYM ", r_vir = %" GSYM ", T_vir=%" GSYM ", r_sphere=%" GSYM ", vfac=%" GSYM ",rhomean=%" GSYM "\n", 
+  fprintf(fptr, "#m200 = %g, r_vir = %g, T_vir=%g, r_sphere=%" GOUTSYM ", vfac=%g,rhomean=%g\n",
 	  m200, r_vir, T_vir, HaloRadius[0]*LengthUnits, vfac, rhomean);
   fclose(fptr);
 
@@ -247,7 +247,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
     double ParticleMeanDensity = NFWMass[i_vir]/1e4/pow(dx,3);
     ParticleMeanDensity /= DensityUnits;
     
-    printf("rho_sphere = %" GSYM ", rho_p = %" GSYM "\n", HaloDensity[0],
+    printf("rho_sphere = %g, rho_p = %g\n", HaloDensity[0],
 	   ParticleMeanDensity);
     
     /* Set particles. */
@@ -283,7 +283,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
     FLOAT r, x, y = 0, z = 0;
     int n = 0;
     float f_b = 1.0/10.0;
-    float RotVelocity[3];
+    float RotVelocity[3] = {0.0, 0.0, 0.0};
     FLOAT xpos, ypos, zpos, cosphi, sinphi, sintheta;
 
     
@@ -333,8 +333,8 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
 	Vrot = max(vdm + vphidisk - vpress,0); // do not go below 0
 	Omega = Vrot/2/M_PI/R;
 	ToomreQ = c_s*Omega/SigmaR/GravConst;
-	fprintf(fptr, "%" ISYM " %" GOUTSYM "\t %g   \t %g\t  %g\t  %g\t  %g\t       %g\t  %g\t   %g\t %g \t %g\n", 
-		i, R/kpc_cm, SigmaR/SolarMass*pc_cm*pc_cm, rhoc/Mu/mh, Mdr/SolarMass, (NFWMass[i]+Mdr)/SolarMass, 
+	fprintf(fptr, "%" ISYM " %" GOUTSYM "\t %g   \t %g\t  %g\t  %g\t  %g\t       %g\t  %g\t   %g\t %g \t %g\n",
+		i, (FLOAT) (R/kpc_cm), SigmaR/SolarMass*pc_cm*pc_cm, rhoc/Mu/mh, Mdr/SolarMass, (NFWMass[i]+Mdr)/SolarMass,
 		hr/pc_cm, Vrot/1e5, vdm/1e5,  vphidisk/1e5, -vpress/1e5,ToomreQ
 		  );
 	
@@ -401,7 +401,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
 		 velocity dispersion)*/
 	      
 	      if (GalaxyType[sphere] == 3) {
-		double vphi;
+		double vphi = 0.0;
 		x1 = r/HaloCoreRadius[sphere];
 		density = f_b*HaloDensity[sphere]/((x1+0.2)*(1.0+x1)*(1.0+x1));
 		for (m = 1; m < NFW_POINTS; m++) {
@@ -438,7 +438,7 @@ int grid::GalaxyDiskInitializeGrid(int NumberOfHalos,
 	      if (GalaxyType[sphere] == 4 && 
 		  R < DiskRadius[sphere] &&
 		  fabs(zpos) < DiskHeight[sphere]) {
-		double vphi, m_disk;
+		double vphi = 0.0, m_disk;
 		density = DiskDensity[sphere];		
 		temperature = DiskTemperature[sphere];
 		// add random perturbation to density and temperature

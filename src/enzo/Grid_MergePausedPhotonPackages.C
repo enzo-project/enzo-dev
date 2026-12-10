@@ -109,7 +109,7 @@ int grid::MergePausedPhotonPackages() {
   if (DEBUG) {
     printf("========== BEFORE SORTING ==========\n");
     for (i = 0; i < nphotons; i++)
-      printf("photon %" ISYM": type %" ISYM", lvl %ld, pix %ld, r=%" GSYM", L=%" GSYM", CSRC=%p\n", i, TempPP[i].Type, (long)TempPP[i].level,
+      printf("photon %" ISYM ": type %" ISYM ", lvl %ld, pix %ld, r=%" GOUTSYM ", L=%" GSYM ", CSRC=%p\n", i, TempPP[i].Type, (long)TempPP[i].level,
 	     (long)TempPP[i].ipix, TempPP[i].Radius, TempPP[i].Photons, 
 	     (void*)TempPP[i].CurrentSource);
   }
@@ -120,7 +120,7 @@ int grid::MergePausedPhotonPackages() {
   if (DEBUG) {
     printf("========== AFTER ALL SORTING ==========\n");
     for (i = 0; i < nphotons; i++)
-      printf("photon %" ISYM": type %" ISYM", lvl %ld, pix %ld, r=%" GSYM", L=%" GSYM", CSRC=%p\n", i, TempPP[i].Type, (long)TempPP[i].level,
+      printf("photon %" ISYM ": type %" ISYM ", lvl %ld, pix %ld, r=%" GOUTSYM ", L=%" GSYM ", CSRC=%p\n", i, TempPP[i].Type, (long)TempPP[i].level,
 	     (long)TempPP[i].ipix, TempPP[i].Radius, TempPP[i].Photons, 
 	     (void*)TempPP[i].CurrentSource);
   }
@@ -164,7 +164,7 @@ int grid::MergePausedPhotonPackages() {
 	NewPack->EmissionTimeInterval /= NewPack->Photons;
 	NewPack->ColumnDensity /= NewPack->Photons;
 	if (DEBUG)
-	  printf("photon %" ISYM": type %" ISYM", lvl %ld, pix %ld, r=%" GSYM", L=%" GSYM", CSRC=%p\n", merges, 
+	  printf("photon %" ISYM ": type %" ISYM ", lvl %ld, pix %ld, r=%" GOUTSYM ", L=%" GSYM ", CSRC=%p\n", merges,
 		 NewPack->Type, (long)NewPack->level,
 		 (long)NewPack->ipix, NewPack->Radius, NewPack->Photons, 
 		 (void*)NewPack->CurrentSource);
@@ -202,7 +202,7 @@ int grid::MergePausedPhotonPackages() {
     NewPack->EmissionTimeInterval /= NewPack->Photons;
     NewPack->ColumnDensity /= NewPack->Photons;
     if (DEBUG)
-      printf("photon %" ISYM": type %" ISYM", lvl %ld, pix %ld, r=%" GSYM", L=%" GSYM", CSRC=%p\n", merges, 
+      printf("photon %" ISYM ": type %" ISYM ", lvl %ld, pix %ld, r=%" GOUTSYM ", L=%" GSYM ", CSRC=%p\n", merges,
 	     NewPack->Type, (long)NewPack->level,
 	     (long)NewPack->ipix, NewPack->Radius, NewPack->Photons, 
 	     (void*)NewPack->CurrentSource);

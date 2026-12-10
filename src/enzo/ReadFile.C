@@ -68,7 +68,7 @@ int ReadFile(const char *name, int Rank, int Dim[], int StartIndex[],
   int TempInt;
   int TempIntArray[MAX_DIMENSION];
  
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
  
 #ifdef IO_LOG
   int         io_log = 1;

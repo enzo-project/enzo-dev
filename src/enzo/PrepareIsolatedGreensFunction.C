@@ -91,7 +91,7 @@ int PrepareIsolatedGreensFunction(region *GreensFunction, int proc,
 
   /* Set the constant to be used. */
 
-  float GravConst_factor;
+  float GravConst_factor = 0.0;
   if (GridRank == 3) 
     GravConst_factor = -GravitationalConstant*RealCellVolume/(4.0*pi);
   if (GridRank == 2)

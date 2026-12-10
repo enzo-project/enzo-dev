@@ -339,7 +339,7 @@ if (jet_dim == 1){
         JetVelocity_y = JetVelocity * ClusterSMBHJetOpenAngleRadius / sqrt(POW(ClusterSMBHJetOpenAngleRadius, 2) + POW(radius, 2));
         JetVelocity_zx = JetVelocity * radius / sqrt(POW(ClusterSMBHJetOpenAngleRadius, 2) + POW(radius, 2));
         JetVelocity_z = JetVelocity_zx * (zpos/CellWidth[0][0]) / radius;
-        JetVelocity_x = JetVelocity_zx * (ypos/CellWidth[0][0]) / radius;
+        JetVelocity_x = JetVelocity_zx * (xpos/CellWidth[0][0]) / radius;
       }
 
       /*this is the bottom jet: */

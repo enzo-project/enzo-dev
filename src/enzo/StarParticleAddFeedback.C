@@ -202,10 +202,12 @@ int StarParticleAddFeedback(TopGridData *MetaData,
 	 photo-ionization and heating rate in the initial Stroemgren
 	 sphere. */
 
-      int nbins;
-      double Q[MAX_ENERGY_BINS], Q_HI, sigma;
-      float energies[MAX_ENERGY_BINS], deltaE;
+      double Q_HI, sigma;
+      float deltaE;
 #ifdef TRANSFER
+      int nbins;
+      double Q[MAX_ENERGY_BINS];
+      float energies[MAX_ENERGY_BINS];
       if (RadiativeTransfer) {
 	cstar->ComputePhotonRates(TimeUnits, nbins, energies, Q);
 	sigma = (double) FindCrossSection(0, energies[0]);  // HI (cm^2)

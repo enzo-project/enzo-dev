@@ -47,8 +47,8 @@ int NohInitialize(FILE *fptr,
   /* local declarations */
 
   char line[MAX_LINE_LENGTH];
-  int  dim, ret, NumberOfSubgridZones[MAX_DIMENSION], 
-       SubgridDims[MAX_DIMENSION];
+  int  dim, ret, NumberOfSubgridZones[MAX_DIMENSION] = {0},
+       SubgridDims[MAX_DIMENSION] = {0};
   FLOAT LeftEdge[MAX_DIMENSION], RightEdge[MAX_DIMENSION];
 
   /* The setup & parameters:
@@ -183,8 +183,8 @@ int NohInitialize(FILE *fptr,
 
   if (MyProcessorNumber == ROOT_PROCESSOR) {
 
-    fprintf(Outfptr, "NohSubgridLeft  = %" GOUTSYM"\n"  , NohSubgridLeft);
-    fprintf(Outfptr, "NohSubgridRight = %" GOUTSYM"\n\n", NohSubgridRight);
+    fprintf(Outfptr, "NohSubgridLeft  = %" GOUTSYM "\n"  , (FLOAT) NohSubgridLeft);
+    fprintf(Outfptr, "NohSubgridRight = %" GOUTSYM "\n\n", (FLOAT) NohSubgridRight);
   }
 
   return SUCCESS;

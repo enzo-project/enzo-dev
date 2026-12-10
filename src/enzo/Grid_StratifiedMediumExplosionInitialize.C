@@ -86,7 +86,11 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
  
   printf("ExplosionEnergy is %e (post-conversion)\n",ExplosionEnergy);
 
-  float Mass;
+  float Mass = 1.0;
+
+  if(GridRank==1){
+    Mass = GroundDensity * 2.0 * BubbleRadius;
+  }
 
   if(GridRank==2){
     Mass = GroundDensity * pi * POW(BubbleRadius,3.0);
@@ -99,7 +103,7 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
   // energy per mass
   ExplosionEnergy /= Mass;
 
-  printf("ExplosionEnergy is %e (mass is %e, bubble radius is %e)\n",ExplosionEnergy, Mass, BubbleRadius);
+  printf("ExplosionEnergy is %e (mass is %e, bubble radius is %" GOUTSYM ")\n",ExplosionEnergy, Mass, BubbleRadius);
 
   if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num,
 				       Vel3Num, TENum) == FAIL) {

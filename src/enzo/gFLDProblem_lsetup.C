@@ -73,12 +73,12 @@ int gFLDProblem::lsetup(EnzoVector *u)
       ((Model == 10) || (Model == 4) || (Model == 5) || (Model == 1))) {
 
     // access variables, Jacobian blocks; allocate temporary variables
-    float *Eg, *ec, *nHI, *nHeI, *nHeII;
-    float *Egjac_Eg, *Egjac_ec, *Egjac_HI, *Egjac_HeI, *Egjac_HeII;
-    float *ecjac_Eg, *ecjac_ec, *ecjac_HI, *ecjac_HeI, *ecjac_HeII;
-    float *HIjac_Eg, *HIjac_ec, *HIjac_HI, *HIjac_HeI, *HIjac_HeII;
-    float *HeIjac_Eg, *HeIjac_ec, *HeIjac_HI, *HeIjac_HeI, *HeIjac_HeII;
-    float *HeIIjac_Eg, *HeIIjac_ec, *HeIIjac_HI, *HeIIjac_HeI, *HeIIjac_HeII;
+    float *Eg = NULL, *ec = NULL, *nHI = NULL, *nHeI = NULL, *nHeII = NULL;
+    float *Egjac_Eg = NULL, *Egjac_ec = NULL, *Egjac_HI = NULL, *Egjac_HeI = NULL, *Egjac_HeII = NULL;
+    float *ecjac_Eg = NULL, *ecjac_ec = NULL, *ecjac_HI = NULL, *ecjac_HeI = NULL, *ecjac_HeII = NULL;
+    float *HIjac_Eg = NULL, *HIjac_ec = NULL, *HIjac_HI = NULL, *HIjac_HeI = NULL, *HIjac_HeII = NULL;
+    float *HeIjac_Eg = NULL, *HeIjac_ec = NULL, *HeIjac_HI = NULL, *HeIjac_HeI = NULL, *HeIjac_HeII = NULL;
+    float *HeIIjac_Eg = NULL, *HeIIjac_ec = NULL, *HeIIjac_HI = NULL, *HeIIjac_HeI = NULL, *HeIIjac_HeII = NULL;
     Eg = u->GetData(0);
     ec = u->GetData(1);
     Egjac_Eg = (L[0])->GetData(0);

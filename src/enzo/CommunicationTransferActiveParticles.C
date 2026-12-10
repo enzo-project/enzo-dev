@@ -76,7 +76,7 @@ int CommunicationTransferActiveParticles
   for (dim = 0; dim < Rank; dim++)
     Layout[Rank-1-dim] = LayoutTemp[dim];
   for (dim = Rank; dim < MAX_DIMENSION; dim++)
-    Layout[Rank-1-dim] = 0;
+    Layout[dim] = 0;
 
   /* For unequal splits of the topgrid, we need the start indices of
      the partitions.  It's easier to recalculate than to search for

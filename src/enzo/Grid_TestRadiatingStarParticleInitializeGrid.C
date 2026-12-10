@@ -45,9 +45,13 @@ int grid::TestRadiatingStarParticleInitializeGrid(float TestStarParticleStarMass
   float CentralMass = 1.0;
   int dim, i, size;
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum, DINum, DIINum, HDINum, MetalNum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+      MetalNum = 0;
 
-  int kphHINum, gammaNum, kphHeINum, kphHeIINum, kdissH2INum, kdissH2IINum, kphHMNum, RPresNum1, RPresNum2, RPresNum3;
+  int kphHINum = 0, gammaNum = 0, kphHeINum = 0, kphHeIINum = 0,
+      kdissH2INum = 0, kdissH2IINum = 0, kphHMNum = 0,
+      RPresNum1 = 0, RPresNum2 = 0, RPresNum3 = 0;
 
 
   float *density_field = NULL, *HII_field = NULL, *HeII_field = NULL, *HeIII_field = NULL, *Temperature_field = NULL;
@@ -201,9 +205,11 @@ int grid::TestRadiatingStarParticleInitializeGrid(float TestStarParticleStarMass
 	BaryonField[H2IINum][i] = TestProblemData.H2II_Fraction * 2.0 *
 	  BaryonField[HIINum][i];
 
-    BaryonField[kdissH2INum][i] = 0.0; 
+	if (RadiativeTransfer) {
+	  BaryonField[kdissH2INum][i] = 0.0;
 	  BaryonField[kphHMNum][i] = 0.0;
 	  BaryonField[kdissH2IINum][i] = 0.0;
+	}
       }
 
       BaryonField[HINum][i] = TestProblemData.HydrogenFractionByMass*BaryonField[0][i]

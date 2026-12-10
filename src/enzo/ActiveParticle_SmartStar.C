@@ -187,10 +187,10 @@ int ActiveParticleType_SmartStar::EvaluateFormation
 	}
 	if (DensityThreshold == huge_number)
 	  ENZO_VFAIL("Error in Accreting Particles: DensityThreshold = huge_number! \n"
-		     "JeansDensity = %" GOUTSYM" \n"
-		     "data.DensityUnits = %" GOUTSYM" \n"
-		     "CellTemperature = %" GOUTSYM" \n",
-		     JeansDensity, data.DensityUnits, CellTemperature);
+		     "JeansDensity = %" GOUTSYM " \n"
+		     "data.DensityUnits = %" GOUTSYM " \n"
+		     "CellTemperature = %" GOUTSYM " \n",
+		     (FLOAT) JeansDensity, (FLOAT) data.DensityUnits, (FLOAT) CellTemperature);
 #endif
 
 	if (density[index] <= DensityThreshold)
@@ -575,11 +575,9 @@ int ActiveParticleType_SmartStar::BeforeEvolveLevel
   FLOAT Time = LevelArray[ThisLevel]->GridData->ReturnTime();
   float DensityUnits, LengthUnits, TemperatureUnits, TimeUnits,
     VelocityUnits;
-  double MassUnits;
   GetUnits(&DensityUnits, &LengthUnits, &TemperatureUnits,
 	   &TimeUnits, &VelocityUnits, Time);
-  MassUnits = DensityUnits * POW(LengthUnits,3);
-  int j, ipart, nParticles;
+  int nParticles = 0;
   ActiveParticleList<ActiveParticleType> SmartStarList;
   if(SmartStarFeedback == FALSE)
     return SUCCESS;
@@ -591,9 +589,11 @@ int ActiveParticleType_SmartStar::BeforeEvolveLevel
 
 #ifdef TRANSFER
   if (CallEvolvePhotons) {
+    int j, ipart;
     RadiationSourceEntry* source;
     double dx;
     double MassConversion;
+    const double MassUnits = DensityUnits * POW(LengthUnits,3);
     const double LConv = (double) TimeUnits / pow(LengthUnits,3);
     const double mfactor = double(MassUnits) / SolarMass;
 

@@ -70,7 +70,7 @@ int HydroSweepY(float **Prim, float **Flux3D, int GridDimension[],
     colors[field] = new float[Yactivesize+1];
   }
 
-  float etot, vx, vy, vz, v2, p;
+  float etot, vx, vy, vz, v2, p = 0.0;
   for (k = 0; k < Zactivesize; k++) {
     for (i = 0; i < Xactivesize; i++) {
 

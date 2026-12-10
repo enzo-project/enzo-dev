@@ -153,7 +153,7 @@ int grid::ConductionBubbleInitialize (FLOAT BubbleRadius, int PulseType, float D
     GridEnd[dim] = GridDimension[dim]-1;
   }
 
-  int ii, small_index;
+  int ii, small_index = 0;
   FLOAT smallest_d, celldist;
 
   // loop over grid and set cell values: we're setting both the 

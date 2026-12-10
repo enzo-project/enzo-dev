@@ -188,11 +188,12 @@ int grid::GalaxySimulationInitializeGrid(double DiskRadius,
 {
   /* declarations */
 
-  int dim, i, j, k, MetalNum, MetalIaNum, vel;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum,
-    H2IINum, DINum, DIINum, HDINum, B1Num, B2Num, B3Num, PhiNum;
-  double DiskDensity, DiskVelocityMag;
-  int CRNum, DensNum;
+  int dim, i, j, k, MetalNum = 0, MetalIaNum = 0, vel = 0;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+    B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0;
+  double DiskDensity = 0.0, DiskVelocityMag = 0.0;
+  int CRNum = 0, DensNum = 0;
 
   /* global-scope variables for disk potential functions (would be better if not global) */
 
@@ -365,7 +366,7 @@ int grid::GalaxySimulationInitializeGrid(double DiskRadius,
   /* Loop over the mesh. */
   double density, disk_dens;
   double halo_vmag, disk_vel[MAX_DIMENSION], Velocity[MAX_DIMENSION];
-  double temperature, disk_temp, init_temp, initial_metallicity;
+  double temperature, disk_temp, init_temp, initial_metallicity = 0.0;
   FLOAT r_sph, x, y = 0, z = 0;
   int n = 0;
 
@@ -1036,7 +1037,7 @@ void DiskForceBalance(FLOAT cellwidth, FLOAT z, double density, struct CGMdata& 
   denuse = density*DensityUnits; 
 
   if (Pressure < 0.0 && fabs(rcyl)*LengthUnits/Mpc_cm <= TruncRadius && fabs(z) <= fabs(zicm)) {
-    fprintf(stderr,"neg pressure:  P = %" FSYM", z = %" FSYM", r = %" FSYM"\n", Pressure, z/Mpc_cm, rcyl*LengthUnits/Mpc_cm);
+    fprintf(stderr,"neg pressure:  P = %" FSYM ", z = %" PSYM ", r = %" PSYM "\n", Pressure, z/Mpc_cm, rcyl*LengthUnits/Mpc_cm);
   }
   if (fabs(rcyl)*LengthUnits/Mpc_cm >= TruncRadius || fabs(zicm) <= fabs(z)){
     Pressure = 0.0;
@@ -1088,10 +1089,10 @@ void DiskForceBalance(FLOAT cellwidth, FLOAT z, double density, struct CGMdata& 
   /* Some error checking. */
 
   if (temperature < 0.0) 
-    fprintf(stderr,"G_GSIG: temp = %" FSYM", P = %" FSYM", z = %" FSYM", zicm = %" FSYM", zicmf=%" FSYM", zsmall=%" FSYM", rcyl = %" FSYM"\n", 
+    fprintf(stderr,"G_GSIG: temp = %" FSYM ", P = %" FSYM ", z = %" PSYM ", zicm = %" FSYM ", zicmf=%" FSYM ", zsmall=%" FSYM ", rcyl = %" PSYM "\n",
       temperature, Pressure, z/Mpc_cm, zicm/Mpc_cm, zicmf, zsmall, rcyl*LengthUnits/Mpc_cm);
   if ((FtotR - FdPdR) > 0.0) { 
-    fprintf(stderr,"G_GSIG: FtotR = %" FSYM", FdPdR = %" FSYM", P = %" FSYM",P2 = %" FSYM", Picm = %" FSYM", dr = %" FSYM", rcyl = %" FSYM", z = %" FSYM"\n", 
+    fprintf(stderr,"G_GSIG: FtotR = %" FSYM ", FdPdR = %" FSYM ", P = %" FSYM ",P2 = %" FSYM ", Picm = %" FSYM ", dr = %" PSYM ", rcyl = %" PSYM ", z = %" PSYM "\n",
       FtotR, FdPdR, Pressure, Pressure2, Picm, r2-rcyl*LengthUnits, rcyl*LengthUnits/Mpc_cm, z/Mpc_cm);
     FdPdR = 0.0;
   } // end FtotR - FdPdr > 0.0 if
@@ -1298,7 +1299,7 @@ double qromb(double (*func)(double), double a, double b)
   }
   /* Print bug report and exit */
   fprintf(stderr,"Too many steps in routine QROMB\n");
-  fprintf(stderr,"\t>> rcyl = %" FSYM", z = %" FSYM", z_icm = %" FSYM"\n", rcyl*LengthUnits/Mpc_cm, a/Mpc_cm, b/Mpc_cm);
+  fprintf(stderr,"\t>> rcyl = %" PSYM ", z = %" FSYM ", z_icm = %" FSYM "\n", rcyl*LengthUnits/Mpc_cm, a/Mpc_cm, b/Mpc_cm);
   fprintf(stderr,"\t>> ss = %" FSYM", dss = %" FSYM"\n", ss, dss);
   ENZO_FAIL("FAILED IN QROMB IN GRID_GALAXYSIMULATIONINIALIZE\n");
   return -1.0;

@@ -189,7 +189,7 @@ printf("PointSourceGravityConstant= %" GSYM"\n", PointSourceGravityConstant);
     dpdr = -Allg[i]* GasDensity[i];
     }
     
-  fprintf(fptr, "%" ISYM" %" GSYM" %" GSYM" %" GSYM" %" GSYM" %" GSYM" %" GSYM" \n", i, NFWRadius[i],
+  fprintf(fptr, "%" ISYM " %" GOUTSYM " %" GSYM " %" GSYM " %" GSYM " %" GSYM " %" GSYM " \n", i, NFWRadius[i],
          NFWDensity[i], Allg[i], NFWPressure[i], NFWTemp[i], GasDensity[i]);
 }  //end for
   fprintf(fptr, "CriticalDensity = %" GSYM" , DensityUnits = %" GSYM", TimeUnits=%" GSYM", LengthUnits= %" GSYM"\n", CriticalDensity, DensityUnits, TimeUnits, LengthUnits);

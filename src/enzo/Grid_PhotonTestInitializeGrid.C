@@ -89,9 +89,11 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
   /* declarations */
 
   int dim, i, j, k, m, sphere, active_size, index, cindex;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum,  kphHINum, gammaNum, kphHeINum,
-    kphHeIINum, kdissH2INum, kdissH2IINum, kphHMNum, RPresNum1, RPresNum2, RPresNum3; 
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+    kphHINum = 0, gammaNum = 0, kphHeINum = 0, kphHeIINum = 0,
+    kdissH2INum = 0, kdissH2IINum = 0, kphHMNum = 0,
+    RPresNum1 = 0, RPresNum2 = 0, RPresNum3 = 0;
   float *density_field = NULL, *HII_field = NULL, *HeII_field = NULL, 
     *HeIII_field = NULL, *Temperature_field = NULL;
 
@@ -363,9 +365,13 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
   } // ENDIF DensityFilename
 
   /* Loop over the mesh. */
-  float density, dens1, Velocity[MAX_DIMENSION],
-    temperature, temp1, sigma, sigma1, colour, outer_radius;
-  float HII_Fraction, HeII_Fraction, HeIII_Fraction, H2I_Fraction;
+  float density = 1.0, dens1 = 0.0, Velocity[MAX_DIMENSION],
+    temperature = InitialTemperature, temp1 = InitialTemperature,
+    sigma = 0.0, sigma1 = 0.0, colour = 1.0e-10, outer_radius = 0.0;
+  float HII_Fraction = PhotonTestInitialFractionHII,
+    HeII_Fraction = PhotonTestInitialFractionHeII,
+    HeIII_Fraction = PhotonTestInitialFractionHeIII,
+    H2I_Fraction = PhotonTestInitialFractionH2I;
   FLOAT r, x, y = 0, z = 0;
   int n = 0;
 
@@ -373,7 +379,7 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
   float HydrostaticTemperature[MAX_SPHERES];
   float VelocityKep = 0;
   float VelocitySound[MAX_SPHERES];
-  double SphereMass, SphereCoreMass, SphereCoreDens;
+  double SphereMass = 0.0, SphereCoreMass = 0.0, SphereCoreDens = 0.0;
 
   /* Pre-compute cloud properties before looping over mesh */
 
@@ -448,6 +454,13 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 
 	/* Loop over spheres. */
 
+	density = 1.0;
+	dens1 = 0.0;
+	temperature = temp1 = InitialTemperature;
+	HII_Fraction = PhotonTestInitialFractionHII;
+	HeII_Fraction = PhotonTestInitialFractionHeII;
+	HeIII_Fraction = PhotonTestInitialFractionHeIII;
+
 	if (i >= GridStartIndex[0] && i <= GridEndIndex[0] &&
 	    j >= GridStartIndex[1] && j <= GridEndIndex[1] &&
 	    k >= GridStartIndex[2] && k <= GridEndIndex[2]) {
@@ -455,24 +468,14 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 	    ((j-GridStartIndex[1]) + (k-GridStartIndex[2])*ActiveDims[1]);
 	  if (density_field != NULL)
 	    density = max(density_field[cindex], 1e-6);
-	  else
-	    density = 1.0;
 	  if (HII_field != NULL)
 	    HII_Fraction = HII_field[cindex];
-	  else
-	    HII_Fraction = PhotonTestInitialFractionHII;
 	  if (HeII_field != NULL)
 	    HeII_Fraction = HeII_field[cindex];
-	  else
-	    HeII_Fraction = PhotonTestInitialFractionHeII;
 	  if (HeIII_field != NULL)
 	    HeIII_Fraction = HeIII_field[cindex];
-	  else
-	    HeIII_Fraction = PhotonTestInitialFractionHeIII;
 	  if (Temperature_field != NULL)
 	    temperature = temp1 = Temperature_field[cindex];
-	  else
-	    temperature = temp1 = InitialTemperature;
 	}
 
 	H2I_Fraction = PhotonTestInitialFractionH2I;
@@ -827,8 +830,8 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 	    BaryonField[HINum][n]   + BaryonField[HIINum][n]  +
 	    BaryonField[DeNum][n];
 	  if (MultiSpecies > 1)
-	    mu_data += BaryonField[HMNum][i]   +
-	      0.5*(BaryonField[H2INum][i]  + BaryonField[H2IINum][i]);
+	    mu_data += BaryonField[HMNum][n]   +
+	      0.5*(BaryonField[H2INum][n]  + BaryonField[H2IINum][n]);
 	  mu_data = BaryonField[0][n] / mu_data;
 	} else
 	  mu_data = mu;
@@ -905,9 +908,9 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 	ci[dim] = int((pos[dim] - GridLeftEdge[dim]) / CellWidth[dim][0]);
       }
 
-      printf("PhotonTest[%" ISYM"]: Left edge = %" FSYM" %" FSYM" %" FSYM"\n", level, GridLeftEdge[0],
+      printf("PhotonTest[%" ISYM "]: Left edge = %" PSYM " %" PSYM " %" PSYM "\n", level, GridLeftEdge[0],
 	     GridLeftEdge[1], GridLeftEdge[2]);
-      printf("PhotonTest[%" ISYM"]: source (%" FSYM" %" FSYM" %" FSYM") in %" ISYM" %" ISYM" %" ISYM"\n", 
+      printf("PhotonTest[%" ISYM "]: source (%" PSYM " %" PSYM " %" PSYM ") in %" ISYM " %" ISYM " %" ISYM "\n",
 	     level, pos[0], pos[1], pos[2], ci[0], ci[1], ci[2]);
 
       if (pos[0] >= GridLeftEdge[0] && pos[0] <= GridRightEdge[0] &&
@@ -950,7 +953,7 @@ static float ph_gasdev_gset;
 
 float ph_gasdev()
 {
-  float v1, v2, r = 0, fac, ph_gasdev_ret;
+  float v1 = 0.0, v2 = 0.0, r = 0, fac, ph_gasdev_ret;
   if (ph_gasdev_iset == 0) {
 
     while (r >= 1 || r == 0) {

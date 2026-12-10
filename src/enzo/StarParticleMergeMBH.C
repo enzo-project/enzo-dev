@@ -46,7 +46,7 @@ int StarParticleMergeMBH(LevelHierarchyEntry *LevelArray[], Star *&AllStars)
   Star *ThisStar, *OtherStar, *MoveStar, *LastStar;
   float rmerge2;
   double vcirc2;
-  FLOAT TimeNow;
+  FLOAT TimeNow = 0.0;
   int level;
   bool MBH_Exists = false;
 

@@ -88,12 +88,12 @@ int MHDLoopInit(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
   char line[MAX_LINE_LENGTH];
 
   while (fgets(line, MAX_LINE_LENGTH, fptr) != NULL) {
-    sscanf(line, "MHDLoopDensity = %" PSYM, &Density);
-    sscanf(line, "MHDLoopPressure = %" PSYM, &Pressure);
-    sscanf(line, "MHDLoopVx = %" PSYM, &Vx);
-    sscanf(line, "MHDLoopVy = %" PSYM, &Vy);
-    sscanf(line, "MHDLoopVz = %" PSYM, &Vz);
-    sscanf(line, "MHDLoopB0 = %" PSYM, &B0);
+    sscanf(line, "MHDLoopDensity = %" FSYM, &Density);
+    sscanf(line, "MHDLoopPressure = %" FSYM, &Pressure);
+    sscanf(line, "MHDLoopVx = %" FSYM, &Vx);
+    sscanf(line, "MHDLoopVy = %" FSYM, &Vy);
+    sscanf(line, "MHDLoopVz = %" FSYM, &Vz);
+    sscanf(line, "MHDLoopB0 = %" FSYM, &B0);
     sscanf(line, "MHDLoopR0 = %" PSYM, &R0);
     sscanf(line, "MHDLoopCurrentAxis = %" ISYM, &CurrentAxis);
     sscanf(line, "MHDLoopCenter = %" PSYM " %" PSYM " %" PSYM, 

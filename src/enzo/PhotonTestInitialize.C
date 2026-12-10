@@ -580,40 +580,40 @@ int PhotonTestInitialize(FILE *fptr, FILE *Outfptr,
 	      PhotonTestSphereConstantPressure[sphere]);
       fprintf(Outfptr, "PhotonTestSphereSmoothSurface[%" ISYM"] = %" ISYM"\n", sphere,
 	      PhotonTestSphereSmoothSurface[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereSmoothRadius[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereSmoothRadius[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereRadius[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereRadius[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereCoreRadius[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereCoreRadius[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereDensity[%" ISYM"] = %" FSYM"\n", sphere,
+      fprintf(Outfptr, "PhotonTestSphereSmoothRadius[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereSmoothRadius[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereRadius[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereRadius[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereCoreRadius[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereCoreRadius[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereDensity[%" ISYM "] = %" FSYM "\n", sphere,
 	      PhotonTestSphereDensity[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereTemperature[%" ISYM"] = %" FSYM"\n", sphere,
+      fprintf(Outfptr, "PhotonTestSphereTemperature[%" ISYM "] = %" FSYM "\n", sphere,
 	      PhotonTestSphereTemperature[sphere]);
-      fprintf(Outfptr, "PhotonTestSpherePosition[%" ISYM"] = ", sphere);
+      fprintf(Outfptr, "PhotonTestSpherePosition[%" ISYM "] = ", sphere);
       WriteListOfFloats(Outfptr, MetaData.TopGridRank,
 			PhotonTestSpherePosition[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereVelocity[%" ISYM"] = ", sphere);
+      fprintf(Outfptr, "PhotonTestSphereVelocity[%" ISYM "] = ", sphere);
       WriteListOfFloats(Outfptr, MetaData.TopGridRank,
 			PhotonTestSphereVelocity[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereHIIFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereHIIFraction[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereHeIIFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereHeIIFraction[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereHeIIIFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereHeIIIFraction[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereH2IFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      PhotonTestSphereH2IFraction[sphere]);
-      fprintf(Outfptr, "PhotonTestFracKeplerianRot[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              PhotonTestFracKeplerianRot[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereTurbulence[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              PhotonTestSphereTurbulence[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereCutOff[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              PhotonTestSphereCutOff[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereAng1[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              PhotonTestSphereAng1[sphere]);
-      fprintf(Outfptr, "PhotonTestSphereAng2[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              PhotonTestSphereAng2[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereHIIFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereHIIFraction[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereHeIIFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereHeIIFraction[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereHeIIIFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereHeIIIFraction[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereH2IFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) PhotonTestSphereH2IFraction[sphere]);
+      fprintf(Outfptr, "PhotonTestFracKeplerianRot[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) PhotonTestFracKeplerianRot[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereTurbulence[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) PhotonTestSphereTurbulence[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereCutOff[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) PhotonTestSphereCutOff[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereAng1[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) PhotonTestSphereAng1[sphere]);
+      fprintf(Outfptr, "PhotonTestSphereAng2[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) PhotonTestSphereAng2[sphere]);
       fprintf(Outfptr, "PhotonTestSphereNumShells[%" ISYM"] = %" ISYM"\n\n", sphere,
               PhotonTestSphereNumShells[sphere]);
     }

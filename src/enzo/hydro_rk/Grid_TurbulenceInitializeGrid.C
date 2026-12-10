@@ -40,9 +40,12 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   /* declarations */
 
   int dim, i, j, k, l, n, size, igrid, activesize;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum,  kphHINum, gammaNum, kphHeINum,
-    kphHeIINum, kdissH2INum, RPresNum1, RPresNum2, RPresNum3;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
+#ifdef TRANSFER
+  int kphHINum = 0, gammaNum = 0, kphHeINum = 0,
+    kphHeIINum = 0, kdissH2INum = 0, RPresNum1 = 0, RPresNum2 = 0, RPresNum3 = 0;
+#endif
 
   NumberOfBaryonFields = 0;
   FieldType[NumberOfBaryonFields++] = Density;
@@ -118,7 +121,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   }
 #endif
 
-  int idrivex, idrivey, idrivez;
+  int idrivex = 0, idrivey = 0, idrivez = 0;
   if (UseDrivingField) {
     idrivex = NumberOfBaryonFields;
     idrivey = idrivex + 1;
@@ -141,9 +144,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   if (UsePhysicalUnit)
     GetUnits(&DensityUnits, &LengthUnits, &TemperatureUnits, &TimeUnits, &VelocityUnits, Time);
   double MassUnits = DensityUnits*pow(LengthUnits,3);
-  printf("Mass Units = %" GSYM" \n",MassUnits);
-  printf("Time Units = %" GSYM" \n",TimeUnits);
-  printf("Density Units = %" GSYM" \n",DensityUnits);
+  printf("Mass Units = %g \n",MassUnits);
+  printf("Time Units = %g \n",TimeUnits);
+  printf("Density Units = %g \n",DensityUnits);
 
   GravitationalConstant = 4.0*pi*GravConst*MassUnits*pow(TimeUnits,2)/pow(LengthUnits,3);
 
@@ -172,8 +175,8 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
   }
 #endif
   
-  float *TurbulenceVelocity[3], *DrivingField[3];
-  float CloudInternalEnergy, CloudPressure;
+  float *TurbulenceVelocity[3] = {NULL, NULL, NULL}, *DrivingField[3] = {NULL, NULL, NULL};
+  float CloudInternalEnergy = 0.0, CloudPressure = 0.0;
   activesize = 1;
   for (dim = 0; dim < GridRank; dim++) {
     activesize *= (GridDimension[dim] - 2*NumberOfGhostZones);
@@ -422,7 +425,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
   if (SetTurbulence) {
 
-    float k1, k2, dk;
+    float k1 = 0.0, k2 = 0.0, dk = 0.0;
     if (CloudType == 0) {
       k1 = 2.0;
       k2 = 10.0;
@@ -447,7 +450,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     if (CloudType == 4 || CloudType == 6) {
       k1 = 2.0;
       k2 = min(34.0, int(GridDimension[0]/10));
-      printf("                GridDimension[0] = %" ISYM"\n",GridDimension[0] );
+      printf("                GridDimension[0] = %" ISYM "\n",GridDimension[0] );
       dk = max(1.0,int((k2-k1)/10));
     }
     if (CloudType == 7) {
@@ -474,7 +477,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     float VelocityNormalization = 1;
 // for level > 0 grids the CloudMachNumber passed in is actuall the Velocity normalization factor
   if (level > 0) VelocityNormalization = CloudMachNumber; 
-  printf("Cloud Mach Number = %" GSYM" \n",CloudMachNumber);
+  printf("Cloud Mach Number = %g \n",CloudMachNumber);
   for (i = 0; i < 3; i++) {
     for (n = 0; n < activesize; n++) {
       TurbulenceVelocity[i][n] *= VelocityNormalization;
@@ -718,7 +721,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 	    }*/
 
 	  this->ClearParticleAccelerations();
-	  printf("Completed particle %" ISYM ", position %g,%g,%g \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
+	  printf("Completed particle %" ISYM ", position %" GOUTSYM ",%" GOUTSYM ",%" GOUTSYM " \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
 	  //printf("Domain Right Edge = %g %g %g, dx = %g\n",DomainRightEdge[0],DomainRightEdge[1],DomainRightEdge[2],dx);
 	}
       }
@@ -778,7 +781,7 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 	    }*/
 
 	  this->ClearParticleAccelerations();
-	  printf("Completed particle %" ISYM ", position %g,%g,%g \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
+	  printf("Completed particle %" ISYM ", position %" GOUTSYM ",%" GOUTSYM ",%" GOUTSYM " \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
 	  //printf("Domain Right Edge = %g %g %g, dx = %g\n",DomainRightEdge[0],DomainRightEdge[1],DomainRightEdge[2],dx);
 	}
       }

@@ -318,7 +318,7 @@ namespace enzo_timing{
         }
       }
       
-      double *time_array;
+      double *time_array = NULL;
       if (my_rank == 0){
         time_array = new double[nprocs];
       }

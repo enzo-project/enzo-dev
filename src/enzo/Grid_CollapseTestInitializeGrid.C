@@ -99,8 +99,9 @@ int grid::CollapseTestInitializeGrid(int NumberOfSpheres,
   /* declarations */
 
   int dim, i, j, k, m, sphere;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum, MetalNum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0,
+    MetalNum = 0;
   float xdist,ydist,zdist;
 
   /* create fields */
@@ -273,7 +274,7 @@ int grid::CollapseTestInitializeGrid(int NumberOfSpheres,
 
     /* Loop over the mesh. */
 
-    float density, dens1, Velocity[MAX_DIMENSION], DiskVelocity[MAX_DIMENSION], temperature, temp1, sigma, sigma1, colour, weight, a, DMVelocity[MAX_DIMENSION], metallicity, outer_radius;
+    float density, dens1 = 0.0, Velocity[MAX_DIMENSION], DiskVelocity[MAX_DIMENSION] = {0.0, 0.0, 0.0}, temperature, temp1, sigma, sigma1, colour, weight, a = 0.0, DMVelocity[MAX_DIMENSION], metallicity, outer_radius;
     FLOAT r, rcyl, x, y = 0, z = 0;
     int n = 0, ibin;
 
@@ -282,13 +283,14 @@ int grid::CollapseTestInitializeGrid(int NumberOfSpheres,
     double RotVelocity[MAX_DIMENSION];
     float  DMRotVelocityCorrection = 1, GasRotVelocityCorrection = 1;
     double VelocitySound[MAX_SPHERES];
-    double SphereMass, SphereCoreMass, SphereCoreDens;
+    double SphereMass = 0.0, SphereCoreMass = 0.0, SphereCoreDens = 0.0;
     double Scale_Factor[MAX_SPHERES];
     double term1, term2;
     double radius_vr[NR], vr[NR], exterior_rho[NR], radial_velocity;
     float sin_deltaDisk[MAX_SPHERES];
-    double SchwarzschildRadius, CavityRadius, InnerDensity, InnerTemperature,
-      ThickenTransitionRadius, BHMass, ScaleHeight, InnerScaleHeight;
+    double SchwarzschildRadius = 0.0, CavityRadius = 0.0, InnerDensity = 0.0,
+      InnerTemperature = 0.0, ThickenTransitionRadius = 0.0, BHMass = 0.0,
+      ScaleHeight = 0.0, InnerScaleHeight = 0.0;
     double MidplaneDensity, MidplaneTemperature;
     float HII_Fraction, HeII_Fraction, HeIII_Fraction, H2I_Fraction;
 
@@ -308,7 +310,7 @@ int grid::CollapseTestInitializeGrid(int NumberOfSpheres,
       case 1:
 	SphereMass = (4*pi/3.0)*POW((SphereRadius[sphere]*LengthUnits), 3) *
 	  (SphereDensity[sphere]*DensityUnits);
-	printf("mass = %" GSYM", lunit = %" GSYM", dunit = %" GSYM", rho = %" GSYM", r = %" GSYM"\n",
+	printf("mass = %" GSYM ", lunit = %" GSYM ", dunit = %" GSYM ", rho = %" GSYM ", r = %" GOUTSYM "\n",
 	       SphereMass, LengthUnits, DensityUnits, SphereDensity[sphere],
 	       SphereRadius[sphere]);
 	break;
@@ -1028,7 +1030,7 @@ static float gasdev_gset;
 
 float gasdev()
 {
-  float v1, v2, r = 0, fac, gasdev_ret;
+  float v1 = 0.0, v2 = 0.0, r = 0, fac, gasdev_ret;
   if (gasdev_iset == 0) {
     while (r >= 1 || r == 0) {
       v1 = 2.0*float(rand())/(float(RAND_MAX)) - 1.0;
@@ -1114,7 +1116,7 @@ int ComputeRadialVelocity(float density, double mass, float r_init,
   float t_init, t_i, r_i, dr;
   float z_vir, t_vir;
   float t_ta, rho_ci, r_ta_now;
-  int i, n, iinit, i_boundary, ithis;
+  int i, n, iinit = 0, i_boundary = 0, ithis = 0;
 
   dtheta = (theta1 - theta0) / (NTHETA-1.0);
   for (i = 0; i < NTHETA; i++) {

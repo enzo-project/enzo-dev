@@ -21,9 +21,9 @@ int grid::PoissonSolverTestInitializeGrid(int TestType, float GeometryControl)
 {
   /* declarations */
 
-  int i, j, k, B1, B2, B3, phip_num;
+  int i, j, k, B1, B2, B3, phip_num = 0;
 
-  int TE, IE;
+  int TE, IE = 0;
   NumberOfBaryonFields = 0;
   FieldType[NumberOfBaryonFields++] = Density;
   FieldType[NumberOfBaryonFields++] = Velocity1;
@@ -59,9 +59,9 @@ int grid::PoissonSolverTestInitializeGrid(int TestType, float GeometryControl)
   int p,n=0;
   double x,y,z, magnitude;
 
-  float sized[3]={DomainRightEdge[0]-DomainLeftEdge[0],
-		  DomainRightEdge[1]-DomainLeftEdge[1],
-		  DomainRightEdge[2]-DomainLeftEdge[2]};
+  float sized[3]={(float)(DomainRightEdge[0]-DomainLeftEdge[0]),
+		  (float)(DomainRightEdge[1]-DomainLeftEdge[1]),
+		  (float)(DomainRightEdge[2]-DomainLeftEdge[2])};
   
   for (k = 0; k < GridDimension[2]; k++) {
     for (j = 0; j < GridDimension[1]; j++) {
@@ -108,7 +108,8 @@ int grid::PoissonSolverTestInitializeGrid(int TestType, float GeometryControl)
 	    else if (p==0) BaryonField[p][n]=1;
 	    else BaryonField[p][n]=0.0;
 	    BaryonField[TE][n]=1;
-	    BaryonField[phip_num][n]=0.0;
+	    if (UsePoissonDivergenceCleaning)
+	      BaryonField[phip_num][n]=0.0;
 	  }
 
 	  else if (TestType==4){ //constant B

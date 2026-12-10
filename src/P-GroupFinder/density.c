@@ -15,7 +15,7 @@ void density(void)
   float  *r2list;
   int    *ngblist;
   int    i,k,ii,ind,signal;
-  double h,h2,hinv3,hv_inv3,wk,u,r;
+  double h,h2,hinv3,wk,u,r;
   
   set_sph_kernel();
   
@@ -31,7 +31,7 @@ void density(void)
 	      if((signal%10)==0)
 		printf("%d",signal);
 	      else
-		printf(".",signal);
+		printf(".");
 	      fflush(stdout);
 	      signal++;
 	    }
@@ -74,7 +74,6 @@ void density(void)
 void set_sph_kernel(void)
 {
   int i;
-  FILE *fd;
 
   for(i=0;i<=KERNEL_TABLE;i++)
     KernelRad[i] = ((float)i)/KERNEL_TABLE;

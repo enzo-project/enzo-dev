@@ -344,12 +344,12 @@ int grid::MHDBlastInitializeGrid(float DensityA, float DensityB,
   //Parameters
 
   int i, j, k, field, size=1, index, index2, dim, which = 0;
-  float value, Xp;
+  float value = 0.0, Xp = 0.0;
   
   // Declare and initialize all fields.
   int InitStartIndex[3]={0,0,0};
   int InitEndIndex[3] = {GridDimension[0]-1,GridDimension[1]-1,GridDimension[2]-1};
-  float fraction; //Linear combination fraction of FieldA and FieldB
+  float fraction = 0.0; //Linear combination fraction of FieldA and FieldB
   FLOAT BlastCenterLocal[3];
   
   this->AllocateGrids();
@@ -386,7 +386,7 @@ int grid::MHDBlastInitializeGrid(float DensityA, float DensityB,
   
   Radius /= CellWidth[LongDimension][0];
   
-  fprintf(stderr, "Center %" FSYM" %" FSYM" %" FSYM", Radius, %" FSYM"\n", 
+  fprintf(stderr, "Center %" PSYM " %" PSYM " %" PSYM ", Radius, %" FSYM "\n",
 	  BlastCenterLocal[0], BlastCenterLocal[1], BlastCenterLocal[2], Radius);
   
 
@@ -407,7 +407,7 @@ int grid::MHDBlastInitializeGrid(float DensityA, float DensityB,
   //4 right slow
   //5 right alfven
   //6 right fast
-  float Right[7][7], Pos, Amp;
+  float Right[7][7], Pos = 0.0, Amp = 0.0;
 
   int B2num=1, B3num= 2, wave = 1, Map[8];
   for( i=0; i<7; i++)

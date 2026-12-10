@@ -28,8 +28,8 @@ void force_treeallocate(FOFData &D, int maxnodes)
   _TopData.nodes = new FNODE[D.MaxNodes];
   
   if (_TopData.nodes == NULL) {
-    ENZO_VFAIL("failed to allocate memory for %" ISYM" tree-nodes (%" ISYM" bytes).\n",
-	    D.MaxNodes, sizeof(FNODE)*D.MaxNodes)
+    ENZO_VFAIL("failed to allocate memory for %" ISYM " tree-nodes (%zu bytes).\n",
+	    D.MaxNodes, (size_t)(sizeof(FNODE)*D.MaxNodes))
   }
   force_setkernel();
 }

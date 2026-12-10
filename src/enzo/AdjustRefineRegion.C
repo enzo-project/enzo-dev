@@ -318,11 +318,11 @@ int AdjustRefineRegion(LevelHierarchyEntry *LevelArray[],
   if (MyProcessorNumber == ROOT_PROCESSOR && TotalNumberOfParticles > 0) {
 
     printf("AdjustRefineRegion: Changed RefineRegionLeftEdge to "
-	   "[%" FSYM" %" FSYM" %" FSYM"]\n", 
+	   "[%" PSYM " %" PSYM " %" PSYM "]\n",
 	   RefineRegionLeftEdge[0], RefineRegionLeftEdge[1], 
 	   RefineRegionLeftEdge[2]);
     printf("AdjustRefineRegion: Changed RefineRegionRightEdge to "
-	   "[%" FSYM" %" FSYM" %" FSYM"]\n", 
+	   "[%" PSYM " %" PSYM " %" PSYM "]\n",
 	   RefineRegionRightEdge[0], RefineRegionRightEdge[1], 
 	   RefineRegionRightEdge[2]);
   }

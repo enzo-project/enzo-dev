@@ -288,13 +288,13 @@ int grid::RotatingSphereInitializeGrid(float RotatingSphereNFWMass,
    printf("Done setting up rotation.\n");
 
    // Set up the turblence field.
-   int pert_size_x;
-   int pert_size_y;
-   int pert_size_z;
+   int pert_size_x = 0;
+   int pert_size_y = 0;
+   int pert_size_z = 0;
 
-   float*** turbulence_field_vx;
-   float*** turbulence_field_vy;
-   float*** turbulence_field_vz;
+   float*** turbulence_field_vx = NULL;
+   float*** turbulence_field_vy = NULL;
+   float*** turbulence_field_vz = NULL;
 
    if (RotatingSphereUseTurbulence) {
       FILE* inf;
@@ -310,7 +310,7 @@ int grid::RotatingSphereInitializeGrid(float RotatingSphereNFWMass,
       int lines_read = 0;
       size_t line_length = 80;
       
-      int pert_dim;
+      int pert_dim = 0;
 
       char* line = NULL;
 

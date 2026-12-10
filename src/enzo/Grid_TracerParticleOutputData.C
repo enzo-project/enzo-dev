@@ -106,8 +106,8 @@ int grid::TracerParticleOutputData(FILE *fptr, FLOAT WriteOutTime)
     ENZO_FAIL("Error in InterpolateTracerValies.\n");
   }
  
-  float *TracerParticleVelocityData;
-  int PartVelBufferSize;
+  float *TracerParticleVelocityData = NULL;
+  int PartVelBufferSize = 0;
 
   if(TracerParticleOutputVelocity){
     /* allocate space for tracer particle velocity buffers */

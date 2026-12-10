@@ -147,10 +147,10 @@ int ActiveParticleType_AccretingParticle::EvaluateFormation
 	}
 	if (DensityThreshold == huge_number)
 	  ENZO_VFAIL("Error in Accreting Particles: DensityThreshold = huge_number! \n"
-		     "JeansDensity = %" GOUTSYM" \n"
-		     "data.DensityUnits = %" GOUTSYM" \n"
-		     "CellTemperature = %" GOUTSYM" \n",
-		     JeansDensity, data.DensityUnits, CellTemperature);
+		     "JeansDensity = %" GOUTSYM " \n"
+		     "data.DensityUnits = %" GOUTSYM " \n"
+		     "CellTemperature = %" GOUTSYM " \n",
+		     (FLOAT) JeansDensity, (FLOAT) data.DensityUnits, (FLOAT) CellTemperature);
 
 	if (density[index] <= DensityThreshold)
 	  continue;
@@ -246,7 +246,7 @@ int ActiveParticleType_AccretingParticle::BeforeEvolveLevel
   GetUnits(&DensityUnits, &LengthUnits, &TemperatureUnits,
 	   &TimeUnits, &VelocityUnits, Time);
 
-  int j, ipart, nParticles;
+  int nParticles = 0;
   ActiveParticleList<ActiveParticleType> AccretingParticleList;
   if (CallEvolvePhotons)
     ActiveParticleFindAll(LevelArray, &nParticles, AccretingParticleID, 
@@ -258,6 +258,7 @@ int ActiveParticleType_AccretingParticle::BeforeEvolveLevel
 
 #ifdef TRANSFER
   if (CallEvolvePhotons) {
+    int j, ipart;
     RadiationSourceEntry* source;
     double dx;
     float MassConversion;

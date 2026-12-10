@@ -22,10 +22,10 @@ void allocate_memory(FOFData &AllVars)
   n = AllVars.Nslab[MyProcessorNumber] + AllVars.Nshadow[MyProcessorNumber] + 1;
 
   if (n > 0) {
-    AllVars.P = new FOF_particle_data[n];
-    if (AllVars.P == NULL)
+    AllVars.Pbase = new FOF_particle_data[n];
+    if (AllVars.Pbase == NULL)
       ENZO_FAIL("failed to allocate memory. (A)");
-    AllVars.P -= 1;
+    AllVars.P = AllVars.Pbase - 1;
   }
 }
 

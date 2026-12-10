@@ -105,13 +105,13 @@ int grid::MHD_CIDWorker(grid* OldFineGrid, FLOAT EdgeOffset[MAX_DIMENSION]){
       
       if( GridLeft[dim] > OldFineGrid->GridRightEdge[dim]+Some ) {
 	Overlap = FALSE;
-	if(ver==TRUE) fprintf(stderr,"MHD_CID: left too right (%" ISYM" %" FSYM" %" FSYM" %" FSYM")\n",
+	if(ver==TRUE) fprintf(stderr,"MHD_CID: left too right (%" ISYM " %" PSYM " %" PSYM " %" PSYM ")\n",
 			      dim, GridLeft[dim],OldFineGrid->GridRightEdge[dim], Some );
       }
       
       if( GridRight[dim] < OldFineGrid->GridLeftEdge[dim]-Some ) {
 	Overlap = FALSE;
-	if(ver==TRUE) fprintf(stderr,"MHD_CID: right too left (%" ISYM" %" FSYM" %" FSYM" %" FSYM")\n",
+	if(ver==TRUE) fprintf(stderr,"MHD_CID: right too left (%" ISYM " %" PSYM " %" PSYM " %" PSYM ")\n",
 			      dim, GridRight[dim],OldFineGrid->GridLeftEdge[dim], Some );
 	
       }
@@ -162,7 +162,7 @@ int grid::MHD_CIDWorker(grid* OldFineGrid, FLOAT EdgeOffset[MAX_DIMENSION]){
       }
       
       if(ver==TRUE) 
-	fprintf(stderr, "MHD_CID:     dim %" ISYM" OverlapLeft %" FSYM" OverlapRight %" FSYM" Ss %" ISYM" %" ISYM"\n", 
+	fprintf(stderr, "MHD_CID:     dim %" ISYM " OverlapLeft %" PSYM " OverlapRight %" PSYM " Ss %" ISYM " %" ISYM "\n",
 		dim, 16*OverlapLeft, 16*OverlapRight, Start[dim], End[dim]);
       
       StartOther[dim] = nint((OverlapLeft - OldFineGrid->CellLeftEdge[dim][0])/

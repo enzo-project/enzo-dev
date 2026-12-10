@@ -23,10 +23,10 @@ int WriteUnits(FILE *fptr)
 
   /* write output to file */
 
-  fprintf(fptr, "MassUnits = %" GOUTSYM"\n", GlobalMassUnits);
-  fprintf(fptr, "DensityUnits    = %" GOUTSYM"\n", GlobalDensityUnits);
-  fprintf(fptr, "TimeUnits    = %" GOUTSYM"\n", GlobalTimeUnits);
-  fprintf(fptr, "LengthUnits  = %" GOUTSYM"\n", GlobalLengthUnits);
+  fprintf(fptr, "MassUnits = %" GOUTSYM "\n", (FLOAT) GlobalMassUnits);
+  fprintf(fptr, "DensityUnits    = %" GOUTSYM "\n", (FLOAT) GlobalDensityUnits);
+  fprintf(fptr, "TimeUnits    = %" GOUTSYM "\n", (FLOAT) GlobalTimeUnits);
+  fprintf(fptr, "LengthUnits  = %" GOUTSYM "\n", (FLOAT) GlobalLengthUnits);
      
   return SUCCESS;
 }

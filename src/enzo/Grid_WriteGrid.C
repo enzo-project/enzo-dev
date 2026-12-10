@@ -72,9 +72,9 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
  
   io_type *temp;
  
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
  
-  hid_t       file_id, dset_id;
+  hid_t       file_id = -1, dset_id = -1;
   hid_t       float_type_id, FLOAT_type_id;
   hid_t       file_type_id, FILE_type_id;
   hid_t       file_dsp_id;
@@ -109,7 +109,7 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
   /* initialize */
  
   char id[MAX_GRID_TAG_SIZE];
-  sprintf(id, "%" GRID_TAG_FORMAT"" ISYM, grid_id);
+  sprintf(id, "%" GRID_TAG_FORMAT "" ISYM, grid_id);
  
   /* make sure quantities defined at least for 3d */
  
@@ -530,7 +530,7 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
     if (VelAnyl) {
 
      
-      int Vel1Num, Vel2Num, Vel3Num;
+      int Vel1Num = 0, Vel2Num = 0, Vel3Num = 0;
       
       for (int i=0; i< NumberOfBaryonFields; i++){
 
@@ -546,7 +546,7 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
       }
 
 
-      io_type *curlx; io_type *curly;
+      io_type *curlx = NULL; io_type *curly = NULL;
 
       
       if(GridRank==3){
@@ -558,7 +558,7 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
       io_type *div   = new io_type [size];
 
       FLOAT dx = CellWidth[0][0],
-	dy = CellWidth[1][0], dz;
+	dy = CellWidth[1][0], dz = 0.0;
       if (GridRank>2)
 	dz = CellWidth[2][0];
     
@@ -635,7 +635,7 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
 
       /* output */
       
-      const char *DataLabelN[4];
+      const char *DataLabelN[4] = {NULL, NULL, NULL, NULL};
       if (GridRank==2) {
 	DataLabelN[0]="Velocity_Div";
 	DataLabelN[1]="Velocity_Vorticity";
@@ -678,19 +678,23 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
       WriteStringAttr(dset_id, "Geometry", "Cartesian", log_fptr);
     
 
+      io_type *temp_VelAnyl = NULL;
       switch (field) {
       case 0:
-	temp=div;
+	temp_VelAnyl = div;
+	break;
       case 1:
-	temp=curlz;
+	temp_VelAnyl = curlz;
+	break;
       case 2:
-	temp=curly;
+	temp_VelAnyl = curly;
+	break;
       case 3:
-	temp=curlx;
-
+	temp_VelAnyl = curlx;
+	break;
       }
  
-      h5_status = H5Dwrite(dset_id, float_type_id, H5S_ALL, H5S_ALL, H5P_DEFAULT, (VOIDP) temp);
+      h5_status = H5Dwrite(dset_id, float_type_id, H5S_ALL, H5S_ALL, H5P_DEFAULT, (VOIDP) temp_VelAnyl);
         if (io_log) fprintf(log_fptr, "H5Dwrite: %d\n", h5_status);
         if( h5_status == h5_error ){my_exit(EXIT_FAILURE);}
  
@@ -709,8 +713,8 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
 
 
       if(GridRank==3){
-	delete curlx;
-	delete curly;}
+	delete [] curlx;
+	delete [] curly;}
       delete [] curlz;
       delete [] div;
     }
@@ -884,7 +888,7 @@ int grid::WriteGrid(FILE *fptr, char *base_name, int grid_id)
  
     temp = new io_type[size];
 
-    int NumberOfDMFields;
+    int NumberOfDMFields = 0;
     switch (OutputSmoothedDarkMatter) {
     case 1: NumberOfDMFields = 1; break;  // density
     case 2: NumberOfDMFields = 5; break;  // + rms velocity + 3-velocity

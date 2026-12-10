@@ -249,7 +249,7 @@ int CommunicationMergeStarParticle(HierarchyEntry *Grids[],
 		       pow(NewList[i].Velocity[2],2));
 	if (debug) {
 	  printf("Group %" ISYM" failed to be added.\n", NewList[i].Number);
-	  printf("m=%" GSYM", x=(%" GSYM", %" GSYM", %" GSYM"), v=%" GSYM"\n", 
+	  printf("m=%" GSYM ", x=(%" GOUTSYM ", %" GOUTSYM ", %" GOUTSYM "), v=%" GSYM "\n",
 		 NewList[i].Mass*MassUnits, NewList[i].Position[0],
 		 NewList[i].Position[1], NewList[i].Position[2], v*VelocityUnits/1e5);
 	}

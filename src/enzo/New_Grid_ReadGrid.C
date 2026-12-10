@@ -68,7 +68,7 @@ int grid::Group_ReadGrid(FILE *fptr, int GridID, HDF5_hid_t file_id,
  
   int ActiveDim[MAX_DIMENSION];
  
-  hid_t       group_id, dset_id, old_fields;
+  hid_t       group_id = -1, dset_id = -1, old_fields = -1;
  
   hsize_t     OutDims[MAX_DIMENSION];
   hsize_t     FullOutDims[MAX_DIMENSION];
@@ -321,7 +321,7 @@ int grid::Group_ReadGrid(FILE *fptr, int GridID, HDF5_hid_t file_id,
         for (i = 0; i < size; i++)
           OldBaryonField[field][i] = 0;
 
-       if(ReadEverything)
+       if(ReadEverything == TRUE)
         this->read_dataset(GridRank, OutDims, DataLabel[field],
             old_fields, HDF5_REAL, OldBaryonField[field],
             FALSE, NULL, NULL);
@@ -440,7 +440,7 @@ int grid::Group_ReadGrid(FILE *fptr, int GridID, HDF5_hid_t file_id,
  
     /* Open file if not already done (note: particle name must = grid name). */
  
-    if (NumberOfBaryonFields == 0 || ReadParticlesOnly) {
+    if (group_id < 0) {
  
 #ifndef SINGLE_HDF5_OPEN_ON_INPUT 
       file_id = H5Fopen(procfilename, H5F_ACC_RDONLY, H5P_DEFAULT);
@@ -450,7 +450,7 @@ int grid::Group_ReadGrid(FILE *fptr, int GridID, HDF5_hid_t file_id,
       group_id = H5Gopen(file_id, name);
       if( group_id == h5_error )ENZO_VFAIL("Error opening group %s", name)
  
-    } // end: if (NumberOfBaryonFields == 0)
+    } // end: if (group_id < 0)
  
     /* Allocate room for particles. */
  
@@ -552,7 +552,7 @@ int grid::Group_ReadGrid(FILE *fptr, int GridID, HDF5_hid_t file_id,
 
     /* Open file if not already done (note: particle name must = grid name). */
 
-    if ((NumberOfBaryonFields == 0 || ReadParticlesOnly) && NumberOfParticles == 0) {
+    if (group_id < 0) {
 
 #ifndef SINGLE_HDF5_OPEN_ON_INPUT
       file_id = H5Fopen(procfilename, H5F_ACC_RDONLY, H5P_DEFAULT);
@@ -602,10 +602,7 @@ int grid::Group_ReadGrid(FILE *fptr, int GridID, HDF5_hid_t file_id,
   
   /* Close file. */
  
-  if ( (MyProcessorNumber == ProcessorNumber) &&
-       (NumberOfParticles > 0 || 
-	(NumberOfBaryonFields > 0 && !ReadParticlesOnly))
-       && ReadData ){
+  if ((MyProcessorNumber == ProcessorNumber) && ReadData && (group_id >= 0)) {
  
     if (ReadEverything == TRUE) this->ReadExtraFields(group_id);
     h5_status = H5Gclose(group_id);

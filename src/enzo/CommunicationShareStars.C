@@ -39,8 +39,7 @@ int CommunicationShareStars(int *NumberToMove, star_data* &SendList,
 			    int &NumberOfReceives, star_data* &SharedList)
 {
 
-  int i, proc;
-  int NumberOfSends;
+  int proc;
 
   // In order to call Alltoallv, we need to sort the list by
   // destination processor
@@ -65,6 +64,8 @@ int CommunicationShareStars(int *NumberToMove, star_data* &SendList,
   if (NumberOfProcessors > 1) {
 
 #ifdef USE_MPI
+
+    int i, NumberOfSends;
 
     /* Generate a new MPI type corresponding to the StarMoveList data. */
  

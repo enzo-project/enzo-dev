@@ -43,7 +43,6 @@ int grid::SetParticleMassFlaggingField(int StartProc, int EndProc, int level,
 {
 
   //printf("grid::SetParticleMassFlaggingField called \n");
-  int i, dim, size, proc;
   bool and_flag;
 
   /* Return if we're not needed here */
@@ -65,15 +64,15 @@ int grid::SetParticleMassFlaggingField(int StartProc, int EndProc, int level,
 //	 CommunicationDirection, NumberOfParticles);
 
 #ifdef USE_MPI
+  int i, dim, size = 1, proc;
   MPI_Datatype DataType = (sizeof(float) == 4) ? MPI_FLOAT : MPI_DOUBLE;
   MPI_Arg Count;
   MPI_Arg Source;
   float *buffer = NULL;
-#endif /* USE_MPI */
 
-  size = 1;
   for (dim = 0; dim < GridRank; dim++)
     size *= GridDimension[dim];
+#endif /* USE_MPI */
 
   if (CommunicationDirection == COMMUNICATION_SEND) {
 

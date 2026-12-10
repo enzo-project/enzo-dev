@@ -268,7 +268,7 @@ int OutputFromEvolveLevel(LevelHierarchyEntry *LevelArray[],TopGridData *MetaDat
     if (LevelArray[level]->GridData->ReturnTime() >= 
 	MetaData->TimeLastInterpolatedDataDump + MetaData->dtInterpolatedDataDump   && 
 	MetaData->dtInterpolatedDataDump > 0.0) {
-      printf("Writing data based on dtInterpolatedDataDump (%" FSYM" %" FSYM" %" FSYM")\n",
+      printf("Writing data based on dtInterpolatedDataDump (%" PSYM " %" PSYM " %" PSYM ")\n",
 	     LevelArray[level]->GridData->ReturnTime(), MetaData->TimeLastInterpolatedDataDump,
 	     MetaData->dtInterpolatedDataDump);
       MetaData->TimeLastInterpolatedDataDump += MetaData->dtInterpolatedDataDump;

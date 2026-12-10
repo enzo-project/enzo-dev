@@ -60,7 +60,7 @@ void Star::CalculateFeedbackParameters(float &Radius,
     HypernovaEnergy : CoreCollapseEnergy;
 
   float StarLevelCellWidth, tdyn, frac;
-  double EjectaVolume, SNEnergy, HeliumCoreMass, Delta_SF, MetalMass;
+  double EjectaVolume = 0.0, SNEnergy = 0.0, HeliumCoreMass = 0.0, Delta_SF = 0.0, MetalMass = 0.0;
 
 
   int bin;

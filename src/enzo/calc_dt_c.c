@@ -13,13 +13,6 @@
 #include "macros_and_parameters.h"
 #undef ENZO_PYTHON_IMPORTED
 
-/* Table of constant values */
-
-static int c__9 = 9;
-static int c__1 = 1;
-static int c__4 = 4;
-static int c__3 = 3;
-
 /* ======================================================================= */
 /* ////////////////////////  SUBROUTINE CALC_DT  \\\\\\\\\\\\\\\\\\\\\\\\c */
 

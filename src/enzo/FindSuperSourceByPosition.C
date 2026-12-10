@@ -95,7 +95,7 @@ int FindSuperSourceByPosition(FLOAT *pos, SuperSourceEntry **result,
       dim_search = temp->ParentSource->LeafID % MAX_DIMENSION;
 
     if (DEBUG)
-      printf("leaf %" ISYM ": dim = %" ISYM ", pos = %f %f %f, leafpos = %f %f %f\n",
+      printf("leaf %" ISYM ": dim = %" ISYM ", pos = %" PSYM " %" PSYM " %" PSYM ", leafpos = %" PSYM " %" PSYM " %" PSYM "\n",
 	     temp->LeafID, dim_search, pos[0], pos[1], pos[2],
 	     temp->Position[0], temp->Position[1],
 	     temp->Position[2]);
@@ -113,7 +113,7 @@ int FindSuperSourceByPosition(FLOAT *pos, SuperSourceEntry **result,
       }
       SearchRadius = merge_inv * sqrt(SearchRadius);
       if (DEBUG)
-	printf("->> cluster_radius = %g, search = %g\n",
+	printf("->> cluster_radius = %" GSYM ", search = %" GOUTSYM "\n",
 	       temp->ChildSource[0]->ClusteringRadius, SearchRadius);
       if (temp->ChildSource[0]->ClusteringRadius < SearchRadius &&
 	  temp->ChildSource[0]->ClusteringRadius > 0)
@@ -134,7 +134,7 @@ int FindSuperSourceByPosition(FLOAT *pos, SuperSourceEntry **result,
       }
       SearchRadius = merge_inv * sqrt(SearchRadius);
       if (DEBUG)
-	printf("->> cluster_radius = %g, search = %g\n",
+	printf("->> cluster_radius = %" GSYM ", search = %" GOUTSYM "\n",
 	       temp->ChildSource[1]->ClusteringRadius, SearchRadius);
       if (temp->ChildSource[1]->ClusteringRadius < SearchRadius &&
 	  temp->ChildSource[1]->ClusteringRadius > 0)

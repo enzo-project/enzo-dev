@@ -190,7 +190,7 @@ int anneal(int ngrids, int nnodes, int* &proc, double* cells, double* scells,
 {
 
   int change_grid, old_proc, new_proc, old_node;
-  int random_proc_on_node;
+  int random_proc_on_node = 0;
   float prob;
   double H0, H1, dH;
 
@@ -205,6 +205,7 @@ int anneal(int ngrids, int nnodes, int* &proc, double* cells, double* scells,
   while (new_proc == old_proc) {
     new_proc = rand() % NumberOfProcessors;
     if (same_node_prob > 0) {
+      random_proc_on_node = new_proc;
       if (LoadBalancing == 2)
 	random_proc_on_node = (rand() % CoresPerNode) + old_node * CoresPerNode;
       else if (LoadBalancing == 3)

@@ -55,7 +55,7 @@ int TestGravitySphereInitialize(FILE *fptr, FILE *Outfptr,
  
   char  line[MAX_LINE_LENGTH];
   int   dim, ret, level;
-  int   NumberOfSubgridZones[MAX_DIMENSION], SubgridDims[MAX_DIMENSION];
+  int   NumberOfSubgridZones[MAX_DIMENSION] = {0}, SubgridDims[MAX_DIMENSION];
   FLOAT LeftEdge[MAX_DIMENSION], RightEdge[MAX_DIMENSION];
  
   /* Error check. */

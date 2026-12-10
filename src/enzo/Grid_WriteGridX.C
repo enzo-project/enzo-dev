@@ -52,9 +52,9 @@ int grid::WriteGridX(FILE *fptr, char *base_name, int grid_id)
  
   int i, j, k, dim, field, size, ActiveDim[MAX_DIMENSION];
  
-  float32 *temp;
+  float32 *temp = NULL;
  
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
  
   hid_t       file_id, dset_id;
   hid_t       float_type_id, FLOAT_type_id;
@@ -482,7 +482,7 @@ int grid::WriteGridX(FILE *fptr, char *base_name, int grid_id)
  
     delete [] temp;
     for (dim = 0; dim < GridRank; dim++)
-      delete tempdim[dim];
+      delete [] tempdim[dim];
  
     /* Write BoundaryFluxes info (why? it's just recreated when the grid
                                   is read in) */
@@ -742,8 +742,8 @@ if ( 0 == 1 )
  
     /* clean up */
  
-    delete temp;
-    delete tempPINT;
+    delete [] temp;
+    delete [] tempPINT;
  
   } // end: if (MyProcessorNumber...)
   } // end: if (NumberOfParticles > 0)

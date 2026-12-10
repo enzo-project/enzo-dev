@@ -45,7 +45,7 @@ int ReadEvolveRefineFile(void)
     int nret, i=0;
     EvolveRefineRegionNtimes=0;
     while ((fgets(line, MAX_LINE_LENGTH, fptr) != NULL)){
-      nret = sscanf(line, "%" FSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM,
+      nret = sscanf(line, "%" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM,
 		    &(EvolveRefineRegionTime[i]),
 		    &(EvolveRefineRegionLeftEdge[i][0]),
 		    &(EvolveRefineRegionLeftEdge[i][1]),
@@ -83,7 +83,7 @@ int ReadEvolveRefineFile(void)
     int nret, i=0;
     EvolveMustRefineRegionNtimes=0;
     while ((fgets(line, MAX_LINE_LENGTH, fptr) != NULL)){
-      nret = sscanf(line, "%" FSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" ISYM,
+      nret = sscanf(line, "%" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" ISYM,
 		    &(EvolveMustRefineRegionTime[i]),
 		    &(EvolveMustRefineRegionLeftEdge[i][0]),
 		    &(EvolveMustRefineRegionLeftEdge[i][1]),
@@ -121,7 +121,7 @@ int ReadEvolveRefineFile(void)
       printf("ReadEvolveRefineFile: And here is what I think my times, edges, and minimum levels are:\n");
 
       for(int i=0; i<EvolveMustRefineRegionNtimes; i++){
-	printf("ReadEvolveRefineFile (MustRefineRegion): %" FSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" ISYM"\n",
+	printf("ReadEvolveRefineFile (MustRefineRegion): %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" ISYM "\n",
 	       EvolveMustRefineRegionTime[i],
 	       EvolveMustRefineRegionLeftEdge[i][0],
 	       EvolveMustRefineRegionLeftEdge[i][1],
@@ -154,7 +154,7 @@ int ReadEvolveRefineFile(void)
     int nret, i=0, dummy;
     EvolveCoolingRefineRegionNtimes=0;
     while ((fgets(line, MAX_LINE_LENGTH, fptr) != NULL)){
-      nret = sscanf(line, "%" FSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" ISYM,
+      nret = sscanf(line, "%" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" ISYM,
 		    &(EvolveCoolingRefineRegionTime[i]),
 		    &(EvolveCoolingRefineRegionLeftEdge[i][0]),
 		    &(EvolveCoolingRefineRegionLeftEdge[i][1]),
@@ -192,7 +192,7 @@ int ReadEvolveRefineFile(void)
       printf("ReadEvolveRefineFile: And here is what I think my times, edges, and minimum levels are:\n");
 
       for(int i=0; i<EvolveCoolingRefineRegionNtimes; i++){
-	printf("ReadEvolveRefineFile (CoolingRefineRegion): %" FSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM" %" PSYM"\n",
+	printf("ReadEvolveRefineFile (CoolingRefineRegion): %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM " %" PSYM "\n",
 	       EvolveCoolingRefineRegionTime[i],
 	       EvolveCoolingRefineRegionLeftEdge[i][0],
 	       EvolveCoolingRefineRegionLeftEdge[i][1],

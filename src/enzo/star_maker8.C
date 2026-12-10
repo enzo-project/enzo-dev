@@ -86,7 +86,7 @@ int star_maker8(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
 #define MAX_SUPERCELL_NUMBER 1000
   int           n_cell, ind_cell[MAX_SUPERCELL_NUMBER];
   float		densthresh, maxdens, adddens, ugrid, vgrid, wgrid, m_cell;
-  double	jeansthresh, jlsquared, dx2, dist2, total_density, nearestdx2;
+  double	jeansthresh = 0.0, jlsquared = 0.0, dx2, dist2, total_density, nearestdx2;
   FLOAT		xpos, ypos, zpos, delx, dely, delz;
   double        DensityFloor;
   float nx_cell[MAX_SUPERCELL_NUMBER], 
@@ -95,7 +95,7 @@ int star_maker8(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
 
   printf("Star Maker 8 running - SinkMergeDistance = %g\n", SinkMergeDistance);
   printf("Star Maker 8: massthresh=%g, jlrefine=%g\n", *massthresh,*jlrefine);
-  printf("Star Maker 8: time = %g\n", *t); 
+  printf("Star Maker 8: time = %" GOUTSYM "\n", *t);
 
 
   /* Compute Units. */
@@ -321,7 +321,7 @@ int star_maker8(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
 	//printf("weight_cell[ic]  = %g\n",weight_cell[ic] );
 	//printf("DensityFloor =%g = %g cgs \n",DensityFloor, DensityFloor*(*d1));
 	if (d[ind_cell[ic]]-(weight_cell[ic]/weight_total)*drho < DensityFloor) 
-	  printf("DENSITY lower limit reached,d[ind_cell[ic]]-(weight_cell[ic]/weight_total)*drho = %g, d[ind_cell[ic]] = %g, (weight_cell[ic]/weight_total)*drho = %g,DensityFloor = %g\n",d[ind_cell[ic]]-(weight_cell[ic]/weight_total)*drho , d[ind_cell[ic]],(weight_cell[ic]/weight_total)*drho, DensityFloor);
+	  printf("DENSITY lower limit reached,d[ind_cell[ic]]-(weight_cell[ic]/weight_total)*drho = %" GOUTSYM ", d[ind_cell[ic]] = %g, (weight_cell[ic]/weight_total)*drho = %" GOUTSYM ",DensityFloor = %g\n",d[ind_cell[ic]]-(weight_cell[ic]/weight_total)*drho , d[ind_cell[ic]],(weight_cell[ic]/weight_total)*drho, DensityFloor);
 	del_rho = min((weight_cell[ic]/weight_total)*drho,d[ind_cell[ic]]-DensityFloor);
 	d[ind_cell[ic]] = max(DensityFloor,d[ind_cell[ic]]-(weight_cell[ic]/weight_total)*drho);
 	//printf("DEL_RHO = %g \n",del_rho );
@@ -487,7 +487,7 @@ int star_maker8(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
       /* Calculate the jet density */
       rho_wind = (m_cell + fe * dmold[bb]) / (n_cell * POW(*dx,3));
 
-      printf("Wind injected: id=%" PISYM", vwind=%g, n_cell=%" ISYM", x=(%g, %g, %g), n=(%g,%g,%g,), ",
+      printf("Wind injected: id=%" PISYM ", vwind=%g, n_cell=%" ISYM ", x=(%" GOUTSYM ", %" GOUTSYM ", %" GOUTSYM "), n=(%g,%g,%g,), ",
 	     idold[bb], v_wind*(*v1), n_cell, xpold[bb], ypold[bb], zpold[bb], 
              nx_b, ny_b, nz_b);
       printf(" m_cell=%g, dm=%g, rho_wind=%g, p_wind=%g\n",
@@ -739,7 +739,7 @@ int star_maker8(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
 	else if (radius2_cell[ic] == 27.0) SolidAngle = 0.0302870901;
 	else { 
 	  SolidAngle = 4.*pi/n_cell; 
-	  printf("star_maker8.C line 373: Radius squared is wrong?!? radius =%f, n_cell = %" ISYM "\n",radius2_cell[ic],n_cell); 
+	  printf("star_maker8.C line 373: Radius squared is wrong?!? radius =%" PSYM ", n_cell = %" ISYM "\n",radius2_cell[ic],n_cell);
 	 }
 	rho_wind = mdot_wind*SolidAngle/(POW((*dx),3));
 	//printf("rho_wind = %e cgs\n",rho_wind*(*d1));
@@ -892,7 +892,7 @@ int star_maker8(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
   } // if (level == maxlevel)
 
   if (ii > 0)
-    printf("P(%" ISYM"): star_maker8[add]: %" ISYM" new sink particles\n", *nproc, ii);
+    printf("P(%" ISYM "): star_maker8[add]: %" ISYM " new sink particles\n", *nproc, ii);
 
   if (ii >= *nmax) {
     fprintf(stdout, "star_maker8: reached max new particle count");

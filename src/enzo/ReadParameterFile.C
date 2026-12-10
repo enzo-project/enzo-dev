@@ -73,6 +73,7 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
   char line[MAX_LINE_LENGTH];
   int i, dim, ret, int_dummy;
   float TempFloat, float_dummy;
+  FLOAT FLOAT_dummy;
   char *dummy = new char[MAX_LINE_LENGTH];
   dummy[0] = 0;
   int comment_count = 0;
@@ -408,17 +409,17 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
       ret++;
       MultiRefineRegionMinimumLevel[dim] = int_dummy;
     }
-    if (sscanf(line, "MultiRefineRegionRadius[%" ISYM"] = %" PSYM, &dim, &float_dummy) == 2){
+    if (sscanf(line, "MultiRefineRegionRadius[%" ISYM "] = %" PSYM, &dim, &FLOAT_dummy) == 2){
       ret++;
-      MultiRefineRegionRadius[dim] = float_dummy;
+      MultiRefineRegionRadius[dim] = FLOAT_dummy;
     }
-    if (sscanf(line, "MultiRefineRegionWidth[%" ISYM"] = %" PSYM, &dim, &float_dummy) == 2){
+    if (sscanf(line, "MultiRefineRegionWidth[%" ISYM "] = %" PSYM, &dim, &FLOAT_dummy) == 2){
       ret++;
-      MultiRefineRegionWidth[dim] = float_dummy;
+      MultiRefineRegionWidth[dim] = FLOAT_dummy;
     }
-    if (sscanf(line, "MultiRefineRegionStaggeredRefinement[%" ISYM"] = %" PSYM, &dim, &float_dummy) == 2){
+    if (sscanf(line, "MultiRefineRegionStaggeredRefinement[%" ISYM "] = %" PSYM, &dim, &FLOAT_dummy) == 2){
       ret++;
-      MultiRefineRegionStaggeredRefinement[dim] = float_dummy;
+      MultiRefineRegionStaggeredRefinement[dim] = FLOAT_dummy;
     }
     if (sscanf(line, "MultiRefineRegionCenter[%" ISYM"] = ", &dim) == 1)
       ret += sscanf(line,
@@ -525,26 +526,26 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ret += sscanf(line, "DiskGravityAngularMomentum         = %" PSYM" %" PSYM" %" PSYM,
       DiskGravityAngularMomentum,DiskGravityAngularMomentum+1,
       DiskGravityAngularMomentum+2);
-    ret += sscanf(line, "DiskGravityStellarDiskMass         = %" FSYM,&DiskGravityStellarDiskMass);
-    ret += sscanf(line, "DiskGravityStellarDiskScaleHeightR = %" FSYM,&DiskGravityStellarDiskScaleHeightR);
-    ret += sscanf(line, "DiskGravityStellarDiskScaleHeightz = %" FSYM,&DiskGravityStellarDiskScaleHeightz);
-    ret += sscanf(line, "DiskGravityStellarBulgeMass        = %" FSYM,&DiskGravityStellarBulgeMass);
-    ret += sscanf(line, "DiskGravityStellarBulgeR           = %" FSYM,&DiskGravityStellarBulgeR);
+    ret += sscanf(line, "DiskGravityStellarDiskMass         = %lf",&DiskGravityStellarDiskMass);
+    ret += sscanf(line, "DiskGravityStellarDiskScaleHeightR = %lf",&DiskGravityStellarDiskScaleHeightR);
+    ret += sscanf(line, "DiskGravityStellarDiskScaleHeightz = %lf",&DiskGravityStellarDiskScaleHeightz);
+    ret += sscanf(line, "DiskGravityStellarBulgeMass        = %lf",&DiskGravityStellarBulgeMass);
+    ret += sscanf(line, "DiskGravityStellarBulgeR           = %lf",&DiskGravityStellarBulgeR);
     ret += sscanf(line, "DiskGravityDarkMatterUseNFW        = %" ISYM,&DiskGravityDarkMatterUseNFW);
-    ret += sscanf(line, "DiskGravityDarkMatterMass          = %" FSYM,&DiskGravityDarkMatterMass);
-    ret += sscanf(line, "DiskGravityDarkMatterConcentration = %" FSYM,&DiskGravityDarkMatterConcentration);
+    ret += sscanf(line, "DiskGravityDarkMatterMass          = %lf",&DiskGravityDarkMatterMass);
+    ret += sscanf(line, "DiskGravityDarkMatterConcentration = %lf",&DiskGravityDarkMatterConcentration);
     ret += sscanf(line, "DiskGravityDarkMatterUseB95        = %" ISYM,&DiskGravityDarkMatterUseB95);
-    ret += sscanf(line, "DiskGravityDarkMatterR             = %" FSYM,&DiskGravityDarkMatterR);
-    ret += sscanf(line, "DiskGravityDarkMatterDensity       = %" FSYM,&DiskGravityDarkMatterDensity);
+    ret += sscanf(line, "DiskGravityDarkMatterR             = %lf",&DiskGravityDarkMatterR);
+    ret += sscanf(line, "DiskGravityDarkMatterDensity       = %lf",&DiskGravityDarkMatterDensity);
 
     ret += sscanf(line, "ExternalGravity         = %" ISYM,&ExternalGravity);
     ret += sscanf(line, "ExternalGravityConstant = %" FSYM, &ExternalGravityConstant);
-    ret += sscanf(line, "ExternalGravityRadius   = %" FSYM,&ExternalGravityRadius);
+    ret += sscanf(line, "ExternalGravityRadius   = %lf",&ExternalGravityRadius);
     ret += sscanf(line, "ExternalGravityDensity  = %" FSYM,&ExternalGravityDensity);
     ret += sscanf(line, "ExternalGravityPosition = %" PSYM" %" PSYM" %" PSYM,
 		  ExternalGravityPosition, ExternalGravityPosition+1,
 		  ExternalGravityPosition+2);
-    ret += sscanf(line, "ExternalGravityOrientation = %" FSYM" %" FSYM" %" FSYM,
+    ret += sscanf(line, "ExternalGravityOrientation = %" PSYM " %" PSYM " %" PSYM,
 		  ExternalGravityOrientation, ExternalGravityOrientation+1,
 		  ExternalGravityOrientation+2);
 
@@ -568,8 +569,8 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ret += sscanf(line, "RootGridCourantSafetyNumber = %" FSYM,
 		  &RootGridCourantSafetyNumber);
     ret += sscanf(line, "RandomForcing = %" ISYM, &RandomForcing); //AK
-    ret += sscanf(line, "RandomForcingEdot = %" FSYM, &RandomForcingEdot); //AK
-    ret += sscanf(line, "RandomForcingMachNumber = %" FSYM, //AK
+    ret += sscanf(line, "RandomForcingEdot = %" PSYM, &RandomForcingEdot); //AK
+    ret += sscanf(line, "RandomForcingMachNumber = %" PSYM, //AK
                   &RandomForcingMachNumber);
 
     ret += sscanf(line, "DrivenFlowProfile = %" ISYM, &DrivenFlowProfile);
@@ -777,7 +778,7 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
 
     ret += sscanf(line, "Debug2 = %" ISYM, &debug2);
 
-    ret += sscanf(line, "MemoryLimit = %" ISYM, &MemoryLimit);
+    ret += sscanf(line, "MemoryLimit = %lld", &MemoryLimit);
 
 #ifdef STAGE_INPUT
     ret += sscanf(line, "StageInput = %" ISYM, &StageInput);
@@ -946,11 +947,11 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
      ret += sscanf(line, "GalaxySimulationRPSWindDensity = %" FSYM,&GalaxySimulationRPSWindDensity);
      ret += sscanf(line, "GalaxySimulationRPSWindTotalEnergy = %" FSYM,&GalaxySimulationRPSWindTotalEnergy);
      ret += sscanf(line, "GalaxySimulationRPSWindPressure = %" FSYM,&GalaxySimulationRPSWindPressure);
-     ret += sscanf(line, "GalaxySimulationRPSWindVelocity = %" PSYM" %" PSYM" %" PSYM,
+     ret += sscanf(line, "GalaxySimulationRPSWindVelocity = %" FSYM " %" FSYM " %" FSYM,
       GalaxySimulationRPSWindVelocity, GalaxySimulationRPSWindVelocity+1, GalaxySimulationRPSWindVelocity+2);
      ret += sscanf(line, "GalaxySimulationPreWindDensity = %" FSYM,&GalaxySimulationPreWindDensity);
      ret += sscanf(line, "GalaxySimulationPreWindTotalEnergy = %" FSYM,&GalaxySimulationPreWindTotalEnergy);
-     ret += sscanf(line, "GalaxySimulationPreWindVelocity = %" PSYM" %" PSYM" %" PSYM,
+     ret += sscanf(line, "GalaxySimulationPreWindVelocity = %" FSYM " %" FSYM " %" FSYM,
          GalaxySimulationPreWindVelocity,GalaxySimulationPreWindVelocity+1,GalaxySimulationPreWindVelocity+2);
 
     /* Read star particle parameters. */

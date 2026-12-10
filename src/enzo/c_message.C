@@ -39,8 +39,7 @@ void c_error (const char *sourcefile, Eint32 linenumber)
   MPI_Arg id;
   MPI_Comm_rank( MPI_COMM_WORLD, &id);
 #else
-  int id;
-  id = 0;
+  Eint32 id = 0;
 #endif
  
   printf ("==================\n");
@@ -70,8 +69,7 @@ void c_warning (const char *sourcefile, Eint32 linenumber)
   MPI_Arg id;
   MPI_Comm_rank( MPI_COMM_WORLD, &id);
 #else
-  int id;
-  id = 0;
+  Eint32 id = 0;
 #endif
  
   printf ("--- ENZO WARNING #%" ISYM " ---   %s: %d   node %d\n",

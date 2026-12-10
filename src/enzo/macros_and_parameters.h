@@ -90,8 +90,6 @@
 
 #define MAX_CUBE_DUMPS                     50
 
-#define MAX_CUBE_DUMPS                     50
-
 #define MAX_MOVIE_FIELDS                    6
 
 #define MAX_POTENTIAL_ITERATIONS            80

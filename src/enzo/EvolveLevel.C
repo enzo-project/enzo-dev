@@ -292,7 +292,7 @@ int EvolveLevel(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
 
   int dbx = 0;
 
-  FLOAT When, GridTime;
+  FLOAT When;
   //float dtThisLevelSoFar = 0.0, dtThisLevel, dtGrid, dtActual, dtLimit;
   //float dtThisLevelSoFar = 0.0, dtThisLevel;
   int cycle = 0, grid1;
@@ -461,7 +461,7 @@ int EvolveLevel(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
 
     /* Solve the radiative transfer */
 	
-    GridTime = Grids[0]->GridData->ReturnTime() + dtThisLevel[level];
+    FLOAT GridTime = Grids[0]->GridData->ReturnTime() + dtThisLevel[level];
     EvolvePhotons(MetaData, LevelArray, AllStars, GridTime, level);
     TIMER_START(level_name);
  
@@ -475,7 +475,7 @@ int EvolveLevel(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
       ComputeDednerWaveSpeeds(MetaData, LevelArray, level, dt0);
 	
     if (debug1 && HydroMethod == MHD_RK && (MyProcessorNumber == ROOT_PROCESSOR)) 
-      fprintf(stderr, "wave speeds: timestep: %" GSYM"  C_h: %" GSYM"  C_p: %" GSYM"\n ", 
+      fprintf(stderr, "wave speeds: timestep: %" GOUTSYM "  C_h: %" GSYM "  C_p: %" GSYM "\n ",
 	       dt0, C_h, C_p);
     /* ------------------------------------------------------- */
     /* Prepare the density field (including particle density). */

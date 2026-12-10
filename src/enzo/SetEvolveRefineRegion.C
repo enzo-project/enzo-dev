@@ -23,7 +23,7 @@ int SetEvolveRefineRegion (FLOAT time)
 {
 
   int timestep, staticRegion, i;
-  FLOAT a, dadt, redshift;
+  FLOAT a = 1.0, dadt = 0.0, redshift = 0.0;
 
   /* Return if not used */
 
@@ -34,9 +34,9 @@ int SetEvolveRefineRegion (FLOAT time)
 
   if(debug1){
     printf("SetEvolveRefineRegion: setting region.\n");
-    printf("SetEvolveRefineRegion: EvolveRefineRegionTime[0]:        %" FSYM"\n",EvolveRefineRegionTime[0]);
-    printf("SetEvolveRefineRegion: EvolveMustRefineRegionTime[0]:    %" FSYM"\n",EvolveMustRefineRegionTime[0]);
-    printf("SetEvolveRefineRegion: EvolveCoolingRefineRegionTime[0]: %" FSYM"\n",EvolveCoolingRefineRegionTime[0]);
+    printf("SetEvolveRefineRegion: EvolveRefineRegionTime[0]:        %" PSYM "\n",EvolveRefineRegionTime[0]);
+    printf("SetEvolveRefineRegion: EvolveMustRefineRegionTime[0]:    %" PSYM "\n",EvolveMustRefineRegionTime[0]);
+    printf("SetEvolveRefineRegion: EvolveCoolingRefineRegionTime[0]: %" PSYM "\n",EvolveCoolingRefineRegionTime[0]);
   }
   
   /* If TimeType is redshift, calculate redshift */

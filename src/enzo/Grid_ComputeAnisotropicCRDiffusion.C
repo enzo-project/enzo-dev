@@ -47,8 +47,8 @@ int grid::ComputeAnisotropicCRDiffusion(){
 
   // Some locals
   int size = 1, idx, i,j,k;
-  float *cr, *Bx, *By, *Bz, B2, crOld, dCRdt, dCRdt_tan, kappa;
-  float dEcrdy_x, dEcrdz_x, dEcrdx_y, dEcrdz_y, dEcrdx_z, dEcrdy_z;
+  float *cr, *Bx, *By, *Bz, B2 = 0.0, crOld, dCRdt, dCRdt_tan, kappa;
+  float dEcrdy_x = 0.0, dEcrdz_x = 0.0, dEcrdx_y = 0.0, dEcrdz_y = 0.0, dEcrdx_z = 0.0, dEcrdy_z = 0.0;
   float bx_xface, by_xface, bz_xface;
   float bx_yface, by_yface, bz_yface;
   float bx_zface, by_zface, bz_zface;
@@ -183,7 +183,8 @@ int grid::ComputeAnisotropicCRDiffusion(){
       for (i = GridStart[0]; i <= GridEnd[0]; i++) {
 	idx = ELT(i,j,k);
 	crOld = cr[idx];
-	
+
+	B2 = Bx[idx]*Bx[idx] + By[idx]*By[idx] + Bz[idx]*Bz[idx];
 	// if negligibly weak or zero B-field, approximate isotropic diffusion
 	if (B2 < tiny_number){
 	  dCRdt =    (dEcrdx[ELT(i+1,j,k)]-dEcrdx[idx])/dx[0];

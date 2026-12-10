@@ -19,7 +19,7 @@
 
 int main(int argc, char **argv)
 {
-  int i,j;
+  int i;
   vector<int> filtered_counter_indices;
   map<string,string> Globals;
   vector<string> Attribute_names;
@@ -60,9 +60,9 @@ int main(int argc, char **argv)
     string argv_value     = argv[i+1];
 
     bool any_found = false;
-    for (j=0; j<Attribute_names.size(); j++) {
+    for (size_t j=0; j<Attribute_names.size(); j++) {
       if (argv_attribute == Attribute_names[j]) {
-	indices.push_back(j);
+	indices.push_back(static_cast<int>(j));
 	values.push_back(argv_value);
 	any_found = true;
 	break;
@@ -82,8 +82,8 @@ int main(int argc, char **argv)
 
     bool print_record = true;
 
-    for (i=0; i<indices.size(); i++) {
-      if (augregion_split[indices[i]+1] != values[i]) print_record = false;
+    for (size_t j=0; j<indices.size(); j++) {
+      if (augregion_split[indices[j]+1] != values[j]) print_record = false;
     }
 
     if (print_record) jb_print_record (augregion, counters);

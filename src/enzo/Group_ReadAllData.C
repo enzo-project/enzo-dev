@@ -100,10 +100,10 @@ int Group_ReadAllData(char *name, HierarchyEntry *TopGrid, TopGridData &MetaData
   char groupfilename[MAX_LINE_LENGTH];
   char line[MAX_LINE_LENGTH];
 
-  FILE *log_fptr;
-  FILE *fptr;
+  FILE *log_fptr = NULL;
+  FILE *fptr = NULL;
 
-  hid_t       file_id, Hfile_id;
+  hid_t       file_id = -1, Hfile_id = -1;
 
   herr_t      h5_status;
   herr_t      h5_error = -1;
@@ -183,12 +183,9 @@ int Group_ReadAllData(char *name, HierarchyEntry *TopGrid, TopGridData &MetaData
 
   // get the task number
 
-  MPI_Arg mpi_rank;
-
 #ifdef USE_MPI
+  MPI_Arg mpi_rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &mpi_rank);
-#else
-  mpi_rank = 0;
 #endif
 
   sprintf(pid, "%" TASK_TAG_FORMAT"" ISYM, MyProcessorNumber);

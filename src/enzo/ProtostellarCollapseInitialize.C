@@ -103,9 +103,9 @@ int ProtostellarCollapseInitialize(FILE *fptr, FILE *Outfptr,
 		  &ProtostellarCollapseOuterDensity);
     ret += sscanf(line, "ProtostellarCollapseAngularVelocity = %" FSYM, 
 		  &ProtostellarCollapseAngularVelocity);
-    ret += sscanf(line, "ProtostellarCollapseSubgridLeft     = %" FSYM, 
+    ret += sscanf(line, "ProtostellarCollapseSubgridLeft     = %" PSYM,
 		  &ProtostellarCollapseSubgridLeft);
-    ret += sscanf(line, "ProtostellarCollapseSubgridRight    = %" FSYM, 
+    ret += sscanf(line, "ProtostellarCollapseSubgridRight    = %" PSYM,
 		  &ProtostellarCollapseSubgridRight);
 
     /* if the line is suspicious, issue a warning */
@@ -207,7 +207,7 @@ int ProtostellarCollapseInitialize(FILE *fptr, FILE *Outfptr,
       }
 
       if (debug)
-	printf("PCI: Level[%" ISYM"]: SubgridDims = [%" ISYM",%" ISYM",%" ISYM"] [%" FSYM"-%" FSYM", %" FSYM"-%" FSYM", %" FSYM"-%" FSYM"]\n", lev+1, 
+	printf("PCI: Level[%" ISYM "]: SubgridDims = [%" ISYM ",%" ISYM ",%" ISYM "] [%" PSYM "-%" PSYM ", %" PSYM "-%" PSYM ", %" PSYM "-%" PSYM "]\n", lev+1,
 	       SubgridDims[0], SubgridDims[1], SubgridDims[2],
 	       LeftEdge[0],RightEdge[0],LeftEdge[1],RightEdge[1],LeftEdge[2],RightEdge[2]);
 

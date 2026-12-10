@@ -163,7 +163,7 @@ const  char *Vel3Name = "z-velocity";
 
     float pjump = SedovBlastInnerPressure/SedovBlastPressure;
     if ( pjump < 10.0*(Gamma+1)/(Gamma-1) )
-      printf("SBI: WARNING! No self-similarity. Pressure jump %" GSYM".\n", pjump);
+      printf("SBI: WARNING! No self-similarity. Pressure jump %g.\n", pjump);
 
     /* Compute total energy in the explosion region. */
 
@@ -193,7 +193,7 @@ const  char *Vel3Name = "z-velocity";
   /* Create as many subgrids as there are refinement levels 
      needed to resolve the initial explosion region upon the start-up. */
 
-  HierarchyEntry ** Subgrid;
+  HierarchyEntry **Subgrid = NULL;
   if (MaximumRefinementLevel > 0) 
     Subgrid   = new HierarchyEntry*[MaximumRefinementLevel];
 
@@ -309,7 +309,7 @@ const  char *Vel3Name = "z-velocity";
   /* set up the root grid */
 
   if (SedovBlastInitialTime != 0.0) 
-    printf("SBI: Setting up the top grid at time = %" GSYM" based on data from %s.\n",
+    printf("SBI: Setting up the top grid at time = %" GOUTSYM " based on data from %s.\n",
 	   SedovBlastInitialTime, "sedov.in");
 
   if (MaximumRefinementLevel > 0) {

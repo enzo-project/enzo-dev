@@ -46,7 +46,7 @@ int grid::UpdateParticleVelocity(float TimeStep)
 #endif
   int i, dim;
 
-  FLOAT coef, coef1, coef2;
+  FLOAT coef = 0.0, coef1 = 1.0, coef2 = 1.0;
 
   /* If using comoving coordinates, divide by a(t) first. */
  
@@ -138,6 +138,10 @@ int grid::UpdateParticleVelocity(float TimeStep)
             == FAIL) {
           ENZO_FAIL("Error in CsomologyComputeExpansionFactors.");
         }
+
+        coef = 0.5*dadt/a*TimeStep;
+        coef1 = 1.0 - coef;
+        coef2 = 1.0 / (1.0 + coef);
         
         for (i = 0; i < NumberOfActiveParticles; i++) {
 

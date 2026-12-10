@@ -89,7 +89,7 @@ int CommunicationLoadBalanceGrids(HierarchyEntry *GridHierarchyPointer[],
  // Mode 1: Load balance over all processors.  Mode 2/3: Load balance
  // only within a node.  Assumes scheduling in blocks (2) or
  // round-robin (3).
- int StartProc, EndProc;
+ int StartProc = 0, EndProc = 0;
  int proc0 = -1, dproc = -1;
  switch (LoadBalancing) {
  case 1:

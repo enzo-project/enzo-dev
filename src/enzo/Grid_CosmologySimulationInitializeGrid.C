@@ -117,20 +117,21 @@ int grid::CosmologySimulationInitializeGrid(
 			  float CosmologySimulationInitialUniformBField[])
 {
  
-  int idim, dim, i, j, vel, OneComponentPerFile, ndim, level;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-    DINum, DIINum, HDINum, MetalNum, MetalIaNum;
+  int idim, dim, i, j, vel = 0, OneComponentPerFile = TRUE, ndim, level;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+    HMNum = 0, H2INum = 0, H2IINum = 0,
+    DINum = 0, DIINum = 0, HDINum = 0, MetalNum = 0, MetalIaNum = 0;
 #ifdef TRANSFER
-  int EgNum;
+  int EgNum = 0;
+  int kphHINum = 0, kphHeINum = 0, kphHeIINum = 0, kdissH2INum = 0, PhotoGammaNum = 0;
 #endif
 #ifdef EMISSIVITY
-  int EtaNum;
+  int EtaNum = 0;
 #endif
-  int MachNum, PSTempNum, PSDenNum;
-  int kphHINum, kphHeINum, kphHeIINum, kdissH2INum, PhotoGammaNum;
+  int MachNum = 0, PSTempNum = 0, PSDenNum = 0;
  
-  int ExtraField[2];
-  int ForbidNum, iTE, iCRD;
+  int ExtraField[2] = {0, 0};
+  int ForbidNum = 0, iTE = 0, iCRD = 0;
  
   inits_type *tempbuffer = NULL;
   int *int_tempbuffer = NULL;
@@ -165,7 +166,7 @@ int grid::CosmologySimulationInitializeGrid(
 //  MPI_Arg NOP,RNK;
 //  MPI_Arg mpi_layout[3];
 
-  FILE *log_fptr;
+  FILE *log_fptr = NULL;
  
 #ifdef IO_LOG
   int         io_log = 1;
@@ -642,9 +643,9 @@ int grid::CosmologySimulationInitializeGrid(
  
     // Get the number of particles by reading the file attributes
  
-    int TempInt, Dim[1], Start[1] = {0}, End[1], Zero[1] = {0};
+    int TempInt = 0, Dim[1], Start[1] = {0}, End[1], Zero[1] = {0};
  
-    int TempIntArray[MAX_DIMENSION], TotalParticleCount;
+    int TempIntArray[MAX_DIMENSION] = {0, 0, 0}, TotalParticleCount = 0;
 
     if (!CosmologySimulationCalculatePositions &&
 	CosmologySimulationParticlePositionNames[0] == NULL) {
@@ -807,7 +808,7 @@ int grid::CosmologySimulationInitializeGrid(
   printf("PreSortedParticles - ParallelRootGridIO\n");
  
   int fln, ext, lex;
-  char *Extension;
+  char *Extension = NULL;
  
   lex = 0;
   fln = strlen(CosmologySimulationParticlePositionName);
@@ -2667,7 +2668,7 @@ if (PreSortedParticles == 0 && !CosmologySimulationCalculatePositions &&
 	  fprintf(stderr,"you are not manually setting particle mass.  You want\n");
 	  fprintf(stderr,"to double-check that particle masses are being \n");
 	  fprintf(stderr,"calculated correctly!\n");
-	  fprintf(stderr,"Your particle mass is being calculated as:  %" GSYM"\n",
+	  fprintf(stderr,"Your particle mass is being calculated as:  %g\n",
 		  UniformParticleMass);
 	  fprintf(stderr,"\n*********************************************\n\n\n");
 	}
@@ -2676,7 +2677,7 @@ if (PreSortedParticles == 0 && !CosmologySimulationCalculatePositions &&
 
 	UniformParticleMass *= CosmologySimulationManualParticleMassRatio;
 
-	printf("Particle mass ratio is: %" GSYM" so particle mass is %" GSYM"\n",
+	printf("Particle mass ratio is: %g so particle mass is %g\n",
 	       CosmologySimulationManualParticleMassRatio,
 	       UniformParticleMass);
 	fflush(stdout);
@@ -2685,7 +2686,7 @@ if (PreSortedParticles == 0 && !CosmologySimulationCalculatePositions &&
 	
       // Set all particle masses to this value
  
-      if (debug) printf("CosmologySimulationInitializeGrid: particle mass = %" GSYM"\n",
+      if (debug) printf("CosmologySimulationInitializeGrid: particle mass = %g\n",
 			UniformParticleMass);
       for (i = 0; i < NumberOfParticles; i++)
 	ParticleMass[i] = UniformParticleMass;

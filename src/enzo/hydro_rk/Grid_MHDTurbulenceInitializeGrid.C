@@ -51,7 +51,7 @@ int grid::MHDTurbulenceInitializeGrid(float rho_medium, float cs_medium, float m
     FieldType[NumberOfBaryonFields++] = PhiField;
   }
 
-  int idrivex, idrivey, idrivez;
+  int idrivex = 0, idrivey = 0, idrivez = 0;
   if (UseDrivingField && (HydroMethod == HD_RK || HydroMethod == MHD_RK)) {
     idrivex = NumberOfBaryonFields;
     idrivey = idrivex + 1;
@@ -91,7 +91,7 @@ int grid::MHDTurbulenceInitializeGrid(float rho_medium, float cs_medium, float m
     activesize *= (GridDimension[dim] - 2*NumberOfGhostZones);
   }
 
-  float *TurbulenceVelocity[3],*DrivingField[3];
+  float *TurbulenceVelocity[3] = {NULL, NULL, NULL}, *DrivingField[3] = {NULL, NULL, NULL};
   for (int dim = 0; dim < 3; dim++) {
     TurbulenceVelocity[dim] = new float[activesize];
     if (UseDrivingField) DrivingField[dim] = new float[activesize];
@@ -102,7 +102,7 @@ int grid::MHDTurbulenceInitializeGrid(float rho_medium, float cs_medium, float m
   }
 
   if (debug) 
-    printf("Begin generating turbulent velocity spectrum... %" ISYM" %" ISYM" %" ISYM"\n", 
+    printf("Begin generating turbulent velocity spectrum... %" ISYM " %" ISYM " %" ISYM "\n",
 	   GridDimension[0]-2*NumberOfGhostZones,
 	   GridDimension[1]-2*NumberOfGhostZones,
 	   GridDimension[2]-2*NumberOfGhostZones);
@@ -223,7 +223,7 @@ int grid::MHDTurbulenceInitializeGrid(float rho_medium, float cs_medium, float m
     }
 
   /* Initialize driving force field = efficiency * density * velocity / t_ff*/
-  printf("UseDrivingField =%" ISYM"\n",UseDrivingField);
+  printf("UseDrivingField =%" ISYM "\n",UseDrivingField);
   if (UseDrivingField) {
     float k1, k2, dk;
     k1 = 3.0;

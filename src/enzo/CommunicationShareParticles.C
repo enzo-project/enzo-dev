@@ -40,8 +40,7 @@ int CommunicationShareParticles(int *NumberToMove, particle_data* &SendList,
 				particle_data* &SharedList)
 {
 
-  int i, proc;
-  int NumberOfSends;
+  int proc;
 
   // In order to call Alltoallv, we need to sort the list by
   // destination processor
@@ -66,6 +65,8 @@ int CommunicationShareParticles(int *NumberToMove, particle_data* &SendList,
   if (NumberOfProcessors > 1) {
 
 #ifdef USE_MPI
+
+    int i, NumberOfSends;
 
     /* Generate a new MPI type corresponding to the ParticleMoveList data. */
  

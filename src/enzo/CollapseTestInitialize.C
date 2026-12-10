@@ -611,32 +611,32 @@ int CollapseTestInitialize(FILE *fptr, FILE *Outfptr,
       fprintf(Outfptr, "CollapseTestSphereVelocity[%" ISYM"] = ", sphere);
       WriteListOfFloats(Outfptr, MetaData.TopGridRank,
 			CollapseTestSphereVelocity[sphere]);
-      fprintf(Outfptr, "CollapseTestFracKeplerianRot[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              CollapseTestFracKeplerianRot[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereTurbulence[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              CollapseTestSphereTurbulence[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereCutOff[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              CollapseTestSphereCutOff[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereAng1[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              CollapseTestSphereAng1[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereAng2[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              CollapseTestSphereAng2[sphere]);
+      fprintf(Outfptr, "CollapseTestFracKeplerianRot[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) CollapseTestFracKeplerianRot[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereTurbulence[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) CollapseTestSphereTurbulence[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereCutOff[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) CollapseTestSphereCutOff[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereAng1[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) CollapseTestSphereAng1[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereAng2[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) CollapseTestSphereAng2[sphere]);
       fprintf(Outfptr, "CollapseTestSphereNumShells[%" ISYM"] = %" ISYM"\n", sphere,
               CollapseTestSphereNumShells[sphere]);
       fprintf(Outfptr, "CollapseTestSphereConstantPressure[%" ISYM"] = %" ISYM"\n", sphere,
 	      CollapseTestSphereConstantPressure[sphere]);
       fprintf(Outfptr, "CollapseTestSphereSmoothSurface[%" ISYM"] = %" ISYM"\n", sphere,
 	      CollapseTestSphereSmoothSurface[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereSmoothRadius[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      CollapseTestSphereSmoothRadius[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereHIIFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      CollapseTestSphereHIIFraction[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereHeIIFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      CollapseTestSphereHeIIFraction[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereHeIIIFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      CollapseTestSphereHeIIIFraction[sphere]);
-      fprintf(Outfptr, "CollapseTestSphereH2IFraction[%" ISYM"] = %" GOUTSYM"\n", sphere,
-	      CollapseTestSphereH2IFraction[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereSmoothRadius[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) CollapseTestSphereSmoothRadius[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereHIIFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) CollapseTestSphereHIIFraction[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereHeIIFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) CollapseTestSphereHeIIFraction[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereHeIIIFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) CollapseTestSphereHeIIIFraction[sphere]);
+      fprintf(Outfptr, "CollapseTestSphereH2IFraction[%" ISYM "] = %" GOUTSYM "\n", sphere,
+	      (FLOAT) CollapseTestSphereH2IFraction[sphere]);
     }
   }
 

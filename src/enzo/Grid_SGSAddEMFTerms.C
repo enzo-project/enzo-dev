@@ -306,7 +306,7 @@ int grid::SGS_AddEMFTerms(float **dU) {
 
     int n = 0;
     int igrid, ip1, im1, jp1, jm1, kp1, km1;
-    float BxIncr,ByIncr,BzIncr,EtotIncr;
+    float BxIncr = 0., ByIncr = 0., BzIncr = 0., EtotIncr = 0.;
 
     float facX = 1. / (2. * CellWidth[0][0]);
     float facY = 1. / (2. * CellWidth[1][0]);

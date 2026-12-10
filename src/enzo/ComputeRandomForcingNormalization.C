@@ -110,7 +110,7 @@ int ComputeRandomForcingNormalization(LevelHierarchyEntry *LevelArray[],
       FILE * Fptr;
       if ((Fptr = fopen("randomForcing.out", "a")) == NULL)
 	ERROR_MESSAGE;
-      fprintf( Fptr, "%" ISYM" %9.6" FSYM" ", MetaData->CycleNumber, MetaData->Time);
+      fprintf( Fptr, "%" ISYM " %9.6" PSYM " ", MetaData->CycleNumber, MetaData->Time);
       fprintf( Fptr, " %9.3" GSYM, GlobVal[0]);
       fprintf( Fptr, " %9.3" GSYM, GlobVal[1]);
       fprintf( Fptr, " %9.3" GSYM, GlobVal[2]);

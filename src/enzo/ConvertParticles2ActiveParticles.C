@@ -147,12 +147,16 @@ int ConvertParticles2ActiveParticles(char *ParameterFile,
       }
     }
 #ifdef USE_MPI
-  MPI_Allreduce(&numtypes, &global_active_particles, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
-  MPI_Allreduce(Masterarray, RMasterarray, MAX_ACTIVE_PARTICLE_TYPES, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+  MPI_Allreduce(&numtypes, &global_active_particles, 1, IntDataType, MPI_SUM, MPI_COMM_WORLD);
+  MPI_Allreduce(Masterarray, RMasterarray, MAX_ACTIVE_PARTICLE_TYPES, IntDataType, MPI_MAX, MPI_COMM_WORLD);
   MPI_Barrier(MPI_COMM_WORLD);
+#else
+  global_active_particles = numtypes;
+  for (int i = 0; i < MAX_ACTIVE_PARTICLE_TYPES; i++)
+    RMasterarray[i] = Masterarray[i];
+#endif
   if(MyProcessorNumber == ROOT_PROCESSOR)
     printf("%s: Number of particles found = %" ISYM "\n", __FUNCTION__, global_active_particles);
-#endif
 
 #if DEBUG
   /* Now lets collect up the active particle types */
@@ -197,11 +201,13 @@ int ConvertParticles2ActiveParticles(char *ParameterFile,
   }
 
 #ifdef USE_MPI
-  MPI_Allreduce(&TotalNumberOfNewParticles, &GlobalTotalNumberOfNewParticles, 1, MPI_INT, MPI_SUM, 
+  MPI_Allreduce(&TotalNumberOfNewParticles, &GlobalTotalNumberOfNewParticles, 1, IntDataType, MPI_SUM,
 		MPI_COMM_WORLD);
+#else
+  GlobalTotalNumberOfNewParticles = TotalNumberOfNewParticles;
+#endif
   if(GlobalTotalNumberOfNewParticles && MyProcessorNumber == ROOT_PROCESSOR)
     printf("%s: TotalNumberOfNewParticles = %" ISYM "\n", __FUNCTION__, GlobalTotalNumberOfNewParticles);
-#endif
   /* 
    * The new active particle types have now been created and the star objects destroyed.
    * Write the particles and active particles back to disk

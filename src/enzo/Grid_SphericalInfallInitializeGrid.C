@@ -35,7 +35,7 @@ int grid::SphericalInfallInitializeGrid(float InitialPerturbation,
 {
   /* declarations */
  
-  int dim, i, j, k, n, size, vel;
+  int dim, i, j, k, n, size, vel = 0;
   int ParticleDimension[MAX_DIMENSION], ParticleCenter[MAX_DIMENSION];;
   float DelParticle[MAX_DIMENSION], DelCenter[MAX_DIMENSION];;
  
@@ -220,7 +220,7 @@ int grid::SphericalInfallInitializeGrid(float InitialPerturbation,
  
     float Center = 0.5*(DomainRightEdge[0] - DomainLeftEdge[0]) +
       DomainLeftEdge[0] + 0.5*CellWidth[0][0];
-    printf("SphericalInfall: Center = %" GSYM"\n", Center);
+    printf("SphericalInfall: Center = %g\n", Center);
     n = 0;
 #if 0
     float xpos, ypos, zpos, radius;

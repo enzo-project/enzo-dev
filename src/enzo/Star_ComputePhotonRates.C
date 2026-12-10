@@ -38,9 +38,13 @@ int Star::ComputePhotonRates(const float TimeUnits, int &nbins, float E[], doubl
 
 
   int i;
-  double L_UV, cgs_convert, _mass, _age;
+  double _mass, _age;
   float x, x2, EnergyFractionLW, MeanEnergy, XrayLuminosityFraction;
-  float Mform, EnergyFractionHeI, EnergyFractionHeII;
+  float EnergyFractionHeI, EnergyFractionHeII;
+#ifdef TRANSFER
+  double L_UV, cgs_convert;
+  float Mform;
+#endif
   if (this->Mass < 0.1)  // Not "born" yet
     _mass = this->FinalMass;
   else

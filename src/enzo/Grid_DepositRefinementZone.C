@@ -32,7 +32,7 @@ int grid::DepositRefinementZone(int level, FLOAT* ParticlePosition,
 {
   /* Return if this grid is not on this processor. */
 
-  int dim, method = 0, ParticleMassMethod, i, j, k, size=1;
+  int dim, method = 0, ParticleMassMethod = 0, i, j, k, size=1;
   float MustRefineMass;
   bool overlaps[GridRank];
   FLOAT CellSize, LeftCorner[MAX_DIMENSION], RightCorner[MAX_DIMENSION];

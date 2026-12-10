@@ -55,11 +55,11 @@ int sink_maker(int *nx, int *ny, int *nz, int *size, float *d, float *u,
 		int *typeold, int *ctype, float *jlrefine, float *temp, float *JRCT)
 {
 
-  int i, j, k, index, ii, inew, n, bb, cc, nsinks, closest;
+  int i, j, k, index, ii, inew, n, bb, cc, nsinks, closest = 0;
   int           xo, yo, zo;
   float         huge_number = 1e20;
   float		densthresh, maxdens, adddens, ugrid, vgrid, wgrid, my_temp;
-  double jeansthresh, jlsquared, dx2, dist2, nearestdx2;
+  double jeansthresh = 0.0, jlsquared = 0.0, dx2, dist2, nearestdx2;
   FLOAT		xpos, ypos, zpos, delx, dely, delz;
 
   // When refining by Jeans, make a sink particle when the density
@@ -135,9 +135,9 @@ int sink_maker(int *nx, int *ny, int *nz, int *size, float *d, float *u,
       index_c[1] = (ypold[closest] - *ystart) / (*dx);
       index_c[2] = (zpold[closest] - *zstart) / (*dx);
 
-      printf("star_maker3[merge1]: %" ISYM" %" FSYM" %" FSYM" %" FSYM" %" GSYM" %" FSYM"\n", bb, 
+      printf("star_maker3[merge1]: %" ISYM " %" FSYM " %" FSYM " %" FSYM " %g %" FSYM "\n", bb,
 	     index_b[0], index_b[1], index_b[2], mpold[bb], mfrac_b);
-      printf("star_maker3[merge2]: %" ISYM" %" FSYM" %" FSYM" %" FSYM" %" GSYM" %" FSYM"\n", closest, 
+      printf("star_maker3[merge2]: %" ISYM " %" FSYM " %" FSYM " %" FSYM " %g %" FSYM "\n", closest,
 	     index_c[0], index_c[1], index_c[2], mpold[closest], mfrac_c);
 
       xpold[bb] = *xstart + (*dx) * 
@@ -152,7 +152,7 @@ int sink_maker(int *nx, int *ny, int *nz, int *size, float *d, float *u,
       wpold[bb] = wpold[bb]*(FLOAT)mfrac_b + wpold[closest]*(FLOAT)mfrac_c;
       mpold[bb] = total_mass;
     
-      printf("star_maker3[merge3]: %" FSYM" %" FSYM" %" FSYM" %" GSYM"\n", 
+      printf("star_maker3[merge3]: %" FSYM " %" FSYM " %" FSYM " %g\n",
 	     (float) ((xpold[bb] - *xstart) / (*dx)), 
 	     (float) ((ypold[bb] - *ystart) / (*dx)),
 	     (float) ((zpold[bb] - *zstart) / (*dx)), 
@@ -350,7 +350,7 @@ int sink_maker(int *nx, int *ny, int *nz, int *size, float *d, float *u,
   } // ENDFOR k
 
   if (ii > 0)
-    printf("sink_maker[add]: %" ISYM" new sink particles\n", ii);
+    printf("sink_maker[add]: %" ISYM " new sink particles\n", ii);
 
 //  if (nsinks > 0)
 //    printf("sink_maker[sink]: %" ISYM" old sink particles\n", nsinks);

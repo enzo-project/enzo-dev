@@ -96,16 +96,16 @@ int FreeExpansionInitialize(FILE *fptr, FILE *Outfptr, HierarchyEntry &TopGrid,
     ret += sscanf(line, "FreeExpansionMass  = %" FSYM, &FreeExpansionMass);
     ret += sscanf(line, "FreeExpansionRadius  = %" FSYM, &FreeExpansionRadius);
     ret += sscanf(line, "FreeExpansionDensity  = %" FSYM, &FreeExpansionDensity);
-    ret += sscanf(line, "FreeExpansionEnergy   = %" FSYM, &FreeExpansionEnergy);
+    ret += sscanf(line, "FreeExpansionEnergy   = %lf", &FreeExpansionEnergy);
     ret += sscanf(line, "FreeExpansionMaxVelocity   = %" FSYM, &FreeExpansionMaxVelocity);
     ret += sscanf(line, "FreeExpansionTemperature   = %" FSYM, &FreeExpansionTemperature);
     ret += sscanf(line, "FreeExpansionVelocity = %" FSYM" %" FSYM" %" FSYM, 
 		  FreeExpansionVelocity, FreeExpansionVelocity+1, FreeExpansionVelocity+2);
     ret += sscanf(line, "FreeExpansionBField = %" FSYM" %" FSYM" %" FSYM, 
 		  FreeExpansionBField, FreeExpansionBField+1, FreeExpansionBField+2);
-    ret += sscanf(line, "FreeExpansionSubgridLeft = %" FSYM, 
+    ret += sscanf(line, "FreeExpansionSubgridLeft = %" PSYM,
 		  &FreeExpansionSubgridLeft);
-    ret += sscanf(line, "FreeExpansionSubgridRight = %" FSYM, 
+    ret += sscanf(line, "FreeExpansionSubgridRight = %" PSYM,
 		  &FreeExpansionSubgridRight);
 
     /* if the line is suspicious, issue a warning */

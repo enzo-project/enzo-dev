@@ -174,7 +174,7 @@ int gFLDProblem::Initialize(HierarchyEntry &TopGrid, TopGridData &MetaData)
 
   ////////////////////////////////
   // if input file present, over-write defaults with module inputs
-  FILE *fptr;
+  FILE *fptr = NULL;
   char line[MAX_LINE_LENGTH];
   char *dummy = new char[MAX_LINE_LENGTH];
   dummy[0] = 0;
@@ -276,13 +276,12 @@ int gFLDProblem::Initialize(HierarchyEntry &TopGrid, TopGridData &MetaData)
 	}
       }  // end ProblemType IF statement
 
+      fclose(fptr);
     }  // end successful file open
   }  // end if file name exists
  
   // clean up
   delete[] dummy;
-  rewind(fptr);
-  fclose(fptr);
 
 //   if (debug)  printf("  Initialize: verifying inputs\n");
 

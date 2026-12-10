@@ -229,7 +229,7 @@ int EvolvePhotons(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
     }
 
     if (debug && LoopTime == TRUE)
-      printf("EvolvePhotons[%" ISYM"]: dt = %" GSYM", Time = %" FSYM", ", 
+      printf("EvolvePhotons[%" ISYM "]: dt = %" GSYM ", Time = %" PSYM ", ",
 	     level, dtPhoton, PhotonTime);
       
     /* delete source if we are passed (or before) their lifetime (only
@@ -249,7 +249,7 @@ int EvolvePhotons(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
 	   DeleteSources) {
 	if (debug) {
 	  fprintf(stdout, "\nEvolvePhotons: Deleted Source on lifetime limit \n");
-	  fprintf(stdout, "EvolvePhotons:  %" GSYM" %" GSYM" %" GSYM" \n",
+	  fprintf(stdout, "EvolvePhotons:  %" GSYM " %" GSYM " %" GOUTSYM " \n",
 		  RS->CreationTime, RS->LifeTime, PhotonTime);
 	}
 	RS = DeleteRadiationSource(RS);
@@ -730,7 +730,7 @@ int EvolvePhotons(TopGridData *MetaData, LevelHierarchyEntry *LevelArray[],
 
         if (debug) {
           fprintf(stdout, "\nEvolvePhotons: Deleted Source on lifetime limit \n");
-          fprintf(stdout, "EvolvePhotons:  %" GSYM" %" GSYM" %" GSYM" \n",
+          fprintf(stdout, "EvolvePhotons:  %" GSYM " %" GSYM " %" GOUTSYM " \n",
                                              RS->CreationTime, RS->LifeTime, PhotonTime);
         }
 

@@ -264,6 +264,11 @@ herr_t AMRHDF5Writer::WriteTextures(  const int    timeStep,
     err |= checkErr(gridGrp = H5Gopen(fileId, gridDataName), gridDataName);
 
   assert(err==0);
+  if (err != 0) {
+    if (gridGrp >= 0)
+      H5Gclose(gridGrp);
+    return -1;
+  }
 
   for (i = 0; i < nFields; i++) {
 
@@ -389,6 +394,11 @@ herr_t AMRHDF5Writer::WriteFlat(  const int    timeStep,
     err |= checkErr(gridGrp = H5Gopen(fileId, gridDataName), gridDataName);
 
   assert(err==0);
+  if (err != 0) {
+    if (gridGrp >= 0)
+      H5Gclose(gridGrp);
+    return -1;
+  }
 
   dataspace = H5Screate_simple(3, hdims, hdims);
   dataset = H5Dcreate(fileId, fieldName, h5DataType, dataspace, H5P_DEFAULT);
@@ -444,12 +454,16 @@ herr_t AMRHDF5Writer::writeParticles ( const int nPart,
 
   err |= writeScalarAttribute(gridGrp, H5T_NATIVE_INT, "NumberOfParticles", 
 			      &nPart);
+  assert(err==0);
+  if (err != 0) {
+    if (gridGrp >= 0)
+      H5Gclose(gridGrp);
+    return -1;
+  }
   if (nPart == 0) {
     H5Gclose(gridGrp);
     return 0;
   }
-
-  assert(err==0);
 
   /* Write particle data */
 
@@ -652,12 +666,16 @@ herr_t AMRHDF5Writer::writeParticles2( const int nPart,
 	    nPart_recorded_here, nPart_recorded_here_new); //#####
   }
 
+  assert(err==0);
+  if (err != 0) {
+    if (gridGrp >= 0)
+      H5Gclose(gridGrp);
+    return -1;
+  }
   if (nPart == 0) {
     H5Gclose(gridGrp);
     return 0;
   }
-
-  assert(err==0);
 
   /* Write particle data */
 
@@ -977,6 +995,11 @@ herr_t AMRHDF5Writer::writeSeparateParticles ( const int nPart,
   }
 
   assert(err==0);
+  if (err != 0) {
+    if (partGrp >= 0)
+      H5Gclose(partGrp);
+    return -1;
+  }
 
   /* Write particle data */
 

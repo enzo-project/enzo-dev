@@ -264,13 +264,13 @@ int ClusterInitialize(FILE *fptr, FILE *Outfptr,
             ClusterUseParticles);
     fprintf(Outfptr, "ClusterUseColour          = %" ISYM"\n",
             ClusterUseColour);
-    fprintf(Outfptr, "ClusterInitialTemperature = %" GOUTSYM"\n",
-            ClusterInitialTemperature);
+    fprintf(Outfptr, "ClusterInitialTemperature = %" GOUTSYM "\n",
+            (FLOAT) ClusterInitialTemperature);
     fprintf(fptr, "ClusterInitialSpinParameter   = %" FSYM"\n",
 	    ClusterInitialSpinParameter);
-    fprintf(Outfptr, "ClusterUniformVelocity    = %" GOUTSYM" %" GOUTSYM" %" GOUTSYM"\n",
-            ClusterUniformVelocity[0], ClusterUniformVelocity[1],
-            ClusterUniformVelocity[2]);
+    fprintf(Outfptr, "ClusterUniformVelocity    = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",
+            (FLOAT) ClusterUniformVelocity[0], (FLOAT) ClusterUniformVelocity[1],
+            (FLOAT) ClusterUniformVelocity[2]);
     for (sphere = 0; sphere < ClusterNumberOfSpheres; sphere++) {
       fprintf(Outfptr, "ClusterSphereType[%" ISYM"] = %" ISYM"\n", sphere,
               ClusterSphereType[sphere]);
@@ -278,10 +278,10 @@ int ClusterInitialize(FILE *fptr, FILE *Outfptr,
               ClusterSphereRadius[sphere]);
       fprintf(Outfptr, "ClusterSphereCoreRadius[%" ISYM"] = %" GOUTSYM"\n", sphere,
               ClusterSphereCoreRadius[sphere]);
-      fprintf(Outfptr, "ClusterSphereDensity[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              ClusterSphereDensity[sphere]);
-      fprintf(Outfptr, "ClusterSphereTemperature[%" ISYM"] = %" GOUTSYM"\n", sphere,
-              ClusterSphereTemperature[sphere]);
+      fprintf(Outfptr, "ClusterSphereDensity[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) ClusterSphereDensity[sphere]);
+      fprintf(Outfptr, "ClusterSphereTemperature[%" ISYM "] = %" GOUTSYM "\n", sphere,
+              (FLOAT) ClusterSphereTemperature[sphere]);
       fprintf(Outfptr, "ClusterSpherePosition[%" ISYM"] = ", sphere);
       WriteListOfFloats(Outfptr, MetaData.TopGridRank,
                         ClusterSpherePosition[sphere]);

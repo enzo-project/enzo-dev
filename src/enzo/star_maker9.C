@@ -77,7 +77,7 @@ int star_maker9(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
   int           xo, yo, zo;
 #define MAX_SUPERCELL_NUMBER 1000
   float densthresh, ugrid, vgrid, wgrid;
-  double	jeansthresh, jlsquared, dx2, dist2, total_density, nearestdx2;
+  double	jeansthresh = 0.0, jlsquared = 0.0, dx2, dist2, total_density, nearestdx2;
   FLOAT		xpos, ypos, zpos, delx, dely, delz;
   double umass = (*d1)*POW(*x1,3)/SolarMass;
 
@@ -183,7 +183,7 @@ int star_maker9(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
 		  /* Remove mass from grid */
 	    
 // 		  d[index] = maxdens;
-		  printf("BigStarFormation: Star made at %" FSYM", %" FSYM", %" FSYM" \n ", xpos, ypos, zpos);
+		  printf("BigStarFormation: Star made at %" PSYM ", %" PSYM ", %" PSYM " \n ", xpos, ypos, zpos);
 		  //printf("now BigStarFormation = %" ISYM"\n", BigStarFormation);
 
 		  if (*imethod == 2) {
@@ -214,7 +214,7 @@ int star_maker9(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
 		  }
 
 
-		  printf("star_maker9: making new star, type = %" ISYM"\n",*ctype );
+		  printf("star_maker9: making new star, type = %" ISYM "\n",*ctype );
 		  mp[ii] = 0.0; //adddens;
 		  type[ii] = -*ctype;
 	      
@@ -254,7 +254,7 @@ int star_maker9(int *nx, int *ny, int *nz, int *size, float *d, float *te, float
   } // if BigStarForm
 
   if (ii > 0)
-    printf("P(%" ISYM"): star_maker9[add]: %" ISYM" new sink particles\n", *nproc, ii);
+    printf("P(%" ISYM "): star_maker9[add]: %" ISYM " new sink particles\n", *nproc, ii);
 
   if (ii >= *nmax) {
     fprintf(stdout, "star_maker9: reached max new particle count");

@@ -34,7 +34,7 @@ FLOAT FindCrossSection(int type, float energy)
 {
 
   float sigma;
-  float e0, sigma0, ya, P, yw, y0, y1;
+  float e0 = 0.0, sigma0 = 0.0, ya = 0.0, P = 0.0, yw = 0.0, y0 = 0.0, y1 = 0.0;
 
   switch (type) {
 
@@ -71,6 +71,9 @@ FLOAT FindCrossSection(int type, float energy)
   case 3:
     sigma0 = 3.71;  
     break;
+
+  default:
+    return tiny_number;
 
   } // ENDSWITCH
 

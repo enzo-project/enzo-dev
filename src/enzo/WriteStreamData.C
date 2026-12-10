@@ -201,8 +201,11 @@ int WriteStreamData(LevelHierarchyEntry *LevelArray[], int level,
   /* Write all grids at (1) l<level with radiation (their temperatures
      can change quickly!) or (2) l=level and finer */
 
-  int FineGrainWriting, ilvl, StartLevel = level, WriteMe = TRUE;
+  int ilvl, StartLevel = level, WriteMe = TRUE;
   FLOAT WriteTime = LevelArray[level]->GridData->ReturnTime();
+
+#ifdef TRANSFER
+  int FineGrainWriting;
   int IonFrontPresent[MAX_DEPTH_OF_HIERARCHY];
 
   // Only write coarse grids with ionization fronts if the movie data
@@ -218,7 +221,6 @@ int WriteStreamData(LevelHierarchyEntry *LevelArray[], int level,
   } // ENDFOR movie fields
 
   // First search grids with l<level for ionization fronts
-#ifdef TRANSFER
   if (RadiativeTransfer && level > 0 && FineGrainWriting) {
     for (ilvl = 0; ilvl < level; ilvl++) {
       IonFrontPresent[ilvl] = FALSE;
