@@ -96,9 +96,9 @@ int gFLDProblem::Dump(EnzoVector *ucur)
   }
   
 
-  char *ofile = new char[12];
-  char *tmp_str = new char[3];
-  char *tmp_str2 = new char[3];
+  char *ofile = new char[160];
+  char *tmp_str = new char[64];
+  char *tmp_str2 = new char[64];
   for (int ns=0; ns<=Nchem+1; ns++) {
 
     sprintf(tmp_str,"%"ISYM,ns);
@@ -184,6 +184,7 @@ int gFLDProblem::Dump(EnzoVector *ucur)
   }
   delete[] ofile;
   delete[] tmp_str;
+  delete[] tmp_str2;
 
   return SUCCESS;
 }
