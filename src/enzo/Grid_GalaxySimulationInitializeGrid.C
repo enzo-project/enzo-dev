@@ -981,7 +981,7 @@ void DiskForceBalance(FLOAT cellwidth, FLOAT z, double density, struct CGMdata& 
   double PDMComp1(double zint);          // (density times dark matter halo force)
   double PDMComp2(double zint);          // same but for r2 (3D distance plane)
 
-  double Pressure,Pressure2,zicm,zicm2,zicmf=0.0,zsmall=0.0,
+  double Pressure=0.0,Pressure2=0.0,zicm=0.0,zicm2=0.0,zicmf=0.0,zsmall=0.0,
     zicm2f=0.0,zint,FdPdR,FtotR,denuse,rsph,vrot,bulgeComp,rsph_icm;
 
   /* Distances in cgs */
@@ -1265,7 +1265,7 @@ void polint(double xa[],double ya[],int n,double x,double *y,double *dy)
   
   *y=ya[ns--];
   for (m=1;m<n;m++) {
-    for (i=1;i<=n;i++) {
+    for (i=1;i<=n-m;i++) {
       ho=xa[i]-x;
       hp=xa[i+m]-x;
       w=polint_c[i+1]-polint_d[i];

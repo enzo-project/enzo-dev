@@ -276,9 +276,9 @@ void jb_print_header (vector<string> & Attribute_name,
 		      vector<string> & Counter_name, 
 		      vector<string> & Counter_type)
 {
-  if (global_version_write == "0.0") {
+  if (strcmp(global_version_write, "0.0") == 0) {
     jb_print_header0 (Attribute_name, Counter_name, Counter_type);
-  } else if (global_version_write == "1.0") {
+  } else if (strcmp(global_version_write, "1.0") == 0) {
     jb_print_header1 (Attribute_name, Counter_name, Counter_type);
   } else {
     fprintf (stderr, "Error: Unknown version %s in jb_print_header!\n",

@@ -62,7 +62,9 @@ int grid::PutSinkRestartInitialize(int level, int *NumberOfCellsSet)
     NumberOfStars = 64;
     printf("Adding Sink Particles. \n");
     NumberOfParticleAttributes = 3;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
     double mass_m = 3.415*SolarMass; //Mass of massive stars
     double mass_s = 0.01*SolarMass; //Mass of small stars
@@ -96,11 +98,13 @@ int grid::PutSinkRestartInitialize(int level, int *NumberOfCellsSet)
 	  ParticleAttribute[0][l] = 0.0; // creation time             
 	  ParticleAttribute[1][l] = t_dyn_m; // t_dyn
 	  ParticleAttribute[2][l] = mass_m;
+#ifdef WINDS
 	  if (StellarWindFeedback) {
 	    ParticleAttribute[3][l] = 1.0;  
 	    ParticleAttribute[4][l] = 0.0;
 	    ParticleAttribute[5][l] = 0.0;
 	  }
+#endif
 	  this->ClearParticleAccelerations();
 	  printf("Completed particle %i, position %g,%g,%g \n",l,ParticlePosition[0][l],ParticlePosition[1][l],ParticlePosition[2][l]);
 	}

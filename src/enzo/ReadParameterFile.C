@@ -2144,6 +2144,12 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ENZO_FAIL("CR physics can only be used with HydroMethod = 4 if DualEnergyFormalism is turned on!\n");
   }
 
+#ifndef WINDS
+  if (StellarWindFeedback) {
+    ENZO_FAIL("StellarWindFeedback requires compiling with -DWINDS.\n");
+  }
+#endif
+
   if (debug) printf("Initialdt in ReadParameterFile = %e\n", *Initialdt);
 
   //

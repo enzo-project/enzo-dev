@@ -631,7 +631,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     NumberOfStars = 1;    
     NumberOfParticleAttributes = 3;
     //    MaximumParticleNumber = 1;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
 
     ParticleMass[0] = den_p;
@@ -648,11 +650,13 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
     ParticleAttribute[1][0] = t_dyn;
     ParticleAttribute[2][0] = mass_p;
 
+#ifdef WINDS
     if (StellarWindFeedback) {
       ParticleAttribute[3][0] = 1.0;  
       ParticleAttribute[4][0] = 0.0;
       ParticleAttribute[5][0] = 0.0;
     }
+#endif
 
     for (i = 0; i< MAX_DIMENSION+1; i++){
       ParticleAcceleration[i] = NULL;
@@ -669,7 +673,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
     printf("Adding Sink Particles. \n");
     NumberOfParticleAttributes = 3;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
 
     //    double mass_p = 20.0*1.989e33;
@@ -711,11 +717,13 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 	  ParticleAttribute[1][l] = t_dyn_m; // t_dyn
 	  ParticleAttribute[2][l] = mass_m;
 
+#ifdef WINDS
 	  if (StellarWindFeedback) {
 	    ParticleAttribute[3][l] = 1.0;  
 	    ParticleAttribute[4][l] = 0.0;
 	    ParticleAttribute[5][l] = 0.0;
 	  }
+#endif
 	  /*for (m = 0; m< MAX_DIMENSION+1; m++){
 	    ParticleAcceleration[m][l] = NULL;
 	    }*/
@@ -736,7 +744,9 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 
     printf("Adding Dummy Sink Particles. \n");
     NumberOfParticleAttributes = 3;
+#ifdef WINDS
     if (StellarWindFeedback) NumberOfParticleAttributes = 6;
+#endif
     this->AllocateNewParticles(NumberOfParticles);
 
     //    double mass_p = 20.0*1.989e33;
@@ -770,11 +780,13 @@ int grid::TurbulenceInitializeGrid(float CloudDensity, float CloudSoundSpeed, FL
 	  ParticleAttribute[1][l] = 0.0; //t_dyn_m; // t_dyn
 	  ParticleAttribute[2][l] = mass_m;
 
+#ifdef WINDS
 	  if (StellarWindFeedback) {
 	    ParticleAttribute[3][l] = 1.0;  
 	    ParticleAttribute[4][l] = 0.0;
 	    ParticleAttribute[5][l] = 0.0;
 	  }
+#endif
 	  /*for (m = 0; m< MAX_DIMENSION+1; m++){
 	    ParticleAcceleration[m][l] = NULL;
 	    }*/
