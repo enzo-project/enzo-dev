@@ -25,6 +25,7 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PhotonTimestepHelpers.h"
 #include "RadiativeTransferParameters.h"
 #include "phys_constants.h"
 
@@ -81,12 +82,11 @@ float grid::ComputePhotonTimestepTau(float DensityUnits, float LengthUnits,
   temperature = new float[size];
   this->ComputeTemperatureField(temperature);  
 
-  int tidx, nbins;
-  float HIIdot, a3inv, a6inv, kr1, kr2, tau;
-  float logtem, logtem0, logtem9, dlogtem, t1, t2, tdef;
+  int nbins;
+  float HIIdot, a3inv, kr1, kr2, tau;
+  float logtem, logtem0, logtem9, dlogtem;
 
   a3inv = 1.0/(a*a*a);
-  a6inv = a3inv * a3inv;
 
 #ifdef USE_GRACKLE
   if (grackle_data->use_grackle == TRUE) {
@@ -120,31 +120,27 @@ float grid::ComputePhotonTimestepTau(float DensityUnits, float LengthUnits,
 	  // optical depth in a cell
 	  tau = sigma_dx * BaryonField[HINum][index];
 
-	  logtem = min( max( log(temperature[index]), logtem0 ), logtem9 );
-	  tidx = min( nbins-1, max(1, int((logtem - logtem0) / dlogtem)+1) );
-	  t1 = logtem0 + (tidx - 1) * dlogtem;
-	  t2 = logtem0 + (tidx    ) * dlogtem;
-	  tdef = t2 - t1;
+	  logtem = log(temperature[index]);
 
 #ifdef USE_GRACKLE
 	  if (grackle_data->use_grackle == TRUE) {
-	    kr1 = grackle_rates.k1[tidx] + (logtem - t1) * 
-	      (grackle_rates.k1[tidx+1] - grackle_rates.k1[tidx]) / tdef;
-	    kr2 = grackle_rates.k2[tidx] + (logtem - t1) * 
-	      (grackle_rates.k2[tidx+1] - grackle_rates.k2[tidx]) / tdef;
+	    kr1 = InterpolateLogRateTable(grackle_rates.k1, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
+	    kr2 = InterpolateLogRateTable(grackle_rates.k2, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
 	  } else
 #endif
 	  {
-	    kr1 = RateData.k1[tidx] + (logtem - t1) * 
-	      (RateData.k1[tidx+1] - RateData.k1[tidx]) / tdef;
-	    kr2 = RateData.k2[tidx] + (logtem - t1) * 
-	      (RateData.k2[tidx+1] - RateData.k2[tidx]) / tdef;
+	    kr1 = InterpolateLogRateTable(RateData.k1, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
+	    kr2 = InterpolateLogRateTable(RateData.k2, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
 	  }
 
-	  HIIdot = a6inv *
-	    (kr1 * BaryonField[HINum][index] * BaryonField[DeNum][index] -
-	     kr2 * BaryonField[HIINum][index] * BaryonField[DeNum][index]) +
-	    a3inv * BaryonField[HINum][index] * BaryonField[kphHINum][index];
+	  HIIdot = ComputeComovingHIIdot(
+	      a3inv, kr1, kr2, BaryonField[HINum][index],
+	      BaryonField[HIINum][index], BaryonField[DeNum][index],
+	      BaryonField[kphHINum][index]);
 
 	  this_dt = MAX_CHANGE * BaryonField[HINum][index] / 
 	    (HIIdot * min(tau, 1.0));
