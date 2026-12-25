@@ -44,6 +44,9 @@ void my_exit(int status);
  
 int ReadDataHierarchy(FILE *fptr, hid_t Hfile_id, HierarchyEntry *TopGrid, int GridID, HierarchyEntry *ParentGrid, FILE *log_fptr);
 int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt);
+#ifdef TRANSFER
+int RadiativeTransferReadParameters(FILE *fptr);
+#endif
 int ReadStarParticleData(FILE *fptr, hid_t Hfile_id, FILE *log_fptr);
 int ReadRadiationData(FILE *fptr);
 int AssignGridToTaskMap(Eint64 *GridIndex, Eint64 *Mem, int Ngrids);
@@ -109,8 +112,16 @@ int ReadAllData(char *name, HierarchyEntry *TopGrid, TopGridData &MetaData,
     ENZO_VFAIL("Error opening input file %s.\n", name)
   }
   if (ReadParameterFile(fptr, MetaData, Initialdt) == FAIL) {
+        fclose(fptr);
         ENZO_FAIL("Error in ReadParameterFile.");
   }
+#ifdef TRANSFER
+  rewind(fptr);
+  if (RadiativeTransferReadParameters(fptr) == FAIL) {
+    fclose(fptr);
+    ENZO_FAIL("Error in RadiativeTransferReadParameters.");
+  }
+#endif
  
   /* Close main file. */
   fprintf(stderr, "fclose: opening boundary condition file: %s\n", MetaData.BoundaryConditionName);

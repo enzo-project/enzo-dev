@@ -90,7 +90,9 @@ int RadiativeTransferWriteParameters(FILE *fptr)
   fprintf(fptr, "RadiativeTransferH2IIDiss                 = %"ISYM"\n", 
 	  RadiativeTransferH2IIDiss);
   fprintf(fptr, "RadiativeTransferTraceSpectrumTable       = %s\n\n", 
-	  RadiativeTransferTraceSpectrumTable);
+	  (RadiativeTransferTraceSpectrumTable != NULL)
+	      ? RadiativeTransferTraceSpectrumTable
+	      : "spectrum_table.dat");
 
   return SUCCESS;
 }
