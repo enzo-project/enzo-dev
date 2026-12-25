@@ -47,8 +47,10 @@ int CommunicationTransferActiveParticles
 (grid *GridPointer[], int NumberOfGrids, int TopGridDims[])
 {
 
-  if (NumberOfGrids == 1)
+  if (NumberOfGrids == 1) {
+    GridPointer[0]->WrapPeriodicActiveParticlePositions();
     return SUCCESS;
+  }
 
   int i, j, jstart, jend, dim, grid, proc, DisplacementCount, ThisCount;
   float ExactDims, ExactCount;

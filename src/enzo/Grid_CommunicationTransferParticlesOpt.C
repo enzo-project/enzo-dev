@@ -26,10 +26,29 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PeriodicParticleWrap.h"
 #include "Hierarchy.h"
 
 int search_lower_bound(int *arr, int value, int low, int high, 
 		       int total);
+
+void grid::WrapPeriodicParticlePositions()
+{
+  if (MyProcessorNumber != ProcessorNumber || NumberOfParticles <= 0)
+    return;
+  for (int dim = 0; dim < GridRank; dim++) {
+    if (!IsDomainPeriodicAxis(dim) || ParticlePosition[dim] == NULL)
+      continue;
+    const FLOAT left = DomainLeftEdge[dim];
+    const FLOAT right = DomainRightEdge[dim];
+    for (int i = 0; i < NumberOfParticles; i++) {
+      if (ParticlePosition[dim][i] < left || ParticlePosition[dim][i] >= right) {
+        ParticlePosition[dim][i] =
+            WrapPeriodicParticleCoord(ParticlePosition[dim][i], left, right);
+      }
+    }
+  }
+}
  
 int grid::CommunicationTransferParticles(grid* Grids[], int NumberOfGrids,
 					 int ThisGridNum, int TopGridDims[],
@@ -75,20 +94,14 @@ int grid::CommunicationTransferParticles(grid* Grids[], int NumberOfGrids,
  
     ToGrid = new int[NumberOfParticles];
 
-    float DomainWidth[MAX_DIMENSION], DomainWidthInv[MAX_DIMENSION];
+    FLOAT DomainWidth[MAX_DIMENSION], DomainWidthInv[MAX_DIMENSION];
     for (dim = 0; dim < MAX_DIMENSION; dim++) {
       DomainWidth[dim] = DomainRightEdge[dim] - DomainLeftEdge[dim];
-      DomainWidthInv[dim] = 1.0/DomainWidth[dim];
+      DomainWidthInv[dim] = FLOAT(1.0) / DomainWidth[dim];
     }
 
     // Periodic boundaries
-    for (dim = 0; dim < GridRank; dim++) 
-      for (i = 0; i < NumberOfParticles; i++) {
-	if (ParticlePosition[dim][i] > DomainRightEdge[dim])
-	  ParticlePosition[dim][i] -= DomainWidth[dim];
-	else if (ParticlePosition[dim][i] < DomainLeftEdge[dim])
-	  ParticlePosition[dim][i] += DomainWidth[dim];
-      }
+    this->WrapPeriodicParticlePositions();
 
     for (i = 0; i < NumberOfParticles; i++) {
 

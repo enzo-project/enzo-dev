@@ -33,6 +33,7 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PeriodicParticleWrap.h"
 void my_exit(int status);
  
 // HDF5 function prototypes
@@ -1184,16 +1185,22 @@ int grid::Group_WriteGrid(FILE *fptr, char *base_name, int grid_id, HDF5_hid_t f
  
     TempIntArray[0] = NumberOfParticles;
 
+    ScopedPeriodicCoordBuffer periodic_pos_buf;
     for (dim = 0; dim < GridRank; dim++) {
+      const bool wrap_dim =
+          (CheckpointRestart == FALSE) && IsDomainPeriodicAxis(dim);
+      const FLOAT *pos_out = periodic_pos_buf.Prepare(
+          ParticlePosition[dim], NumberOfParticles, wrap_dim,
+          DomainLeftEdge[dim], DomainRightEdge[dim]);
  
       /* Convert to 64 if 128, either just write out. */
  
       if (sizeof(FLOAT) == 16) {
-        long_temp_pointer = (float128*) ParticlePosition[dim];
+        long_temp_pointer = (float128*) pos_out;
       }
       else
       {
-	temp_pointer = (io_type*) ParticlePosition[dim];
+	temp_pointer = (io_type*) pos_out;
       }
  
  

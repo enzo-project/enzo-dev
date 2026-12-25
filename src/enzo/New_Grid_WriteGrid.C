@@ -35,6 +35,7 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PeriodicParticleWrap.h"
 #include "ActiveParticle.h"
 
 void my_exit(int status);
@@ -770,9 +771,15 @@ int grid::Group_WriteGrid(FILE *fptr, char *base_name, int grid_id, HDF5_hid_t f
 
     TempIntArray[0] = NumberOfParticles;
 
+    ScopedPeriodicCoordBuffer periodic_pos_buf;
     for (dim = 0; dim < GridRank; dim++) {
+      const bool wrap_dim =
+          (CheckpointRestart == FALSE) && IsDomainPeriodicAxis(dim);
+      const FLOAT *pos_out = periodic_pos_buf.Prepare(
+          ParticlePosition[dim], NumberOfParticles, wrap_dim,
+          DomainLeftEdge[dim], DomainRightEdge[dim]);
       this->write_dataset(1, TempIntArray, ParticlePositionLabel[dim],
-          group_id, HDF5_FILE_PREC, (VOIDP) ParticlePosition[dim], FALSE);
+          group_id, HDF5_FILE_PREC, (VOIDP) pos_out, FALSE);
     }
 
     /* Copy particle velocities to temp and write them. */

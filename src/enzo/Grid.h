@@ -1701,6 +1701,10 @@ int CreateParticleTypeGrouping(hid_t ptype_dset,
 
 /* Transfer particle amount level 0 grids. */
 
+  void WrapPeriodicParticlePositions();
+  void WrapPeriodicStarPositions();
+  void WrapPeriodicActiveParticlePositions();
+
   int CommunicationTransferParticles(grid* Grids[], int NumberOfGrids,
 				     int ThisGridNum, int TopGridDims[],
 				     int *&NumberToMove, 

@@ -166,6 +166,8 @@ int SetDefaultGlobalValues(TopGridData &MetaData)
     MetaData.TopGridDims[dim]                = INT_UNDEFINED;
     MetaData.LeftFaceBoundaryCondition[dim]  = reflecting;
     MetaData.RightFaceBoundaryCondition[dim] = reflecting;
+    DomainLeftBoundaryCondition[dim]         = reflecting;
+    DomainRightBoundaryCondition[dim]        = reflecting;
   }
   MetaData.BoundaryConditionName = NULL;
  

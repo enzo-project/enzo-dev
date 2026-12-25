@@ -27,6 +27,7 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PeriodicParticleWrap.h"
 #include "Hierarchy.h"
 
 Star *PopStar(Star * &Node);
@@ -34,6 +35,24 @@ Star* StarBufferToList(StarBuffer buffer);
 void InsertStarAfter(Star * &Node, Star * &NewNode);
 int search_lower_bound(int *arr, int value, int low, int high, 
 		       int total);
+
+void grid::WrapPeriodicStarPositions()
+{
+  if (MyProcessorNumber != ProcessorNumber || NumberOfStars <= 0)
+    return;
+  for (int dim = 0; dim < GridRank; dim++) {
+    if (!IsDomainPeriodicAxis(dim))
+      continue;
+    const FLOAT left = DomainLeftEdge[dim];
+    const FLOAT right = DomainRightEdge[dim];
+    for (Star *cstar = Stars; cstar; cstar = cstar->NextStar) {
+      if (cstar->pos[dim] < left || cstar->pos[dim] >= right) {
+        cstar->pos[dim] =
+            WrapPeriodicParticleCoord(cstar->pos[dim], left, right);
+      }
+    }
+  }
+}
  
 int grid::CommunicationTransferStars(grid* Grids[], int NumberOfGrids,
 				     int ThisGridNum, int TopGridDims[],
@@ -78,20 +97,14 @@ int grid::CommunicationTransferStars(grid* Grids[], int NumberOfGrids,
  
     ToGrid = new int[NumberOfStars];
 
-    float DomainWidth[MAX_DIMENSION], DomainWidthInv[MAX_DIMENSION];
+    FLOAT DomainWidth[MAX_DIMENSION], DomainWidthInv[MAX_DIMENSION];
     for (dim = 0; dim < MAX_DIMENSION; dim++) {
       DomainWidth[dim] = DomainRightEdge[dim] - DomainLeftEdge[dim];
-      DomainWidthInv[dim] = 1.0/DomainWidth[dim];
+      DomainWidthInv[dim] = FLOAT(1.0) / DomainWidth[dim];
     }
 
     // Periodic boundaries
-    for (dim = 0; dim < GridRank; dim++) 
-      for (cstar = Stars; cstar; cstar = cstar->NextStar) {
-	if (cstar->pos[dim] > DomainRightEdge[dim])
-	  cstar->pos[dim] -= DomainWidth[dim];
-	else if (cstar->pos[dim] < DomainLeftEdge[dim])
-	  cstar->pos[dim] += DomainWidth[dim];
-      }
+    this->WrapPeriodicStarPositions();
 
     for (cstar = Stars, i = 0; cstar; cstar = cstar->NextStar, i++) {
 

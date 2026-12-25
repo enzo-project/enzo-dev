@@ -49,8 +49,10 @@ int CommunicationTransferStars(grid *GridPointer[], int NumberOfGrids,
 			       int TopGridDims[])
 {
 
-  if (NumberOfGrids == 1)
+  if (NumberOfGrids == 1) {
+    GridPointer[0]->WrapPeriodicStarPositions();
     return SUCCESS;
+  }
 
   int i, j, jstart, jend, dim, grid, proc, DisplacementCount, ThisCount;
   float ExactDims, ExactCount;
