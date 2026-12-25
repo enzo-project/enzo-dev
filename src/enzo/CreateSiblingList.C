@@ -47,7 +47,7 @@ int CreateSiblingList(HierarchyEntry ** Grids, int NumberOfGrids, SiblingGridLis
 
   if (NumberOfGrids == 1) {   // only "sibling" is itself.
     SiblingList[0].NumberOfSiblings = 1;
-    SiblingList[0].GridList = new grid*;
+    SiblingList[0].GridList = new grid*[1];
     SiblingList[0].GridList[0] = Grids[0]->GridData;
     return SUCCESS;
   }
