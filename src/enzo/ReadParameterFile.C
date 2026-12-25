@@ -2058,6 +2058,23 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
   } // ENDIF PopIIISupernovaMustRefine
 //del
 
+  bool has_mrp_flagging = false;
+  for (method = 0; method < MAX_FLAGGING_METHODS; method++)
+    if (CellFlaggingMethod[method] == 8) {
+      has_mrp_flagging = true;
+      break;
+    }
+  const bool mrp_requested =
+      (MustRefineParticlesCreateParticles > 0) ||
+      (MustRefineParticlesRefineToLevel > 0) ||
+      (MustRefineParticlesRefineToLevelAutoAdjust > 0) ||
+      (MustRefineParticlesMinimumMass > 0.0) ||
+      (ParticleSplitterMustRefine == TRUE);
+  if (mrp_requested && !has_mrp_flagging) {
+    ENZO_FAIL("Must-refine particle parameters are set, but CellFlaggingMethod "
+              "does not include 8 (MustRefineParticles). Add 8 to CellFlaggingMethod.\n");
+  }
+
   if (TracerParticleOn) {
     ParticleTypeInFile = TRUE;
   }
