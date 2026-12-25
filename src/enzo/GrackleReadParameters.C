@@ -243,6 +243,9 @@ int GrackleReadParameters(FILE *fptr, FLOAT InitTime)
     ENZO_FAIL("Error in Grackle initialize_chemistry_data.\n");
   }
 
+  VerifyGracklePrecisionConsistency(&grackle_units, sizeof(float),
+                                    MyProcessorNumber == ROOT_PROCESSOR);
+
   /*
     Return this value to Enzo's storage as Grackle will change this value during
     initialization (see Grackle PR #200
