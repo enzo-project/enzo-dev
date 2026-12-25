@@ -1514,17 +1514,54 @@ General Hydrodynamics Parameters
 ``CoolingTimestepSafetyFactor`` (external)
     Described in ``UseCoolingTime``.  Default: 0.1
 ``DualEnergyFormalism`` (external)
-    The dual energy formalism is needed to make total energy schemes
-    such as PPM DE and PPM LR stable and accurate in the
-    "hyper-Machian" regime (i.e. where the ratio of thermal energy to
-    total energy < ~0.001). Turn on for cosmology runs with PPM DE and
-    PPM LR. Automatically turned off when used with the hydro method
-    ZEUS. Integer flag (0 - off, 1 - on). When turned on, there are two
-    energy fields: total energy and thermal energy. Default: 0
+    The dual energy formalism evolves a separate specific internal
+    energy field (``GasEnergy``) alongside the conserved specific total
+    energy field (``TotalEnergy``) so total-energy Godunov schemes such
+    as PPM DE (``HydroMethod`` = 0), PPM LR (``HydroMethod`` = 1), and
+    MUSCL-RK (``HydroMethod`` = 3, 4) remain stable and accurate in
+    high-Mach flows where thermal energy is a tiny fraction of kinetic
+    (or magnetic) energy. Turn on for cosmological simulations with PPM
+    or MUSCL-RK. Automatically turned off when used with ``HydroMethod``
+    = 2 (ZEUS). Integer flag (0 - off, 1 - on).
+
+    In PPM (``HydroMethod`` = 0), ``Grid::ComputePressure`` is evaluated
+    once prior to the directional sweeps and always computes thermal
+    pressure directly from ``GasEnergy`` when ``DualEnergyFormalism`` =
+    1 (ignoring ``DualEnergyFormalismEta1``); that pre-step 3D pressure
+    field is reused across the ``x``, ``y``, and ``z`` sweeps. In pure
+    hydrodynamics, Enzo's native radiative cooling updates
+    ``TotalEnergy`` incrementally by the cooling/heating change
+    ``Delta(GasEnergy)`` so ``TotalEnergy`` is not implicitly reset to
+    ``GasEnergy + E_kin`` outside of the ``Eta1`` synchronization
+    criterion, whereas Grackle and MHD radiative cooling reconstruct
+    ``TotalEnergy = GasEnergy + E_kin (+ E_mag)``. Default: 0
 ``DualEnergyFormalismEta1``, ``DualEnergyFormalismEta2`` (external)
-    These two parameters are part of the dual energy formalism and
-    should probably not be changed. Defaults: 0.001 and 0.1
-    respectively.
+    Dimensionless thresholds controlling dual-energy switching and
+    synchronization (defaults: ``0.001`` and ``0.1``, respectively):
+
+    * **In PPM (``HydroMethod`` = 0)**: After each directional Euler
+      sweep (``pgas2d_dual``), let ``e_tot_therm = TotalEnergy -
+      E_kin``. ``DualEnergyFormalismEta2`` governs shock-heating
+      selection of ``GasEnergy``: if ``rho * e_tot_therm / max(rho_L *
+      E_L, rho * E, rho_R * E_R) > DualEnergyFormalismEta2`` (comparing
+      against the 1D sweep neighbors), ``GasEnergy`` is reset to
+      ``e_tot_therm``; otherwise the separately advected ``GasEnergy``
+      is retained. ``DualEnergyFormalismEta1`` is used *only* at the end
+      of that post-sweep synchronization to decide whether
+      ``TotalEnergy`` is overwritten: when ``e_tot_therm / TotalEnergy
+      <= DualEnergyFormalismEta1``, ``TotalEnergy`` is resynchronized to
+      ``GasEnergy + E_kin`` (otherwise ``TotalEnergy`` is left
+      unchanged). Note that ``inteuler`` also uses
+      ``DualEnergyFormalismEta2`` when selecting ``GasEnergy`` during
+      left/right state reconstruction, and ``Grid::ComputePressure``
+      does not consult ``Eta1``.
+    * **In MUSCL-RK (``HydroMethod`` = 3, 4)**: After each RK stage,
+      ``GasEnergy`` is synchronized from ``e_tot_therm = TotalEnergy -
+      E_kin (- E_mag)`` when ``rho * e_tot_therm / max_neighbor(rho * E)
+      > DualEnergyFormalismEta2`` or when ``c_s^2 >
+      DualEnergyFormalismEta1 * v^2`` (and ``c_s^2 >
+      DualEnergyFormalismEta1 * v_A^2`` in MHD) with ``e_tot_therm >
+      0.5 * GasEnergy``.
 ``PressureFree`` (external)
     A flag that is interpreted by the PPM DE hydro method as an
     indicator that it should try and mimic a pressure-free fluid. A
