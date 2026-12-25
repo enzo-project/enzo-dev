@@ -265,14 +265,24 @@
       
       if (imetal == 1) then
          do i = is+1, ie+1
-            tgas(i) = tgas(i) + metal(i,j,k)/mu_metal
-            metallicity(i) = metal(i,j,k) / d(i,j,k) / z_solar
+            if ( itmask(i) ) then
+               tgas(i) = tgas(i) + metal(i,j,k)/mu_metal
+               if (d(i,j,k) > 0._RKIND) then
+                  metallicity(i) = metal(i,j,k) / d(i,j,k) / z_solar
+               else
+                  metallicity(i) = 0._RKIND
+               endif
+            endif
          enddo
       endif
 
       do i = is+1, ie+1
          if ( itmask(i) ) then
-            tgas(i) = max(p2d(i)*utem/tgas(i), temstart)
+            if (tgas(i) > 0._RKIND) then
+               tgas(i) = max(p2d(i)*utem/tgas(i), temstart)
+            else
+               tgas(i) = temstart
+            endif
             nh(i) = rhoH(i) * dom
          end if
       enddo
@@ -285,20 +295,24 @@
             nH2 = 0.5_RKIND*(H2I(i,j,k) + H2II(i,j,k))
             nother = (HeI(i,j,k) + HeII(i,j,k) + HeIII(i,j,k))/4._RKIND
      &           + HI(i,j,k) + HII(i,j,k) + de(i,j,k)
-            if (nH2/nother > 1.0e-3) then
-               x = 6100._RKIND/tgas(i) ! not quite self-consistent
-               if (x > 10._RKIND) then
-                  gamma2 = 0.5_RKIND*5._RKIND
+            if (nH2 + nother > 0._RKIND) then
+               if (nother > 0._RKIND .and.
+     &             nH2 > 1.0e-3_RKIND*nother) then
+                  x = 6100._RKIND/tgas(i) ! not quite self-consistent
+                  if (x > 10._RKIND) then
+                     gamma2 = 0.5_RKIND*5._RKIND
+                  else
+                     gamma2 = 0.5_RKIND*(5._RKIND + 2._RKIND*x**2 *
+     &                    exp(x)/(exp(x)-1)**2)
+                  endif
                else
-                  gamma2 = 0.5_RKIND*(5._RKIND + 2._RKIND*x**2 * 
-     &                 exp(x)/(exp(x)-1)**2)
+                  gamma2 = 2.5_RKIND
                endif
-            else
-               gamma2 = 2.5_RKIND
+               gamma2 = 1._RKIND + (nH2 + nother)/
+     &                         (nH2*gamma2 + nother/(gamma-1._RKIND))
+               tgas(i) = tgas(i) *
+     &              (gamma2 - 1._RKIND)/(gamma - 1._RKIND)
             endif
-            gamma2 = 1._RKIND + (nH2 + nother)/
-     &                      (nH2*gamma2 + nother/(gamma-1._RKIND))
-            tgas(i) = tgas(i) * (gamma2 - 1._RKIND)/(gamma - 1._RKIND)
             if (tgas(i) .ne. tgas(i)) then
                write(6,*) 'NaN in tgas[1a]: ', i, j, k, edot(i), 
      &              HI(i,j,k), HII(i,j,k), HeI(i,j,k), HeII(i,j,k), 

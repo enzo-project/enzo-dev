@@ -169,7 +169,13 @@
       do k = ks+1, ke+1
        do j = js+1, je+1
          do i = is+1, ie+1
-            itmask(i) = .true.
+            if (d(i,j,k) .gt. 0._RKIND) then
+               itmask(i) = .true.
+            else
+               itmask(i) = .false.
+               edot(i) = 0._RKIND
+               p2d(i) = 0._RKIND
+            endif
          end do
 
 !        Compute the cooling rate
@@ -212,17 +218,27 @@
 !           in cool1d_multi)
          if (coolonly .eq. 1) then
             do i = is+1, ie+1
-               energy = max(p2d(i)/(gamma-1._RKIND), tiny)   
-               if (edot(i) .lt. 0._RKIND) then
-                  cooltime(i,j,k) = -energy/edot(i)
+               if (.not. itmask(i)) then
+                  cooltime(i,j,k) = 0._RKIND
                else
-                  cooltime(i,j,k) = huge;
+                  energy = max(p2d(i)/(gamma-1._RKIND), tiny)
+                  if (edot(i) .lt. 0._RKIND) then
+                     cooltime(i,j,k) = -energy/edot(i)
+                  else
+                     cooltime(i,j,k) = huge
+                  endif
                endif
             enddo
          else
             do i = is+1, ie+1
-               energy = max(p2d(i)/(gamma-1._RKIND), tiny)   
-               cooltime(i,j,k) = abs(energy/edot(i))
+               if (.not. itmask(i)) then
+                  cooltime(i,j,k) = 0._RKIND
+               else if (edot(i) .ne. 0._RKIND) then
+                  energy = max(p2d(i)/(gamma-1._RKIND), tiny)
+                  cooltime(i,j,k) = abs(energy/edot(i))
+               else
+                  cooltime(i,j,k) = huge
+               endif
             enddo
          endif
 

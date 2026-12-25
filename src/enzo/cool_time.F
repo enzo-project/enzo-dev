@@ -85,8 +85,14 @@ c
 c        Compute the cooling time on the slice
 c
          do i = is+1, ie+1
-            energy = max(p2d(i)/d(i,j,k)/(gamma-1._RKIND), tiny)
-            cooltime(i,j,k) = abs(energy/edot(i))
+            if (d(i,j,k) .le. 0._RKIND) then
+               cooltime(i,j,k) = 0._RKIND
+            else if (edot(i) .ne. 0._RKIND) then
+               energy = max(p2d(i)/d(i,j,k)/(gamma-1._RKIND), tiny)
+               cooltime(i,j,k) = abs(energy/edot(i))
+            else
+               cooltime(i,j,k) = huge
+            endif
          enddo
 c
 c       Set the density back to comoving
