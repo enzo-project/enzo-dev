@@ -83,6 +83,11 @@ int ComputePotentialFieldLevelZero(TopGridData *MetaData,
 
 int GenerateGridArray(LevelHierarchyEntry *LevelArray[], int level,
 		      HierarchyEntry **Grids[]);
+#ifdef FAST_SIB
+int CreateSiblingList(HierarchyEntry **Grids, int NumberOfGrids,
+		      SiblingGridList *SiblingList, int StaticLevelZero,
+		      TopGridData *MetaData, int level);
+#endif
  
  
  
@@ -124,7 +129,34 @@ int PrepareDensityField(LevelHierarchyEntry *LevelArray[],
   typedef HierarchyEntry* HierarchyEntryPointer;
   HierarchyEntry **Grids;
   int NumberOfGrids = GenerateGridArray(LevelArray, level, &Grids);
-  SiblingGridList *SiblingList = SiblingGridListStorage[level];
+#ifdef FAST_SIB
+  struct OwnedSiblingListGuard {
+    SiblingGridList *list;
+    int num_grids;
+    OwnedSiblingListGuard() : list(NULL), num_grids(0) {}
+    ~OwnedSiblingListGuard() {
+      if (list != NULL) {
+        for (int g = 0; g < num_grids; ++g) {
+          delete [] list[g].GridList;
+        }
+        delete [] list;
+      }
+    }
+  } owned_siblings;
+
+  SiblingGridList *SiblingList =
+      (SiblingGridListStorage != NULL) ? SiblingGridListStorage[level] : NULL;
+  if (SiblingList == NULL && NumberOfGrids > 0) {
+    owned_siblings.list = new SiblingGridList[NumberOfGrids]();
+    owned_siblings.num_grids = NumberOfGrids;
+    if (CreateSiblingList(Grids, NumberOfGrids, owned_siblings.list, FALSE,
+			  MetaData, level) == FAIL) {
+      delete [] Grids;
+      ENZO_FAIL("Error in CreateSiblingList in PrepareDensityField.\n");
+    }
+    SiblingList = owned_siblings.list;
+  }
+#endif
 
   /************************************************************************/
   /* Grids: Deposit particles in their GravitatingMassFieldParticles.
