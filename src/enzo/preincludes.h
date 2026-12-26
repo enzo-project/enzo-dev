@@ -111,10 +111,12 @@ inline void VerifyGracklePrecisionConsistency(code_units *grackle_units,
                                               bool is_root_proc) {
 #ifdef ENZO_HAVE_GR_CHECK_CONSISTENCY
   if (gr_check_consistency() == 0) {
-    ENZO_VFAIL("Grackle header/library precision ABI mismatch detected by gr_check_consistency() "
-               "(header sizeof(gr_float) = %d bytes). Ensure <grackle.h> and libgrackle come from "
-               "the same build.\n",
-               (int)sizeof(gr_float));
+    snprintf(current_error, sizeof(current_error),
+             "Grackle header/library precision ABI mismatch detected by gr_check_consistency() "
+             "(header sizeof(gr_float) = %d bytes). Ensure <grackle.h> and libgrackle come from "
+             "the same build.\n",
+             (int)sizeof(gr_float));
+    throw(EnzoFatalException(current_error, __FILE__, __LINE__));
   }
 #endif
 
@@ -154,9 +156,11 @@ inline void VerifyGracklePrecisionConsistency(code_units *grackle_units,
     if (rc1 != 0 && rc2 != 0) {
       const std::size_t lib_bytes = DetectGrackleProbeWriteBytes(probe_a5, probe_5a);
       if (lib_bytes != 0 && lib_bytes != sizeof(gr_float)) {
-        ENZO_VFAIL("Grackle header/library precision ABI mismatch: <grackle.h> defines %d-bit "
-                   "gr_float, but linked libgrackle was compiled with %d-bit gr_float.\n",
-                   (int)(sizeof(gr_float) * 8), (int)(lib_bytes * 8));
+        snprintf(current_error, sizeof(current_error),
+                 "Grackle header/library precision ABI mismatch: <grackle.h> defines %d-bit "
+                 "gr_float, but linked libgrackle was compiled with %d-bit gr_float.\n",
+                 (int)(sizeof(gr_float) * 8), (int)(lib_bytes * 8));
+        throw(EnzoFatalException(current_error, __FILE__, __LINE__));
       }
     }
   }
