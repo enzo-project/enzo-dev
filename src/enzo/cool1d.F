@@ -116,7 +116,11 @@ c
 c     Compute temperature
 c
       do i = is+1, ie+1
-         tgas(i) = max(p2d(i)*utem*mu/d(i,j,k), temstart)
+         if (d(i,j,k) .gt. 0._RKIND) then
+            tgas(i) = max(p2d(i)*utem*mu/d(i,j,k), temstart)
+         else
+            tgas(i) = temstart
+         endif
       enddo
 c
 c     If this is the first time through, just set tgasold to tgas
@@ -154,11 +158,15 @@ c        Compute the cooling function (assuming completely ionized)
 c              (the factors of mh have been incorporated into coolinit).
 c              (rate of change of specific energy)
 c
-         edot(i) = -cool(i)*(0.4_RKIND*(fh+1)*d(i,j,k))
+         if (d(i,j,k) .gt. 0._RKIND) then
+            edot(i) = -cool(i)*(0.4_RKIND*(fh+1)*d(i,j,k))
 c
-c        Photoelectric heating  
+c        Photoelectric heating
 c
-         edot(i) = edot(i) + REAL(igammah,RKIND)*gammaha*dom_inv
+            edot(i) = edot(i) + REAL(igammah,RKIND)*gammaha*dom_inv
+         else
+            edot(i) = 0._RKIND
+         endif
 c
       enddo
 c

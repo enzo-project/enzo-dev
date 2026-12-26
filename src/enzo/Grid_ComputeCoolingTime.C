@@ -206,6 +206,13 @@ int grid::ComputeCoolingTime(float *cooling_time, int CoolingTimeOnly)
  
 #ifdef USE_GRACKLE
   if (grackle_data->use_grackle == TRUE) {
+    bool has_zero_density_cell = false;
+    for (i = 0; i < size; i++) {
+      if (!(density[i] > 0.0)) {
+        has_zero_density_cell = true;
+        break;
+      }
+    }
 
     Eint32 *g_grid_dimension, *g_grid_start, *g_grid_end;
     g_grid_dimension = new Eint32[GridRank];
@@ -213,8 +220,14 @@ int grid::ComputeCoolingTime(float *cooling_time, int CoolingTimeOnly)
     g_grid_end = new Eint32[GridRank];
     for (i = 0; i < GridRank; i++) {
       g_grid_dimension[i] = (Eint32) GridDimension[i];
-      g_grid_start[i] = 0;
-      g_grid_end[i] = (Eint32) GridDimension[i]-1;
+      g_grid_start[i] = has_zero_density_cell ? (Eint32) GridStartIndex[i] : 0;
+      g_grid_end[i] = has_zero_density_cell ? (Eint32) GridEndIndex[i]
+                                            : (Eint32) GridDimension[i]-1;
+    }
+    if (has_zero_density_cell) {
+      for (i = 0; i < size; i++) {
+        cooling_time[i] = 0.0;
+      }
     }
 
     /* Update units. */
@@ -339,7 +352,7 @@ int grid::ComputeCoolingTime(float *cooling_time, int CoolingTimeOnly)
     buf_cool_time.copy_back();
 
     for (i = 0; i < size; i++) {
-      cooling_time[i] = fabs(cooling_time[i]);
+      cooling_time[i] = (density[i] > 0.0) ? fabs(cooling_time[i]) : 0.0;
     }
 
     if (temp_thermal == TRUE) {
