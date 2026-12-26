@@ -2144,6 +2144,13 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ENZO_FAIL("CR physics can only be used with HydroMethod = 4 if DualEnergyFormalism is turned on!\n");
   }
 
+#ifndef TRANSFER
+  if (RadiativeTransfer || RadiativeTransferFLD) {
+    ENZO_FAIL("RadiativeTransfer and RadiativeTransferFLD require compiling with "
+              "-DENZO_TRANSFER=ON (-DTRANSFER).\n");
+  }
+#endif
+
   if (debug) printf("Initialdt in ReadParameterFile = %e\n", *Initialdt);
 
   //
