@@ -331,7 +331,7 @@ cosmology held in the global variables. */
   q = kk / (13.41 * k_equality);
 
   a1 = POW(46.9 * omhh,0.670) * ( 1.0 + POW(32.1 * omhh,-0.532) );
-  a2 = POW(12.0 * omhh,0.424) * ( 1.0 + (45.0 * omhh,-0.582) );
+  a2 = POW(12.0 * omhh,0.424) * ( 1.0 + POW(45.0 * omhh,-0.582) );
   alpha_c = POW(a1,-obhh/omhh) * POW(a2,-POW(obhh/omhh,3));
   
   b1 = 0.944 / ( 1.0 + POW(458.0 * omhh,-0.708) );

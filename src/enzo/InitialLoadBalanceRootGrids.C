@@ -142,7 +142,7 @@ int InitialLoadBalanceRootGrids(FILE *fptr, hid_t Hfile_id, int TopGridRank,
       for (dim = 0; dim < TopGridRank; dim++)
 	Layout[TopGridRank-1-dim] = LayoutTemp[dim];
       for (dim = TopGridRank; dim < MAX_DIMENSION; dim++)
-	Layout[TopGridRank-1-dim] = 0;
+	Layout[dim] = 0;
       
       GridMap = new int[NumberOfRootGrids];
       NumberOfCells = new double[NumberOfRootGrids];

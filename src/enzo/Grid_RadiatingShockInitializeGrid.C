@@ -208,7 +208,7 @@ int grid::RadiatingShockInitializeGrid(FLOAT dr,
  
   int i, j, k;
 
-  float therandomfraction;
+  float therandomfraction = 0.5;
 
   if( RadiatingShockRandomSeedInitialize == 0)
     mt_init(((unsigned_int) RadiatingShockRandomSeed));
@@ -638,7 +638,7 @@ int grid::RadiatingShockInitializeGrid(FLOAT dr,
 	    /* If we have primordial species turned on, leave their fractional abundances alone, but
 	       scale them appropriately. */
 
-	  if(TestProblemData.MultiSpecies > 0){
+	  if(RadiatingShockUseDensityFluctuations && TestProblemData.MultiSpecies > 0){
 
 	    BaryonField[HINum][cellindex] *= (1.0 +  RadiatingShockDensityFluctuationLevel*(therandomfraction - 0.5) );
 	    BaryonField[HIINum][cellindex] *= (1.0 +  RadiatingShockDensityFluctuationLevel*(therandomfraction - 0.5) );

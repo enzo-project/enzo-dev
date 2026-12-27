@@ -23,13 +23,13 @@ void ReadParticleFieldHDF5_DOUBLE(hid_t group_id, char *label, int nPart, double
 
   int n;
   // HDF variables
-  hid_t data_id, num_type, data_type_id;
+  hid_t data_id, num_type, data_type_id = -1;
   hsize_t freal_size;
   float 	*temp  = NULL;
 
   if ((data_id = H5Dopen(group_id, label)) < 0) {
     fprintf(stderr, "ReadParticleField: cannot read %s\n", label);
-    fprintf(stderr, "GROUP_ID = %d, DATA_ID = %d\n", group_id, data_id);
+    fprintf(stderr, "GROUP_ID = %ld, DATA_ID = %ld\n", (long) group_id, (long) data_id);
     MPI_Finalize();
     exit(1);
   }
@@ -51,7 +51,15 @@ void ReadParticleFieldHDF5_DOUBLE(hid_t group_id, char *label, int nPart, double
     data_type_id = H5T_NATIVE_LDOUBLE;
     temp = (float *) malloc(4*sizeof(float) * nPart);
     break;
+  default:
+    fprintf(stderr, "ReadParticleFieldHDF5_DOUBLE: unsupported datatype size %llu for %s\n",
+            (unsigned long long) freal_size, label);
+    H5Tclose(num_type);
+    H5Dclose(data_id);
+    MPI_Finalize();
+    exit(1);
   }
+  H5Tclose(num_type);
 
   if (H5Dread(data_id, data_type_id, H5S_ALL, H5S_ALL, H5P_DEFAULT, 
 	      (void*) temp) < 0) {
@@ -92,13 +100,13 @@ void ReadParticleFieldHDF5_FLOAT(hid_t group_id, char *label, int nPart, float *
 
   int n;
   // HDF variables
-  hid_t data_id, num_type, data_type_id;
+  hid_t data_id, num_type, data_type_id = -1;
   hsize_t freal_size;
   float 	*temp  = NULL;
 
   if ((data_id = H5Dopen(group_id, label)) < 0) {
     fprintf(stderr, "ReadParticleField: cannot read %s\n", label);
-    fprintf(stderr, "GROUP_ID = %d, DATA_ID = %d\n", group_id, data_id);
+    fprintf(stderr, "GROUP_ID = %ld, DATA_ID = %ld\n", (long) group_id, (long) data_id);
     MPI_Finalize();
     exit(1);
   }
@@ -120,7 +128,15 @@ void ReadParticleFieldHDF5_FLOAT(hid_t group_id, char *label, int nPart, float *
     data_type_id = H5T_NATIVE_LDOUBLE;
     temp = (float *) malloc(4*sizeof(float) * nPart);
     break;
+  default:
+    fprintf(stderr, "ReadParticleFieldHDF5_FLOAT: unsupported datatype size %llu for %s\n",
+            (unsigned long long) freal_size, label);
+    H5Tclose(num_type);
+    H5Dclose(data_id);
+    MPI_Finalize();
+    exit(1);
   }
+  H5Tclose(num_type);
 
   if (H5Dread(data_id, data_type_id, H5S_ALL, H5S_ALL, H5P_DEFAULT, 
 	      (void*) temp) < 0) {
@@ -166,7 +182,7 @@ void ReadParticleFieldHDF5_INT(hid_t group_id, char *label, int nPart, PINT **da
 
   if ((data_id = H5Dopen(group_id, label)) < 0) {
     fprintf(stderr, "ReadParticleField: cannot read %s\n", label);
-    fprintf(stderr, "GROUP_ID = %d, DATA_ID = %d\n", group_id, data_id);
+    fprintf(stderr, "GROUP_ID = %ld, DATA_ID = %ld\n", (long) group_id, (long) data_id);
     MPI_Finalize();
     exit(1);
   }

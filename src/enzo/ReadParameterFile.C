@@ -1278,7 +1278,7 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ret += sscanf(line, "EOSCriticalDensity = %"FSYM, &EOSCriticalDensity);
     ret += sscanf(line, "EOSGamma = %"FSYM, &EOSGamma);
     ret += sscanf(line, "UseConstantAcceleration = %"ISYM, &UseConstantAcceleration);
-    ret += sscanf(line, "ConstantAcceleration = %"GSYM" %"GSYM" %"GSYM, &ConstantAcceleration[0],
+    ret += sscanf(line, "ConstantAcceleration = %" FSYM " %" FSYM " %" FSYM, &ConstantAcceleration[0],
 		  &ConstantAcceleration[1], &ConstantAcceleration[2]);
     ret += sscanf(line, "Mu = %"FSYM, &Mu);
     ret += sscanf(line, "DivBDampingLength = %"FSYM, &DivBDampingLength);
@@ -1328,7 +1328,7 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ret += sscanf(line, "MHDCTSlopeLimiter             = %"ISYM, &MHDCTSlopeLimiter);
     ret += sscanf(line, "WriteBoundary          = %"ISYM, &WriteBoundary);
     ret += sscanf(line,"TracerParticlesAddToRestart = %"ISYM,&TracerParticlesAddToRestart);
-    ret += sscanf(line, "IsothermalSoundSpeed = %"GSYM, &IsothermalSoundSpeed);
+    ret += sscanf(line, "IsothermalSoundSpeed = %" FSYM, &IsothermalSoundSpeed);
 
     ret += sscanf(line,"CT_AthenaDissipation = %"FSYM,&CT_AthenaDissipation);
     ret += sscanf(line,"MHD_WriteElectric = %"ISYM,&MHD_WriteElectric);
@@ -1375,7 +1375,7 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
 		  ParticleSplitterCenterRegion+2, ParticleSplitterCenterRegion+3);
     ret += sscanf(line, "ResetMagneticField = %"ISYM,
 		  &ResetMagneticField);
-    ret += sscanf(line, "ResetMagneticFieldAmplitude  =  %"GSYM" %"GSYM" %"GSYM,
+    ret += sscanf(line, "ResetMagneticFieldAmplitude  =  %" FSYM " %" FSYM " %" FSYM,
 		  ResetMagneticFieldAmplitude,
 		  ResetMagneticFieldAmplitude+1,
 		  ResetMagneticFieldAmplitude+2);
@@ -1402,7 +1402,7 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
     ret += sscanf(line, "SmartStarSuperEddingtonAdjustment  = %"ISYM, &SmartStarSuperEddingtonAdjustment);
     ret += sscanf(line, "SmartStarJetVelocity                  = %"FSYM, &SmartStarJetVelocity);
     ret += sscanf(line, "UseGasDrag = %"ISYM, &UseGasDrag);
-    ret += sscanf(line, "GasDragCoefficient = %"GSYM, &GasDragCoefficient);
+    ret += sscanf(line, "GasDragCoefficient = %" FSYM, &GasDragCoefficient);
 
     // Parameters for magnetic feedback from supernovae
     ret += sscanf(line, "UseMagneticSupernovaFeedback = %"ISYM, &UseMagneticSupernovaFeedback);
@@ -1606,11 +1606,12 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
       ReconstructionMethod = PLM;
   }
 
-  else if (HydroMethod == MHD_Li )
+  else if (HydroMethod == MHD_Li ) {
     if (RiemannSolver == INT_UNDEFINED)
         RiemannSolver = HLLD;
     if (ReconstructionMethod == INT_UNDEFINED)
         ReconstructionMethod = PLM;
+  }
 
   if (HydroMethod==MHD_RK) UseMHD = 1;
   if (HydroMethod==MHD_Li) {UseMHDCT = 1; UseMHD = 1;}
