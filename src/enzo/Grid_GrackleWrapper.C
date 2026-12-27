@@ -91,8 +91,6 @@ int grid::GrackleWrapper()
   /* Get easy to handle pointers for each variable. */
  
   float *density     = BaryonField[DensNum];
-  float *totalenergy = BaryonField[TENum];
-  float *gasenergy   = BaryonField[GENum];
   float *velocity1   = BaryonField[Vel1Num];
   float *velocity2   = BaryonField[Vel2Num];
   float *velocity3   = BaryonField[Vel3Num];
@@ -116,7 +114,6 @@ int grid::GrackleWrapper()
     a        = 1.0 / (1.0 + RadiationFieldRedshift);
     aUnits   = 1.0;
   }
-  float afloat = float(a);
 
   /* Update units. */
 
@@ -343,7 +340,7 @@ int grid::GrackleWrapper()
     for(i = 0; i < size; i ++) BaryonField[gammaNum][i] /= rtunits;
 
   }
-#endif TRANSFER
+#endif /* TRANSFER */
 
 
   delete [] TotalMetals;

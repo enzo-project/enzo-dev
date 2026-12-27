@@ -91,19 +91,19 @@ int AutomaticSubgridGeneration(parmstruct *Parameters)
 
     if (Parameters->ParticlePositionName != NULL)
       sprintf(LevelParms[level].ParticlePositionName = new char[MAX_LINE_LENGTH],
-	      "%s.%1d", Parameters->ParticlePositionName, level);
+	      "%s.%1" ISYM, Parameters->ParticlePositionName, level);
     if (Parameters->ParticleVelocityName != NULL)
       sprintf(LevelParms[level].ParticleVelocityName = new char[MAX_LINE_LENGTH],
-	      "%s.%1d", Parameters->ParticleVelocityName, level);
+	      "%s.%1" ISYM, Parameters->ParticleVelocityName, level);
     if (Parameters->ParticleMassName != NULL)
       sprintf(LevelParms[level].ParticleMassName = new char[MAX_LINE_LENGTH],
-	      "%s.%1d", Parameters->ParticleMassName, level);
+	      "%s.%1" ISYM, Parameters->ParticleMassName, level);
     if (Parameters->GridDensityName != NULL)
       sprintf(LevelParms[level].GridDensityName = new char[MAX_LINE_LENGTH],
-	      "%s.%1d", Parameters->GridDensityName, level);
+	      "%s.%1" ISYM, Parameters->GridDensityName, level);
     if (Parameters->GridVelocityName != NULL)
       sprintf(LevelParms[level].GridVelocityName = new char[MAX_LINE_LENGTH],
-	      "%s.%1d", Parameters->GridVelocityName, level);
+	      "%s.%1" ISYM, Parameters->GridVelocityName, level);
 
     /* Set Grid and Particle Refinement. */
 
@@ -114,16 +114,16 @@ int AutomaticSubgridGeneration(parmstruct *Parameters)
            intpow(Parameters->RefineBy, Parameters->MaximumInitialRefinementLevel-level);
     } // end: loop over dims
 
-    printf("level %"ISYM"   ", level);
+    printf("level %" ISYM "   ", level);
     if (Parameters->GridRefinement) {
       printf("GridDims = ");
       for (dim = 0; dim < Parameters->Rank; dim++)
-	printf("%"ISYM" ", LevelParms[level].GridDims[dim]);
+	printf("%" ISYM " ", LevelParms[level].GridDims[dim]);
     }
     if (Parameters->ParticleRefinement) {
       printf("   ParticleDims = ");
       for (dim = 0; dim < Parameters->Rank; dim++)
-	printf("%"ISYM" ", LevelParms[level].ParticleDims[dim]);
+	printf("%" ISYM " ", LevelParms[level].ParticleDims[dim]);
     }
     printf("\n");
 
@@ -133,7 +133,7 @@ int AutomaticSubgridGeneration(parmstruct *Parameters)
 
   FILE *fptr = fopen("EnzoMultigridParameters", "w");
   if (fptr != NULL) {
-    fprintf(fptr, "CosmologySimulationNumberOfInitialGrids = %"ISYM"\n",
+    fprintf(fptr, "CosmologySimulationNumberOfInitialGrids = %" ISYM "\n",
 	    Parameters->MaximumInitialRefinementLevel+1);
     for (level=1; level <= Parameters->MaximumInitialRefinementLevel; level++) {
 
@@ -160,25 +160,25 @@ int AutomaticSubgridGeneration(parmstruct *Parameters)
 
       /* Output parameters to a fragment of an enzo parameter file. */
 
-      fprintf(fptr, "CosmologySimulationGridDimension[%"ISYM"]     = ", level);
+      fprintf(fptr, "CosmologySimulationGridDimension[%" ISYM "]     = ", level);
       for (dim = 0; dim < Parameters->Rank; dim++)
 	if (Parameters->GridRefinement)
-	  fprintf(fptr, "%"ISYM" ", LevelParms[level].GridDims[dim]);
+	  fprintf(fptr, "%" ISYM " ", LevelParms[level].GridDims[dim]);
 	else
-	  fprintf(fptr, "%"ISYM" ", LevelParms[level].ParticleDims[dim]);
+	  fprintf(fptr, "%" ISYM " ", LevelParms[level].ParticleDims[dim]);
       fprintf(fptr, "\n");
 
-      fprintf(fptr, "CosmologySimulationGridLeftEdge[%"ISYM"]     = ", level);
+      fprintf(fptr, "CosmologySimulationGridLeftEdge[%" ISYM "]     = ", level);
       for (dim = 0; dim < Parameters->Rank; dim++)
-	fprintf(fptr, "%"GOUTSYM" ", FinalLeftEdge[dim]);
+	fprintf(fptr, "%" GOUTSYM " ", FinalLeftEdge[dim]);
       fprintf(fptr, "\n");
 
-      fprintf(fptr, "CosmologySimulationGridRightEdge[%"ISYM"]     = ", level);
+      fprintf(fptr, "CosmologySimulationGridRightEdge[%" ISYM "]     = ", level);
       for (dim = 0; dim < Parameters->Rank; dim++)
-	fprintf(fptr, "%"GOUTSYM" ", FinalRightEdge[dim]);
+	fprintf(fptr, "%" GOUTSYM " ", FinalRightEdge[dim]);
       fprintf(fptr, "\n");
 
-      fprintf(fptr, "CosmologySimulationGridLevel[%"ISYM"]         = %"ISYM"\n", level, level);
+      fprintf(fptr, "CosmologySimulationGridLevel[%" ISYM "]         = %" ISYM "\n", level, level);
 
     } // end: loop over levels
 
@@ -190,16 +190,16 @@ int AutomaticSubgridGeneration(parmstruct *Parameters)
 
   for (level = 0; level < Parameters->MaximumInitialRefinementLevel; level++) {
 
-    printf("Generating level %"ISYM"\n", level);
+    printf("Generating level %" ISYM "\n", level);
     if (GenerateRealization(LevelParms+level, LevelParms+level+1) 
 	== FAIL) {
-      fprintf(stderr, "Error in GenerateRealization on level %"ISYM"\n", level);
+      fprintf(stderr, "Error in GenerateRealization on level %" ISYM "\n", level);
       exit(EXIT_FAILURE);
     }
 
   } // end: loop over levels
 
-  printf("Generating level %"ISYM"\n", level);
+  printf("Generating level %" ISYM "\n", level);
   GenerateRealization(LevelParms+Parameters->MaximumInitialRefinementLevel, NULL);
 
   return SUCCESS;

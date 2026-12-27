@@ -27,11 +27,9 @@
     integer d_dim1, d_dim2, d_offset, dm_dim1, dm_dim2, dm_offset, u_dim1, 
 	    u_dim2, u_offset, v_dim1, v_dim2, v_offset, w_dim1, w_dim2, 
 	    w_offset, r_dim1, r_dim2, r_offset, i__1, i__2, i__3;
-    doublereal d__1;
 
     /* Local variables */
     static integer i__, j, k;
-    static real m1;
     static integer ii;
 
 
@@ -136,11 +134,6 @@
 
     /* Function Body */
     ii = *np;
-
-/*     calculate how many solar masses are in d1*x1^3 */
-/* Computing 3rd power */
-    d__1 = (doublereal) (*x1 * *dx);
-    m1 = d__1 * (d__1 * d__1) * (doublereal) (*d1) / 1.989e33;
 
 /*  for each zone, : a primordial "star" particle is created if answers */
 /*  to all the following questions are affirmative: */

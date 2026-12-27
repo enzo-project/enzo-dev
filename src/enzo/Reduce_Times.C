@@ -6,8 +6,8 @@
 #include <stdio.h>
 
 void Reduce_Times(double time, double *time_array){
-  int nprocs, my_rank; 
 #ifdef USE_MPI
+  int nprocs, my_rank;
   MPI_Comm_size(MPI_COMM_WORLD, &nprocs);
   MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
 

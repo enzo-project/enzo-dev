@@ -42,8 +42,8 @@ int grid::RotatingCylinderInitializeGrid(FLOAT RotatingCylinderRadius,
     fflush(stdout);
   }
  
-  printf("RotatingCylinderRadius = %e\n",RotatingCylinderRadius);
-  printf("RotatingCylinderCenterPosition = %e %e %e\n", 
+  printf("RotatingCylinderRadius = %" GOUTSYM "\n",RotatingCylinderRadius);
+  printf("RotatingCylinderCenterPosition = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",
 	 RotatingCylinderCenterPosition[0],
 	 RotatingCylinderCenterPosition[1],
 	 RotatingCylinderCenterPosition[2]);
@@ -53,11 +53,9 @@ int grid::RotatingCylinderInitializeGrid(FLOAT RotatingCylinderRadius,
 
   /* declarations */
  
-  int size = 1, dim, cellindex;
-  for (dim = 0; dim < GridRank; dim++)
-    size *= GridDimension[dim];
+  int cellindex;
 
-  FLOAT r,x,y,z, radius, zdist;
+  FLOAT x, y, z, radius, zdist;
 
   float sintheta, costheta, omega;
 
@@ -68,17 +66,13 @@ int grid::RotatingCylinderInitializeGrid(FLOAT RotatingCylinderRadius,
     ENZO_FAIL("Error in IdentifyPhysicalQuantities.\n");
   }
 
-  int MetallicityField = FALSE;
-  if ((MetalNum = FindField(Metallicity, FieldType, NumberOfBaryonFields))
-      != -1)
-    MetallicityField = TRUE;
-  else
+  if ((MetalNum = FindField(Metallicity, FieldType, NumberOfBaryonFields)) == -1)
     MetalNum = 0;
 
   /* set fields in the cylinder region */
  
-  int index, jndex, i, j, k;
-  float outside_rho, outside_TE, outside_GE;
+  int i, j, k;
+  float outside_rho = 0.0, outside_TE = 0.0, outside_GE = 0.0;
 
   outside_rho =  BaryonField[DensNum][0];
 

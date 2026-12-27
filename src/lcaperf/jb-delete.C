@@ -21,7 +21,6 @@
 
 int main(int argc, char **argv)
 {
-  int i,j;
   vector<int> filtered_counter_indices;
   map<string,string> Globals;
   map<string,string> Globals_new;
@@ -57,7 +56,7 @@ int main(int argc, char **argv)
     exit(1);
   }
 
-  for (i=1; i<argc; i++) {
+  for (int i=1; i<argc; i++) {
     delete_name[argv[i]] = 1;
   }
 
@@ -98,18 +97,18 @@ int main(int argc, char **argv)
 
   // Remap Header: attributes
 
-  for (i=0; i<Attribute_names.size(); i++) {
+  for (size_t i=0; i<Attribute_names.size(); i++) {
     if (delete_name[Attribute_names[i]] != 1) {
-      attribute_indices.push_back(i);
+      attribute_indices.push_back(static_cast<int>(i));
       Attribute_names_new.push_back(Attribute_names[i]);
     }
   }
 
   // Remap Header: counters
 
-  for (i=0; i<Counter_names.size(); i++) {
+  for (size_t i=0; i<Counter_names.size(); i++) {
     if (delete_name[Counter_names[i]] != 1) {
-      counter_indices.push_back(i);
+      counter_indices.push_back(static_cast<int>(i));
       Counter_names_new.push_back(Counter_names[i]);
       Counter_types_new.push_back(Counter_types[i]);
     }
@@ -133,12 +132,12 @@ int main(int argc, char **argv)
 
     new_augregion = augregion_split[0];
 
-    for (i=0; i<attribute_indices.size(); i++) {
+    for (size_t i=0; i<attribute_indices.size(); i++) {
       new_augregion = new_augregion + " " + augregion_split[attribute_indices[i]+1];
     }
 
     new_counters.clear();
-    for (i=0; i<counter_indices.size(); i++) {
+    for (size_t i=0; i<counter_indices.size(); i++) {
       new_counters.push_back(counters[counter_indices[i]]);
     }
 

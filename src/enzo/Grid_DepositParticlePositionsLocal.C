@@ -41,7 +41,7 @@ int grid::DepositParticlePositionsLocal(FLOAT DepositTime, int DepositField,
   /* Declarations. */
  
   int dim, i, size;
-  float MassFactor = 1.0, *ParticleMassTemp, *ParticleMassPointer;
+  float MassFactor = 1.0, *ParticleMassTemp = NULL, *ParticleMassPointer = NULL;
  
   /* If there are no particles, don't deposit anything. */
  
@@ -103,7 +103,7 @@ int grid::DepositParticlePositionsLocal(FLOAT DepositTime, int DepositField,
  
   /* Deposit particles. */
  
-//  fprintf(stderr, "----DPP Call this->DepositPositions with NP = %"ISYM"\n", NumberOfParticles);
+//  fprintf(stderr, "----DPP Call this->DepositPositions with NP = %" ISYM"\n", NumberOfParticles);
  
   if (this->DepositPositions(ParticlePosition, ParticleMassPointer,
 			     NumberOfParticles, DepositField) == FAIL) {
@@ -119,7 +119,7 @@ int grid::DepositParticlePositionsLocal(FLOAT DepositTime, int DepositField,
 
   if (BothFlags) {
 
-    float *DepositFieldPointer;
+    float *DepositFieldPointer = NULL;
     switch (DepositField) {
     case GRAVITATING_MASS_FIELD:
       DepositFieldPointer = GravitatingMassField;
@@ -133,6 +133,8 @@ int grid::DepositParticlePositionsLocal(FLOAT DepositTime, int DepositField,
     case PARTICLE_MASS_FLAGGING_FIELD:
       DepositFieldPointer = ParticleMassFlaggingField;
       break;
+    default:
+      ENZO_VFAIL("DepositField = %" ISYM " not recognized.\n", DepositField)
     } // ENDSWITCH
     
     for (dim = 0, size = 1; dim < GridRank; dim++)

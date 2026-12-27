@@ -68,9 +68,10 @@ int grid::RHIonizationClumpInitializeGrid(int NumChemicals,
 
 
   // create necessary baryon fields
-  int RhoNum, TENum, IENum, V0Num, V1Num, V2Num, EgNum, DeNum, 
-    HINum, HIINum, HeINum, HeIINum, HeIIINum, kphHINum, kphHeINum, 
-    kphHeIINum, gammaNum, kdissH2INum;
+  int RhoNum = 0, TENum = 0, IENum = 0, V0Num = 0, V1Num = 0, V2Num = 0,
+    EgNum = 0, DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0,
+    HeIIINum = 0, kphHINum = 0, kphHeINum = 0, kphHeIINum = 0, gammaNum = 0,
+    kdissH2INum = 0;
   NumberOfBaryonFields = 0;
   FieldType[RhoNum = NumberOfBaryonFields++] = Density;
   FieldType[TENum = NumberOfBaryonFields++]  = TotalEnergy;
@@ -178,7 +179,6 @@ int grid::RHIonizationClumpInitializeGrid(int NumChemicals,
     
     // initialize clump-dependent quantities
     float TotDens=0.0;
-    float Vint, Vext;
     float gridx0l = GridLeftEdge[0];
     float gridx0r = GridRightEdge[0];
     float gridx1l = GridLeftEdge[1];
@@ -241,7 +241,7 @@ int grid::RHIonizationClumpInitializeGrid(int NumChemicals,
       printf("  Total overall density = %g\n",TotDens);
       printf("  Grid bounds = [%g,%g]x[%g,%g]x[%g,%g]\n",
 	     gridx0l, gridx0r, gridx1l, gridx1r, gridx2l, gridx2r );
-      printf("  Grid dims = %"ISYM"x%"ISYM"x%"ISYM"\n",
+      printf("  Grid dims = %" ISYM"x%" ISYM"x%" ISYM"\n",
 	     (GridEndIndex[0]-GridStartIndex[0]+1), 
 	     (GridEndIndex[1]-GridStartIndex[1]+1), 
 	     (GridEndIndex[2]-GridStartIndex[2]+1) );

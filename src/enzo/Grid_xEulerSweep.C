@@ -37,18 +37,16 @@ int grid::xEulerSweep(int k, int NumberOfSubgrids, fluxes *SubgridFluxes[],
 
   int dim = 0, idim = 1, jdim = 2;
   int dim_p1 = dim+1;   // To match definition in calcdiss
-  int ierr = 0;
 
   /* Find fields: density, total energy, velocity1-3. */
 
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
   
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum);
 
-  int nxz, nyz, nzz, ixyz;
+  int nyz, nzz;
 
-  nxz = GridEndIndex[0] - GridStartIndex[0] + 1;
   nyz = GridEndIndex[1] - GridStartIndex[1] + 1;
   nzz = GridEndIndex[2] - GridStartIndex[2] + 1;
 
@@ -56,8 +54,8 @@ int grid::xEulerSweep(int k, int NumberOfSubgrids, fluxes *SubgridFluxes[],
   
   // Copy from field to slice
 
-  float *dslice, *eslice, *uslice, *vslice, *wslice, *grslice, *geslice, 
-    *colslice, *pslice;
+  float *dslice, *eslice, *uslice, *vslice, *wslice, *grslice = NULL, *geslice = NULL,
+    *colslice = NULL, *pslice;
 
   int size = GridDimension[0] * GridDimension[1];
   dslice = new float[size];
@@ -307,8 +305,7 @@ int grid::xEulerSweep(int k, int NumberOfSubgrids, fluxes *SubgridFluxes[],
   /* Check this slice against the list of subgrids (all subgrid
      quantities are zero-based) */
 
-  int jstart, jend, offset, nfi, lface, rface, lindex, rindex, 
-    fistart, fiend, fjstart, fjend, clindex, crindex;
+  int offset, nfi, lface, rface, lindex, rindex, fistart, fiend, fjstart, fjend, clindex, crindex;
   
   for (n = 0; n < NumberOfSubgrids; n++) {
 

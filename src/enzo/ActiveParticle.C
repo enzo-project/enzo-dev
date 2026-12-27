@@ -62,7 +62,7 @@ void EnableActiveParticleType(char *active_particle_type_name) {
     my_type->InitializeParticleType();
 
     EnabledActiveParticles[EnabledActiveParticlesCount++] = my_type;
-    int this_id = my_type->Enable();
+    my_type->Enable();
     /* Note that this ID is only unique for each individual instantiation of
        Enzo.  The next time you start it, these numbers might be different.
        This is why they aren't output to a file!
@@ -78,7 +78,6 @@ int ActiveParticleType::ReadDataset(int ndims, hsize_t *dims, const char *name,
   hid_t dset_id;
   herr_t h5_status;
   herr_t      h5_error = -1;
-  int i, j, k, dim;
   /* get data into temporary array */
 
   file_dsp_id = H5Screate_simple((Eint32) ndims, dims, NULL);
@@ -146,8 +145,9 @@ void ActiveParticleType::ConstructData(grid *_grid,
 
   /* initialize */
 
-  int dim, i, j, k, index, size, field, GhostZones = NumberOfGhostZones;
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, B1Num, B2Num, B3Num,H2INum, H2IINum;
+  int dim, i, j, k, index, size;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0,
+      B1Num = 0, B2Num = 0, B3Num = 0, H2INum = 0, H2IINum = 0;
 
   /* Compute size (in floats) of the current grid. */
 
@@ -185,11 +185,7 @@ void ActiveParticleType::ConstructData(grid *_grid,
   /* If using MHD, subtract magnetic energy from total energy because
      density may be modified in star_maker8. */
 
-  float *Bfieldx = NULL, *Bfieldy = NULL, *Bfieldz = NULL;
   if (HydroMethod == MHD_RK) {
-    Bfieldx = _grid->BaryonField[B1Num];
-    Bfieldy = _grid->BaryonField[B2Num];
-    Bfieldz = _grid->BaryonField[B3Num];
     for (int n = 0; n < size; n++) {
       float den = _grid->BaryonField[DensNum][n];
       float Bx  = _grid->BaryonField[B1Num  ][n];
@@ -317,9 +313,7 @@ void ActiveParticleType::ConstructData(grid *_grid,
   if (flags.MetalField) {
     float *MetalPointer = NULL;
     float *TotalMetals = NULL;
-    int MetallicityField;
 
-    MetallicityField = (MetalNum != -1 || SNColourNum != -1);
 
     if (MetalNum != -1 && SNColourNum != -1) {
       TotalMetals = new float[size];

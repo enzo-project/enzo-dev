@@ -68,7 +68,7 @@ int f77write(FILE *f, void *p, int len)
 /* Return 0 if successful, 1 if not */
 {
     if (fwrite(&len,SIZE_OF_INT,1,f)!=1) return 1;
-    if (fwrite(p,1,len,f)!=len) return 1;
+    if (len<0 || fwrite(p,1,(size_t)len,f)!=(size_t)len) return 1;
     if (fwrite(&len,SIZE_OF_INT,1,f)!=1) return 1;
     return 0;
 }
@@ -87,7 +87,7 @@ int f77read(FILE *f, void *p, int maxbytes)
 	myerror("f77read(): Block delimiter exceeds size of storage.");
     if (size<maxbytes)
 	mywarn("f77read(): Block size is smaller than size of storage.");
-    if (fread(p,1,size,f)!=size) myerror("f77read(): Error reading data.");
+    if (size<0 || fread(p,1,(size_t)size,f)!=(size_t)size) myerror("f77read(): Error reading data.");
     if (fread(&size2,SIZE_OF_INT,1,f)!=1)
 	myerror("f77read(): Error reading end delimiter.");
     if (size!=size2) myerror("f77read(): Delimiters do not match.");
@@ -383,14 +383,14 @@ int readalltags(FILE *f, Slice *s)
 /* ===================== Warnings and Errors =========================== */
  
 /* Print a message and die */
-void myerror(char *message)
+void myerror(const char *message)
 {
     fprintf(stderr, "%s\n", message);
     exit(1); return;
 }
  
 /* Just print a message */
-void mywarn(char *message)
+void mywarn(const char *message)
 {
     fprintf(stderr, "%s\n", message);
     fflush(NULL);  /* Flush everything, so we know where we are */

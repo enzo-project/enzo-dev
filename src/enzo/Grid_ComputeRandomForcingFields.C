@@ -45,7 +45,7 @@ int grid::ComputeRandomForcingFields(int mode)
 
   int dim, i, size, nbox;
   int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
-  int Offset[MAX_DIMENSION];
+  int Offset[MAX_DIMENSION] = {0, 0, 0};
 
   /* Compute size (in floats) of the current grid. */
 
@@ -64,7 +64,7 @@ int grid::ComputeRandomForcingFields(int mode)
   /* Velocity1 must exist, but if 2 & 3 aren't present, then create blank
      buffers for them. */
 
-  float *velocity1, *velocity2, *velocity3;
+  float *velocity1 = NULL, *velocity2 = NULL, *velocity3 = NULL;
   if (mode == 0)
     velocity1 = BaryonField[Vel1Num];
   if (mode == 1) {
@@ -75,7 +75,7 @@ int grid::ComputeRandomForcingFields(int mode)
   if (mode < 0 || mode > 1)
     ERROR_MESSAGE;
 
-  if (GridRank > 1)
+  if (GridRank > 1) {
     if (mode == 0)
       velocity2 = BaryonField[Vel2Num];
     else {
@@ -83,13 +83,13 @@ int grid::ComputeRandomForcingFields(int mode)
 	RandomForcingField[1] = new float[size];
       velocity2 = RandomForcingField[1];
     }
-  else {
+  } else {
     velocity2 = new float[size];
     for (i = 0; i < size; i++)
       velocity2[i] = 0.0;
   }
 
-  if (GridRank > 2)
+  if (GridRank > 2) {
     if (mode == 0)
       velocity3 = BaryonField[Vel3Num];
     else {
@@ -97,7 +97,7 @@ int grid::ComputeRandomForcingFields(int mode)
 	RandomForcingField[2] = new float[size];
       velocity3 = RandomForcingField[2];
     }
-  else {
+  } else {
     velocity3 = new float[size];
     for (i = 0; i < size; i++)
       velocity3[i] = 0.0;
@@ -115,7 +115,7 @@ int grid::ComputeRandomForcingFields(int mode)
 	      (*(CellWidth[0])));
 
    if (debug)
-    printf("GCRFF: nbox = %d %d %d %d\n",
+    printf("GCRFF: nbox = %" ISYM " %" ISYM " %" ISYM " %" ISYM "\n",
             nbox, Offset[0], Offset[1], Offset[2]);
 
   FORTRAN_NAME(turboinit)(&GridRank, &nbox, velocity1, velocity2, velocity3,

@@ -101,7 +101,7 @@ int MakePowerSpectrumLookUpTable(char *PowerSpectrumFilename)
 			   &HubbleConstantNow);
   GrowthFactor = FORTRAN_NAME(calc_growth)(&Redshift) /
                  FORTRAN_NAME(calc_growth)(&Zero);
-  if (debug) printf("GrowthFactor = %"GSYM"\n", GrowthFactor);
+  if (debug) printf("GrowthFactor = %" GSYM "\n", GrowthFactor);
  
   /* Prepare PS lookup table. */
  
@@ -143,9 +143,9 @@ int MakePowerSpectrumLookUpTable(char *PowerSpectrumFilename)
     return FAIL;
   }
   for (i = 0; i < NumberOfkPoints; i += 50) {
-    fprintf(fptr, "%"GSYM" ", exp(k1 + i*delk));
+    fprintf(fptr, "%" GSYM " ", exp(k1 + i*delk));
     for (species = 0; species < 3; species++)
-      fprintf(fptr, "%"GSYM" ", PSLookUpTable[species][i]);
+      fprintf(fptr, "%" GSYM " ", PSLookUpTable[species][i]);
     fprintf(fptr, "\n");
   }
   fclose(fptr);

@@ -32,6 +32,7 @@ void get_properties(struct particle_data *p, int len, float *pcm, float *pmtot,
     
   mtot= mgas= mstars= mcold= 0;
   sfr= 0;
+  vrms= 0;
 
   for(i=0; i<len; i++)
     {
@@ -74,26 +75,25 @@ void get_properties(struct particle_data *p, int len, float *pcm, float *pmtot,
   // Sort by radius and search for an enclosed density of 200 times
   // the critical density.  Search outside-in.
 
-  pindex = (int*) malloc(len*sizeof(int));
+  pindex = (int*) malloc((len + 1) * sizeof(int));
 
   if (subgroup == 0) {
-    radius = (float*) malloc(len*sizeof(float));
+    radius = (float*) malloc((len + 1) * sizeof(float));
     for (i = 0; i < len; i++) {
-      radius[i] = 0;
+      radius[i + 1] = 0;
       for (dim = 0; dim < 3; dim++) {
 	del = periodic(p[i].Pos[dim] - pcm[dim]);
-	radius[i] += del*del;
+	radius[i + 1] += del*del;
       }
-      radius[i] = sqrt(radius[i]);
+      radius[i + 1] = sqrt(radius[i + 1]);
     }
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wstringop-overflow"
-    indexx(len, radius-1, pindex-1);
-#pragma GCC diagnostic pop
+    indexx(len, radius, pindex);
 
     // Convert one-based (from indexx) to zero-based.
-    for (i = 0; i < len; i++)
-      pindex[i]--;
+    for (i = 0; i < len; i++) {
+      radius[i] = radius[i + 1];
+      pindex[i] = pindex[i + 1] - 1;
+    }
 
     // Convert to Msun from 1e10 Msun and pre-compute the (4PI/3)
     // factor.  Rho will be in units of Msun / kpc^3, as is rho_crit.

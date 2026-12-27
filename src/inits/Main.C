@@ -129,14 +129,14 @@ Eint32 main(Eint32 argc, char *argv[])
   //      call to MakePowerSpectrumLookUpTable with
   //      Redshift=InitialRedshift.
   char PowerSpectrumFilename[100];
-  sprintf(PowerSpectrumFilename,"PowerSpectrum_z=%d.out",(int)Redshift);
+  sprintf(PowerSpectrumFilename,"PowerSpectrum_z=%" ISYM ".out",(int)Redshift);
   MakePowerSpectrumLookUpTable(PowerSpectrumFilename);
 
 
   // Generate a look-up table at the initial redshift
  
   Redshift = InitialRedshift;
-  sprintf(PowerSpectrumFilename,"PowerSpectrum_z=%d.out",(int)Redshift);
+  sprintf(PowerSpectrumFilename,"PowerSpectrum_z=%" ISYM ".out",(int)Redshift);
   MakePowerSpectrumLookUpTable(PowerSpectrumFilename);
  
   // Generate the fields and particles

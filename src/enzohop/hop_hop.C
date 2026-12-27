@@ -53,14 +53,13 @@ void hop_main(KD kd)
 {
   /*	KD kd; */
 	SMX smx;
-	int nBucket,nSmooth,i,j;
-	FILE *fp, *fpb;
-	char ach[80],achFile[80], *inputfile, *densfile;
+	int nSmooth,j;
+	FILE *fp;
+	char ach[80],achFile[80];
 	float fPeriod[3];
 	int bDensity,bGroup,bSym,bMerge,nDens,nHop,nMerge,bTopHat;
 	float fDensThresh;
 	
-   	nBucket = 16;
 	nSmooth = 64;
 	nDens = 64;
 	nHop = -1;
@@ -71,8 +70,6 @@ void hop_main(KD kd)
 	bSym = 1;
 	bTopHat = 0;
 	strcpy(achFile,"output_hop");
-	inputfile = NULL;
-	i = 1;
 /*	for (j=0;j<3;++j) fPeriod[j] = HUGE; */
 	for (j=0;j<3;++j) fPeriod[j] = 1.0;
 	nMerge = 4;
@@ -203,7 +200,7 @@ or minus 1 (at least). */
 /* If Merging is turned off, nMerge should be huge so as to avoid extra
 sorting below */
 {
-    int i,max, search, didsort;
+    int i, max = 0, search, didsort;
     float maxden;
     void ssort(float X[], int Y[], int N, int KFLAG);
  
@@ -372,7 +369,7 @@ particles are in the assumed group numbering, i.e. 0 to ngroup-1, with
 for searching.  If not, we left the old radius alone.  Either way, we're
 ready to go. */
 {
-    int j, k, g, next, newgroup;
+    int j;
  
     ReSizeSMX(smx, smx->nMerge+2);	/* Alter the smoothing scale on smx */
     smx->nHashLength = smx->nGroups*10+1;
@@ -586,12 +583,12 @@ void outGroupMerge(SMX smx, FILE *fp)
     int j, den;
     Boundary *hp;
  
-    fprintf(fp,"%"ISYM"\n", smx->nGroups);
-    fprintf(fp,"# Number of Particles: %"ISYM"\n", smx->kd->nActive);
-    fprintf(fp,"# Number of Groups: %"ISYM"\n", smx->nGroups);
-    fprintf(fp,"# Number of Particles not in a Group: %"ISYM"\n",
+    fprintf(fp,"%" ISYM "\n", smx->nGroups);
+    fprintf(fp,"# Number of Particles: %" ISYM "\n", smx->kd->nActive);
+    fprintf(fp,"# Number of Groups: %" ISYM "\n", smx->nGroups);
+    fprintf(fp,"# Number of Particles not in a Group: %" ISYM "\n",
 	    smx->nmembers[smx->nGroups]);
-    fprintf(fp,"# nSmooth = %"ISYM", nHop = %"ISYM", nMerge = %"ISYM", fDensThresh = %6.3"FSYM".\n",
+    fprintf(fp,"# nSmooth = %" ISYM ", nHop = %" ISYM ", nMerge = %" ISYM ", fDensThresh = %6.3" FSYM ".\n",
 	    smx->nSmooth, smx->nHop, smx->nMerge, smx->fDensThresh);
     fprintf(fp,"# 1) Group ID.\n");
     fprintf(fp,"# 2) Number of Particles in Group.\n");
@@ -600,7 +597,7 @@ void outGroupMerge(SMX smx, FILE *fp)
     fprintf(fp,"# 7) Density at that Particle.\n#\n");
     for (j=0;j<smx->nGroups;j++) {
 	den = smx->densestingroup[j];
-	fprintf(fp,"%4"ISYM" %6"ISYM" %8"ISYM" %9.7"FSYM" %9.7"FSYM" %9.7"FSYM" %8.2"FSYM"\n",
+	fprintf(fp,"%4" ISYM " %6" ISYM " %8" ISYM " %9.7" FSYM " %9.7" FSYM " %9.7" FSYM " %8.2" FSYM "\n",
 	    j, smx->nmembers[j], den, smx->kd->p[den].r[0],
 	    smx->kd->p[den].r[1], smx->kd->p[den].r[2],
 	    smx->kd->p[den].fDensity);
@@ -608,7 +605,7 @@ void outGroupMerge(SMX smx, FILE *fp)
     fprintf(fp,"### Begin list of boundaries. Group, Group, Average Density.\n");
     for (j=0, hp=smx->hash;j<smx->nHashLength; j++,hp++)
 	if (hp->nGroup1>=0)
-	    fprintf(fp,"%5"ISYM" %5"ISYM" %6.2"FSYM"\n",
+	    fprintf(fp,"%5" ISYM " %5" ISYM " %6.2" FSYM "\n",
 		hp->nGroup1, hp->nGroup2, hp->fDensity);
     return;
 }

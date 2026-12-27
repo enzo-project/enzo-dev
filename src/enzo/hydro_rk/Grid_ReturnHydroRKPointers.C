@@ -33,11 +33,11 @@ int grid::ReturnHydroRKPointers(float **Prim, bool ReturnMassFractions)
   if (NumberOfBaryonFields == 0)
     return SUCCESS;
 
-  int i, n, dim, size, nfield, n0;
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
-  int B1Num, B2Num, B3Num, PhiNum, CRNum;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum;
+  int i, n, dim, size, nfield = 0, n0 = 0;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0;
+  int B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0, CRNum = 0;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
 
   /* Add the physical quantities */
 
@@ -78,7 +78,7 @@ int grid::ReturnHydroRKPointers(float **Prim, bool ReturnMassFractions)
   }
 
   /*
-  printf("Physical Quantities: %"ISYM" %"ISYM"  %"ISYM" %"ISYM" %"ISYM"  %"ISYM"  %"ISYM" %"ISYM" %"ISYM" %"ISYM"\n", 
+  printf("Physical Quantities: %" ISYM" %" ISYM"  %" ISYM" %" ISYM" %" ISYM"  %" ISYM"  %" ISYM" %" ISYM" %" ISYM" %" ISYM"\n", 
 	 DensNum, GENum, Vel1Num, Vel2Num, 
 	 Vel3Num, TENum, B1Num, B2Num, B3Num, 
 	 PhiNum);
@@ -150,7 +150,7 @@ int grid::ReturnHydroRKPointers(float **Prim, bool ReturnMassFractions)
       for (i = 0; i < size; i++) 
 	Prim[n][i] /= Prim[iden][i];
 
-  //  fprintf(stdout, "grid::ReturnHydroRKPointers: nfield = %"ISYM"\n", nfield);  
+  //  fprintf(stdout, "grid::ReturnHydroRKPointers: nfield = %" ISYM"\n", nfield);  
 
   return SUCCESS;
 

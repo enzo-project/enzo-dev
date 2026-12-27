@@ -37,9 +37,7 @@ int CommunicationShareActiveParticles(int *NumberToMove,
 				      ActiveParticleList<ActiveParticleType> &SharedList)
 {
 
-  int i, type, proc, ap_id;
-  int SizeOfSends, NumberOfNewParticles;
-  ActiveParticleType_info *ap_info;
+  int proc;
 
   int TotalNumberToMove = 0, GlobalNumberToMove;
   for (proc = 0; proc < NumberOfProcessors; proc++)
@@ -51,15 +49,15 @@ int CommunicationShareActiveParticles(int *NumberToMove,
   if (GlobalNumberToMove == 0) return SUCCESS;
 
 #ifdef USE_MPI
-  MPI_Arg Count;
-  MPI_Arg SendCount;
-  MPI_Arg RecvCount;
-  MPI_Arg stat;
 #endif /* USE_MPI */
 
   if (NumberOfProcessors > 1) {
 
 #ifdef USE_MPI
+
+    int i, type;
+    int NumberOfNewParticles;
+    ActiveParticleType_info *ap_info;
 
     /* We will have one collective communication per particle type.
        In the future, there might be a way to consolidate all of the
@@ -68,7 +66,7 @@ int CommunicationShareActiveParticles(int *NumberToMove,
     for (type = 0; type < EnabledActiveParticlesCount; type++) {
 
       ap_info = EnabledActiveParticles[type];
-      ap_id = ap_info->GetEnabledParticleID();
+      ap_info->GetEnabledParticleID();
 
       /* Get counts from each processor to allocate buffers. */
 
@@ -99,10 +97,9 @@ int CommunicationShareActiveParticles(int *NumberToMove,
       else
 	local_buffer_size = 0;
 
-      int send_buffer_size;
       char *send_buffer = new char[local_buffer_size];
       // This will break if more than one AP type is in the simulation
-      send_buffer_size = ap_info->FillBuffer(SendList, NumberToSend, send_buffer);
+      ap_info->FillBuffer(SendList, NumberToSend, send_buffer);
 
       /* generate displacement list. */
 

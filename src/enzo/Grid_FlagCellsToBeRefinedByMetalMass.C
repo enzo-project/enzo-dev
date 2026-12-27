@@ -92,7 +92,7 @@ int grid::FlagCellsToBeRefinedByMetalMass(int level)
   /* If both metal fields (Pop I/II and III) exist, create a field
      that contains their sum */
 
-  float *MetalPointer;
+  float *MetalPointer = NULL;
   float *TotalMetals = NULL;
 
   if (MetalNum != -1 && SNColourNum != -1) {
@@ -107,6 +107,10 @@ int grid::FlagCellsToBeRefinedByMetalMass(int level)
     else if (SNColourNum != -1)
       MetalPointer = BaryonField[SNColourNum];
   } // ENDELSE both metal types
+
+  if (MetalPointer == NULL)
+    ENZO_FAIL("ERROR: No metal field found. "
+	      "Restart and turn OFF MetalMass refinement.");
 
   /* Flag points */
 

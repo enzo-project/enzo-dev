@@ -87,7 +87,6 @@ int grid::GrackleCustomCoolRate(int rank, int *dim, float *cool_rate,
     a       = 1.0 / (1.0 + RadiationFieldRedshift);
     aUnits  = 1.0;
   }
-  float afloat = float(a);
 
   float *volumetric_heating_rate = NULL;
   float *specific_heating_rate   = NULL;

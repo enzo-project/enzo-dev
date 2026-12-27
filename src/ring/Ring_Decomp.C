@@ -41,7 +41,9 @@ Eint32 main(Eint32 argc, char *argv[])
  
   hsize_t     dims[3];
   herr_t      h5_status;
+#ifndef NDEBUG
   herr_t      h5_error = -1;
+#endif
  
   hsize_t     mem_stride, mem_count, attr_count;
   hsize_t     slab_stride[3], slab_count[3];
@@ -53,13 +55,13 @@ Eint32 main(Eint32 argc, char *argv[])
  
  
   int i, j, k, m, n;
-  int a, b, c;
+  int b, c;
   int ii, jj, kk;
   int ic, ipc, jpc, ppc, iblk;
   int hits;
   int fln, ext, lex;
  
-  int thisnode, prevnode, nextnode, ltype, rtype, stype, ier;
+  int thisnode, prevnode, nextnode, ltype, stype, ier;
  
   int dim, rank, ngrids, gridcounter;
 
@@ -98,11 +100,11 @@ Eint32 main(Eint32 argc, char *argv[])
   MPI_Request req2[100];
   MPI_Status  stat[100];
  
-  char *PPin;
-  char *PVin;
-  char *PMin;
-  char *PTin;
-  char *Extension;
+  char *PPin = NULL;
+  char *PVin = NULL;
+  char *PMin = NULL;
+  char *PTin = NULL;
+  char *Extension = NULL;
  
   int io_log = 1;
   int io_log_d = 0;
@@ -172,7 +174,7 @@ Eint32 main(Eint32 argc, char *argv[])
   PTin = argv[4];
 */
 
-  argin = argv[1];
+  argin = (argc > 1) ? argv[1] : NULL;
   mode = 0;
 
   if (argc == 4) {
@@ -268,6 +270,8 @@ Eint32 main(Eint32 argc, char *argv[])
     if ( mpi_rank == 0 ) {
       printf("Error: no matching keys\n");
     }
+    MPI_Finalize();
+    return EXIT_FAILURE;
   }
 
   if (mode > 0) {
@@ -305,7 +309,7 @@ Eint32 main(Eint32 argc, char *argv[])
     lex = strlen(Extension);
   }
  
-  sprintf(pid, "%"TASK_TAG_FORMAT""ISYM, jcpu);
+  sprintf(pid, "%" TASK_TAG_FORMAT ISYM, jcpu);
  
   char *pgname = new char[MAX_LINE_LENGTH];
   strcpy(pgname, "PGlog");
@@ -361,11 +365,11 @@ Eint32 main(Eint32 argc, char *argv[])
     assert( attr_id != h5_error );
  
   h5_status = H5Aread(attr_id, HDF5_INT, &ParticleRank);
-    if (io_log) fprintf(log, "H5Aread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Aclose(attr_id);
-    if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   attr_id = H5Aopen_name(dset_id, "Component_Size");
@@ -373,17 +377,17 @@ Eint32 main(Eint32 argc, char *argv[])
    assert( attr_id != h5_error );
  
   h5_status = H5Aread(attr_id, HDF5_INT, &TotalParticleCount);
-    if (io_log) fprintf(log, "H5Aread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Aclose(attr_id);
-    if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   attr_count = 3;
  
   attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
     assert( attr_dsp_id != h5_error );
  
   attr_id = H5Aopen_name(dset_id, "TopGridStart");
@@ -391,11 +395,11 @@ Eint32 main(Eint32 argc, char *argv[])
    assert( attr_id != h5_error );
  
   h5_status = H5Aread(attr_id, HDF5_INT, Starts);
-    if (io_log) fprintf(log, "H5Aread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Aclose(attr_id);
-    if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   attr_id = H5Aopen_name(dset_id, "TopGridEnd");
@@ -403,11 +407,11 @@ Eint32 main(Eint32 argc, char *argv[])
    assert( attr_id != h5_error );
  
   h5_status = H5Aread(attr_id, HDF5_INT, Ends);
-    if (io_log) fprintf(log, "H5Aread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Aclose(attr_id);
-    if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   attr_id = H5Aopen_name(dset_id, "TopGridDims");
@@ -415,23 +419,23 @@ Eint32 main(Eint32 argc, char *argv[])
    assert( attr_id != h5_error );
  
   h5_status = H5Aread(attr_id, HDF5_INT, TopGridDims);
-    if (io_log) fprintf(log, "H5Aread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Aclose(attr_id);
-    if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(attr_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   // Divide particles among cpus and introduce fake particles
@@ -456,7 +460,7 @@ Eint32 main(Eint32 argc, char *argv[])
     Fakes = FakeParticleCount - TotalParticleCount;
   }
  
-  fprintf(stderr, "PROC %"ISYM" : ParticlesPerCPU = %"ISYM", FakeParticleCount = %"ISYM", Fakes = %"ISYM"\n",
+  fprintf(stderr, "PROC %" ISYM " : ParticlesPerCPU = %" ISYM ", FakeParticleCount = %" ISYM ", Fakes = %" ISYM "\n",
           jcpu, ParticlesPerCPU, FakeParticleCount, Fakes);
  
  
@@ -522,16 +526,16 @@ Eint32 main(Eint32 argc, char *argv[])
   }
 
   if ( jcpu == 0 ) {
-    fprintf(stderr, "NumberOfGrids = %"ISYM"\n", ngrids);
-    fprintf(stderr, "ENZO_layout %"ISYM" x %"ISYM" x %"ISYM"\n", enzo_layout[0], enzo_layout[1], enzo_layout[2]);
+    fprintf(stderr, "NumberOfGrids = %" ISYM "\n", ngrids);
+    fprintf(stderr, "ENZO_layout %" ISYM " x %" ISYM " x %" ISYM "\n", enzo_layout[0], enzo_layout[1], enzo_layout[2]);
   }
  
-  fprintf(log, "NumberOfGrids = %"ISYM"\n", ngrids);
-  fprintf(log, "ENZO_layout %"ISYM" %"ISYM" %"ISYM"\n", enzo_layout[0], enzo_layout[1], enzo_layout[2]);
+  fprintf(log, "NumberOfGrids = %" ISYM "\n", ngrids);
+  fprintf(log, "ENZO_layout %" ISYM " %" ISYM " %" ISYM "\n", enzo_layout[0], enzo_layout[1], enzo_layout[2]);
  
-  fprintf(log, "TopGridDims = %"ISYM" %"ISYM" %"ISYM"\n", TopGridDims[0], TopGridDims[1], TopGridDims[2]);
-  fprintf(log, "TopGridStart = %"ISYM" %"ISYM" %"ISYM"\n", Starts[0], Starts[1], Starts[2]);
-  fprintf(log, "TopGridEnd = %"ISYM" %"ISYM" %"ISYM"\n", Ends[0], Ends[1], Ends[2]);
+  fprintf(log, "TopGridDims = %" ISYM " %" ISYM " %" ISYM "\n", TopGridDims[0], TopGridDims[1], TopGridDims[2]);
+  fprintf(log, "TopGridStart = %" ISYM " %" ISYM " %" ISYM "\n", Starts[0], Starts[1], Starts[2]);
+  fprintf(log, "TopGridEnd = %" ISYM " %" ISYM " %" ISYM "\n", Ends[0], Ends[1], Ends[2]);
  
   for (dim = 0; dim < rank; dim++)
   {
@@ -548,7 +552,6 @@ Eint32 main(Eint32 argc, char *argv[])
   dy = (SubDomainRightEdge[1]-SubDomainLeftEdge[1])/((double) enzo_layout[1]);
   dz = (SubDomainRightEdge[2]-SubDomainLeftEdge[2])/((double) enzo_layout[2]);
  
-  a=enzo_layout[0];
   b=enzo_layout[1];
   c=enzo_layout[2];
  
@@ -572,7 +575,7 @@ Eint32 main(Eint32 argc, char *argv[])
 	  k = m;
 	  // coordinate to rank check
 	  m = ((i*b*c) + j*c) + k;
-	  fprintf(log,"Grid %"ISYM"  {%"ISYM" %"ISYM" %"ISYM"}  %"ISYM"\n",n,i,j,k,m);
+	  fprintf(log,"Grid %" ISYM "  {%" ISYM " %" ISYM " %" ISYM "}  %" ISYM "\n",n,i,j,k,m);
  
 	  Left[0] =  x0 + dx * (double) ii;
 	  Right[0] = x0 + dx * (double) (ii+1);
@@ -590,7 +593,7 @@ Eint32 main(Eint32 argc, char *argv[])
 	  GridRight[jcpu][2] = Right[2];
  
 	  for (m = 0; m < rank; m++)
-	    fprintf(log, "Grid %"ISYM"    Left   %16.8"FSYM"   Right  %16.8"FSYM"\n", gridcounter, Left[m], Right[m]);
+	    fprintf(log, "Grid %" ISYM "    Left   %16.8" FSYM "   Right  %16.8" FSYM "\n", gridcounter, Left[m], Right[m]);
  
         }
  
@@ -620,8 +623,8 @@ Eint32 main(Eint32 argc, char *argv[])
   BitMask = new Eunsigned_int[BitMaskSize];
   BitArray = new Eunsigned_int[BitsPerInt];
  
-  for (i = 0; i < BitMaskSize; i++)
-    BitMask[i] = 0;
+  for (Eunsigned_int ui = 0; ui < BitMaskSize; ui++)
+    BitMask[ui] = 0;
  
   BitArray[BitsPerInt-1] = 1;
   BitMaskTrue = 1;
@@ -632,8 +635,8 @@ Eint32 main(Eint32 argc, char *argv[])
     BitMaskTrue = (BitMaskTrue | BitArray[i-1]);
   }
  
-  for (i = 0; i < BitMaskSize; i++)
-    BitMask[i] = BitMaskTrue;
+  for (Eunsigned_int ui = 0; ui < BitMaskSize; ui++)
+    BitMask[ui] = BitMaskTrue;
  
   hits = 0;  // count direct hits on grid boundaries
  
@@ -652,7 +655,7 @@ Eint32 main(Eint32 argc, char *argv[])
     //    assert( file_acc_template != h5_error );
  
     //  h5_status = H5Pset_fapl_mpio(file_acc_template, MPI_COMM_WORLD, MPI_INFO_NULL);
-    //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %"ISYM"\n", h5_status);
+    //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %" ISYM "\n", h5_status);
     //    assert( h5_status != h5_error );
  
     file_acc_template = H5P_DEFAULT;
@@ -676,15 +679,15 @@ Eint32 main(Eint32 argc, char *argv[])
     }
  
     mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
       assert( mem_dsp_id != h5_error );
  
     h5_status = H5Sselect_hyperslab(mem_dsp_id, H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-      if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     file_dsp_id = H5Screate_simple((Eint32) 2, dims, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
       assert( file_dsp_id != h5_error );
  
     slab_offset[0] = dim;   // x,y,z
@@ -701,7 +704,7 @@ Eint32 main(Eint32 argc, char *argv[])
     }
  
     h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-      if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     //  xfer_prop_list = H5Pcreate (H5P_DATASET_XFER);
@@ -709,7 +712,7 @@ Eint32 main(Eint32 argc, char *argv[])
     //    assert( xfer_prop_list != h5_error );
  
     //  h5_status = H5Pset_dxpl_mpio(xfer_prop_list, H5FD_MPIO_COLLECTIVE);
-    //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %"ISYM"\n", h5_status);
+    //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %" ISYM "\n", h5_status);
     //    assert( h5_status != h5_error );
  
     xfer_prop_list = H5P_DEFAULT;
@@ -719,27 +722,27 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( h5_status != h5_error );
  
     //  h5_status = H5Pclose(xfer_prop_list);
-    //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+    //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
     //    assert( h5_status != h5_error );
  
     h5_status = H5Sclose(file_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(mem_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Dclose(dset_id);
-      if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Fclose(file_id);
-      if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     //  h5_status = H5Pclose(file_acc_template);
-    //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+    //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
     //    assert( h5_status != h5_error );
  
     if ( jcpu == ncpu - 1 )
@@ -753,10 +756,10 @@ Eint32 main(Eint32 argc, char *argv[])
  
     if (io_log_d)
     {
-          fprintf(log, "Proc %"ISYM" Dim %"ISYM"\n", jcpu, dim);
+          fprintf(log, "Proc %" ISYM " Dim %" ISYM "\n", jcpu, dim);
           for ( i = 0; i < ParticlesPerCPU; i++ )
           {
-            fprintf(log, "%8.4"FSYM, buff[0][i]);
+            fprintf(log, "%8.4" FSYM, buff[0][i]);
             if ( ((i+1) % 16) == 0 )
               fprintf(log, "\n");
           }
@@ -770,10 +773,9 @@ Eint32 main(Eint32 argc, char *argv[])
     nextnode = (thisnode+1) % ncpu;
     prevnode = (thisnode-1+ncpu) % ncpu;
  
-    fprintf(log, "P:  %"ISYM" %"ISYM" %"ISYM"\n", prevnode, thisnode, nextnode);
+    fprintf(log, "P:  %" ISYM " %" ISYM " %" ISYM "\n", prevnode, thisnode, nextnode);
  
     stype = 30000+thisnode;
-    rtype = 30000+prevnode;
     ltype = 30000+nextnode;
  
     for (k = 0; k < ncpu; k++)
@@ -786,10 +788,10 @@ Eint32 main(Eint32 argc, char *argv[])
  
   /* Transmit right
     ier = MPI_Irecv( buff[j], ParticlesPerCPU, MPI_DOUBLE, prevnode, rtype, MPI_COMM_WORLD, req1 );
-    if (io_log) fprintf(log, "IRECV proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, j, ier);
+    if (io_log) fprintf(log, "IRECV proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, j, ier);
  
     ier = MPI_Isend( buff[i], ParticlesPerCPU, MPI_DOUBLE, nextnode, stype, MPI_COMM_WORLD, req2 );
-    if (io_log) fprintf(log, "SEND proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, i, ier);
+    if (io_log) fprintf(log, "SEND proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, i, ier);
   */
  
   /* Transmit left */
@@ -801,7 +803,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //    ier = MPI_Irecv( buff[j], ParticlesPerCPU, MPI_DOUBLE, nextnode, ltype, MPI_COMM_WORLD, req1 );
     ier = MPI_Irecv( buff[j], Count, Type, Source, Tag, MPI_COMM_WORLD, req1 );
-    if (io_log) fprintf(log, "IRECV proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, j, ier);
+    if (io_log) fprintf(log, "IRECV proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, j, ier);
  
     Count = ParticlesPerCPU;
     Dest = prevnode;
@@ -810,19 +812,19 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //    ier = MPI_Isend( buff[i], ParticlesPerCPU, MPI_DOUBLE, prevnode, stype, MPI_COMM_WORLD, req2 );
     ier = MPI_Isend( buff[i], Count, Type, Dest, Tag, MPI_COMM_WORLD, req2 );
-    if (io_log) fprintf(log, "SEND proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, i, ier);
+    if (io_log) fprintf(log, "SEND proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, i, ier);
  
     // work on buff[i]
  
-    if (io_log) fprintf(log, "WORK on buffer[%"ISYM"]\n", i);
+    if (io_log) fprintf(log, "WORK on buffer[%" ISYM "]\n", i);
  
 /*
     if (io_log_d)
     {
-          fprintf(log, "Proc %"ISYM" Dim %"ISYM" K %"ISYM" Buffer%"ISYM"\n", jcpu, dim, k, i);
+          fprintf(log, "Proc %" ISYM " Dim %" ISYM " K %" ISYM " Buffer%" ISYM "\n", jcpu, dim, k, i);
           for (int idim = 0; idim < ParticlesPerCPU; idim++ )
           {
-            fprintf(log, "%8.4"FSYM, buff[i][idim]);
+            fprintf(log, "%8.4" FSYM, buff[i][idim]);
             if ( ((idim+1) % 16) == 0 )
               fprintf(log, "\n");
           }
@@ -840,8 +842,8 @@ Eint32 main(Eint32 argc, char *argv[])
     ipc = ipc * ParticlesPerCPU;
     jpc = ipc + ParticlesPerCPU - 1;
  
-    if (io_log) fprintf(log, "ipc = %"ISYM" to %"ISYM"\n", ipc, jpc);
-    if (io_log) fprintf(log, "left %6.4"FSYM", right %6.4"FSYM"\n", Left[dim], Right[dim]);
+    if (io_log) fprintf(log, "ipc = %" ISYM " to %" ISYM "\n", ipc, jpc);
+    if (io_log) fprintf(log, "left %6.4" FSYM ", right %6.4" FSYM "\n", Left[dim], Right[dim]);
  
     for (ic = 0; ic < ParticlesPerCPU; ic++)
     {
@@ -849,7 +851,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
       if ( dpos == Left[dim] )
       {
-	//fprintf(stderr, "Particle on left boundary [%"ISYM"] [%"ISYM"] %16.8"FSYM"\n", i, ic, buff[i][ic]);
+	//fprintf(stderr, "Particle on left boundary [%" ISYM "] [%" ISYM "] %16.8" FSYM "\n", i, ic, buff[i][ic]);
 	dpos += tiny_shift;
 	buff[i][ic] = dpos;
 	hits = hits + 1;
@@ -857,7 +859,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
       if ( dpos == Right[dim] )
       {
-	//fprintf(stderr, "Particle on right boundary [%"ISYM"] [%"ISYM"] %16.8"FSYM"\n", i, ic, buff[i][ic]);
+	//fprintf(stderr, "Particle on right boundary [%" ISYM "] [%" ISYM "] %16.8" FSYM "\n", i, ic, buff[i][ic]);
 	if (dpos == SubDomainRightEdge[dim]) {
 	  dpos -= tiny_shift;
 	}
@@ -886,7 +888,7 @@ Eint32 main(Eint32 argc, char *argv[])
     {
       for (ic = 0; ic < FakeParticleCount; ic++)
       {
-        fprintf(log, "%1"ISYM, Mask[ic]);
+        fprintf(log, "%1" ISYM, Mask[ic]);
         if ( ((ic+1) % 128) == 0 )
           fprintf(log, "\n");
       }
@@ -895,9 +897,9 @@ Eint32 main(Eint32 argc, char *argv[])
 */
 
     ier = MPI_Wait( req2, stat ); 
-    if (io_log) fprintf(log, "WAIT2 proc %"ISYM" err %"ISYM"\n", thisnode, ier);
+    if (io_log) fprintf(log, "WAIT2 proc %" ISYM " err %" ISYM "\n", thisnode, ier);
     ier = MPI_Wait( req1, stat );
-    if (io_log) fprintf(log, "WAIT1 proc %"ISYM" err %"ISYM"\n", thisnode, ier);
+    if (io_log) fprintf(log, "WAIT1 proc %" ISYM " err %" ISYM "\n", thisnode, ier);
  
     MPI_Barrier(MPI_COMM_WORLD);
  
@@ -907,7 +909,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
   End_Wall_Time = MPI_Wtime();
   Total_Wall_Time = End_Wall_Time - Start_Wall_Time;
-  printf("%"ISYM": %16.8"FSYM" %16.8"FSYM" %16.8"FSYM"\n", jcpu, Start_Wall_Time, End_Wall_Time, Total_Wall_Time);
+  printf("%" ISYM ": %16.8" FSYM " %16.8" FSYM " %16.8" FSYM "\n", jcpu, Start_Wall_Time, End_Wall_Time, Total_Wall_Time);
  
  
  
@@ -915,7 +917,7 @@ Eint32 main(Eint32 argc, char *argv[])
 // FAIL here if any particles are on the mesh
 // Do not count the fakes
  
-  fprintf(stderr,"Proc %"ISYM": Particles shifted from grid boundary %"ISYM" times.\n",jcpu,hits);
+  fprintf(stderr,"Proc %" ISYM ": Particles shifted from grid boundary %" ISYM " times.\n",jcpu,hits);
 //  assert( hits == 0 );
  
 // CHOP if(0)
@@ -934,7 +936,7 @@ Eint32 main(Eint32 argc, char *argv[])
       XMask = 0;
     if (io_log_d)
     {
-      fprintf(log, "%1"ISYM, XMask);
+      fprintf(log, "%1" ISYM, XMask);
       if ( ((i+1) % 128) == 0 )
       {
         fprintf(log, "\n");
@@ -946,14 +948,14 @@ Eint32 main(Eint32 argc, char *argv[])
   if (io_log_d)
     fprintf(log, "\n");
  
-  fprintf(log, "Grid %"ISYM":  NumberOfParticles %"ISYM"\n", jcpu, NumberOfParticles);
+  fprintf(log, "Grid %" ISYM ":  NumberOfParticles %" ISYM "\n", jcpu, NumberOfParticles);
  
 /*
   if (io_log_d)
   {
     for (i = 0; i < FakeParticleCount; i++)
     {
-      fprintf(log, "%1"ISYM, Mask[i]);
+      fprintf(log, "%1" ISYM, Mask[i]);
       if ( ((i+1) % 128) == 0 )
         fprintf(log, "\n");
     }
@@ -989,7 +991,7 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( file_acc_template != h5_error );
  
   //  h5_status = H5Pset_fapl_mpio(file_acc_template, MPI_COMM_WORLD, MPI_INFO_NULL);
-  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   file_acc_template = H5P_DEFAULT;
@@ -1013,15 +1015,15 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(mem_dsp_id, H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   file_dsp_id = H5Screate_simple((Eint32) 2, dims, NULL);
-   if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+   if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
    assert( file_dsp_id != h5_error );
  
   slab_offset[0] = dim;   // x,y,z
@@ -1038,46 +1040,46 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  xfer_prop_list = H5Pcreate (H5P_DATASET_XFER);
-  //    if (io_log) fprintf(log, "H5Pcreate: %"ISYM"\n", xfer_prop_list);
+  //    if (io_log) fprintf(log, "H5Pcreate: %" ISYM "\n", xfer_prop_list);
   //    assert( xfer_prop_list != h5_error );
  
   //  h5_status = H5Pset_dxpl_mpio(xfer_prop_list, H5FD_MPIO_COLLECTIVE);
-  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   xfer_prop_list = H5P_DEFAULT;
     if (io_log) fprintf(log, "Default xfer_prop_list\n");
  
   h5_status = H5Dread(dset_id, mem_type_id, mem_dsp_id, file_dsp_id, xfer_prop_list, buff[0]);
-    if (io_log) fprintf(log, "H5Dread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(xfer_prop_list);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(file_acc_template);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
 /*
@@ -1097,7 +1099,6 @@ Eint32 main(Eint32 argc, char *argv[])
   prevnode = (thisnode-1+ncpu) % ncpu;
  
   stype = 30000+thisnode;
-  rtype = 30000+prevnode;
   ltype = 30000+nextnode;
  
   iblk = - ( (ncpu - jcpu) % ncpu );
@@ -1119,7 +1120,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Irecv( buff[j], ParticlesPerCPU, MPI_DOUBLE, nextnode, ltype, MPI_COMM_WORLD, req1 );
   ier = MPI_Irecv( buff[j], Count, Type, Source, Tag, MPI_COMM_WORLD, req1 );
-  if (io_log) fprintf(log, "IRECV proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, j, ier);
+  if (io_log) fprintf(log, "IRECV proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, j, ier);
  
   Count = ParticlesPerCPU;
   Dest = prevnode;
@@ -1128,11 +1129,11 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Isend( buff[i], ParticlesPerCPU, MPI_DOUBLE, prevnode, stype, MPI_COMM_WORLD, req2 );
   ier = MPI_Isend( buff[i], Count, Type, Dest, Tag, MPI_COMM_WORLD, req2 );
-  if (io_log) fprintf(log, "SEND proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, i, ier);
+  if (io_log) fprintf(log, "SEND proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, i, ier);
  
   // work on buff[i]
  
-  if (io_log) fprintf(log, "K = %"ISYM", IBLK = %"ISYM"\n", k, iblk);
+  if (io_log) fprintf(log, "K = %" ISYM ", IBLK = %" ISYM "\n", k, iblk);
  
   if ( iblk > -1 && iblk < ncpu )
   {
@@ -1142,7 +1143,7 @@ Eint32 main(Eint32 argc, char *argv[])
     ipc = ipc * ParticlesPerCPU;
     jpc = ipc + ParticlesPerCPU - 1;
  
-    if (io_log) fprintf(log, "  ipc = %"ISYM" to %"ISYM"\n", ipc, jpc);
+    if (io_log) fprintf(log, "  ipc = %" ISYM " to %" ISYM "\n", ipc, jpc);
  
     for (ic = 0; ic < ParticlesPerCPU; ic++)
     {
@@ -1168,17 +1169,17 @@ Eint32 main(Eint32 argc, char *argv[])
   ier = MPI_Wait( req2, stat ); 
   ier = MPI_Wait( req1, stat );
  
-  if (io_log) fprintf(log, "WAIT proc %"ISYM" err %"ISYM"\n", thisnode, ier);
+  if (io_log) fprintf(log, "WAIT proc %" ISYM " err %" ISYM "\n", thisnode, ier);
  
   } // end loop over rings
  
-  fprintf(log, "L %8.4"FSYM"  R %8.4"FSYM"\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
+  fprintf(log, "L %8.4" FSYM "  R %8.4" FSYM "\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
  
   if (io_log_d)
   {
     for (i = 0; i < NumberOfParticles; i++)
     {
-      fprintf(log, "%8.4"FSYM, outbuff[i]);
+      fprintf(log, "%8.4" FSYM, outbuff[i]);
       if ( ((i+1) % 16) == 0 )
         fprintf(log, "\n");
     }
@@ -1215,11 +1216,11 @@ Eint32 main(Eint32 argc, char *argv[])
   // 1D memory model
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status =  H5Sselect_hyperslab(mem_dsp_id,  H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   // Data in the file is (1+Rank)D with Npart components per grid point.
@@ -1240,11 +1241,11 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   file_dsp_id = H5Screate_simple((Eint32) Slab_Rank, Slab_Dims, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
     assert( file_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   if ( dim == 0 )
@@ -1260,7 +1261,7 @@ Eint32 main(Eint32 argc, char *argv[])
     attr_count = 1;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "NumberOfParticles", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -1268,11 +1269,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &NumberOfParticles);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "TotalParticleCount", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -1280,21 +1281,21 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &TotalParticleCount);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_count = 3;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridLeft", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -1302,11 +1303,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Left);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridRight", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -1314,15 +1315,15 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Right);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
   }
@@ -1340,24 +1341,24 @@ Eint32 main(Eint32 argc, char *argv[])
   if ( NumberOfParticles > 0 )
   {
     h5_status = H5Dwrite(dset_id, mem_type_id, mem_dsp_id, file_dsp_id,  H5P_DEFAULT, outbuff);
-      if (io_log) fprintf(log, "H5Dwrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Dwrite: %d\n", h5_status);
       assert( h5_status != h5_error );
   }
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
  
@@ -1387,7 +1388,7 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( file_acc_template != h5_error );
  
   //  h5_status = H5Pset_fapl_mpio(file_acc_template, MPI_COMM_WORLD, MPI_INFO_NULL);
-  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   file_acc_template = H5P_DEFAULT;
@@ -1411,15 +1412,15 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(mem_dsp_id, H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   file_dsp_id = H5Screate_simple((Eint32) 2, dims, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
     assert( file_dsp_id != h5_error );
  
   slab_offset[0] = dim;   // x,y,z
@@ -1436,7 +1437,7 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  xfer_prop_list = H5Pcreate (H5P_DATASET_XFER);
@@ -1444,38 +1445,38 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( xfer_prop_list != h5_error );
  
   //  h5_status = H5Pset_dxpl_mpio(xfer_prop_list, H5FD_MPIO_COLLECTIVE);
-  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   xfer_prop_list = H5P_DEFAULT;
    if (io_log) fprintf(log, "Default xfer_prop_list\n");
  
   h5_status = H5Dread(dset_id, mem_type_id, mem_dsp_id, file_dsp_id, xfer_prop_list, buff[0]);
-    if (io_log) fprintf(log, "H5Dread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(xfer_prop_list);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(file_acc_template);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
 /*
@@ -1495,7 +1496,6 @@ Eint32 main(Eint32 argc, char *argv[])
   prevnode = (thisnode-1+ncpu) % ncpu;
  
   stype = 30000+thisnode;
-  rtype = 30000+prevnode;
   ltype = 30000+nextnode;
  
   iblk = - ( (ncpu - jcpu) % ncpu );
@@ -1518,7 +1518,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Irecv( buff[j], ParticlesPerCPU, MPI_DOUBLE, nextnode, ltype, MPI_COMM_WORLD, req1 );
   ier = MPI_Irecv( buff[j], Count, Type, Source, Tag, MPI_COMM_WORLD, req1 );
-  if (io_log) fprintf(log, "IRECV proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, j, ier);
+  if (io_log) fprintf(log, "IRECV proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, j, ier);
  
   Count = ParticlesPerCPU;
   Dest = prevnode;
@@ -1526,11 +1526,11 @@ Eint32 main(Eint32 argc, char *argv[])
   Type = MPI_DOUBLE;
  
   ier = MPI_Isend( buff[i], ParticlesPerCPU, MPI_DOUBLE, prevnode, stype, MPI_COMM_WORLD, req2 );
-  if (io_log) fprintf(log, "SEND proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, i, ier);
+  if (io_log) fprintf(log, "SEND proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, i, ier);
  
   // work on buff[i]
  
-  if (io_log) fprintf(log, "K = %"ISYM", IBLK = %"ISYM"\n", k, iblk);
+  if (io_log) fprintf(log, "K = %" ISYM ", IBLK = %" ISYM "\n", k, iblk);
  
   if ( iblk > -1 && iblk < ncpu )
   {
@@ -1540,7 +1540,7 @@ Eint32 main(Eint32 argc, char *argv[])
     ipc = ipc * ParticlesPerCPU;
     jpc = ipc + ParticlesPerCPU - 1;
  
-    if (io_log) fprintf(log, "  ipc = %"ISYM" to %"ISYM"\n", ipc, jpc);
+    if (io_log) fprintf(log, "  ipc = %" ISYM " to %" ISYM "\n", ipc, jpc);
  
     for (ic = 0; ic < ParticlesPerCPU; ic++)
     {
@@ -1566,17 +1566,17 @@ Eint32 main(Eint32 argc, char *argv[])
   ier = MPI_Wait( req2, stat ); 
   ier = MPI_Wait( req1, stat );
  
-  if (io_log) fprintf(log, "WAIT proc %"ISYM" err %"ISYM"\n", thisnode, ier);
+  if (io_log) fprintf(log, "WAIT proc %" ISYM " err %" ISYM "\n", thisnode, ier);
  
   } // end loop over rings
  
-  fprintf(log, "L %8.4"FSYM"  R %8.4"FSYM"\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
+  fprintf(log, "L %8.4" FSYM "  R %8.4" FSYM "\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
  
   if (io_log_d)
   {
     for (i = 0; i < NumberOfParticles; i++)
     {
-      fprintf(log, "%8.4"FSYM, outbuff[i]);
+      fprintf(log, "%8.4" FSYM, outbuff[i]);
       if ( ((i+1) % 16) == 0 )
         fprintf(log, "\n");
     }
@@ -1613,11 +1613,11 @@ Eint32 main(Eint32 argc, char *argv[])
   // 1D memory model
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status =  H5Sselect_hyperslab(mem_dsp_id,  H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   // Data in the file is (1+Rank)D with Npart components per grid point.
@@ -1638,11 +1638,11 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   file_dsp_id = H5Screate_simple((Eint32) Slab_Rank, Slab_Dims, NULL);
-   if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+   if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
    assert( file_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   if ( dim == 0 )
@@ -1658,7 +1658,7 @@ Eint32 main(Eint32 argc, char *argv[])
     attr_count = 1;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "NumberOfParticles", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -1666,11 +1666,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &NumberOfParticles);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "TotalParticleCount", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -1678,21 +1678,21 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &TotalParticleCount);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_count = 3;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridLeft", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -1700,11 +1700,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Left);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridRight", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -1712,15 +1712,15 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Right);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
   }
@@ -1739,24 +1739,24 @@ Eint32 main(Eint32 argc, char *argv[])
   if ( NumberOfParticles > 0 )
   {
     h5_status = H5Dwrite(dset_id, mem_type_id, mem_dsp_id, file_dsp_id,  H5P_DEFAULT, outbuff);
-      if (io_log) fprintf(log, "H5Dwrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Dwrite: %d\n", h5_status);
       assert( h5_status != h5_error );
   }
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
  
@@ -1788,7 +1788,7 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( file_acc_template != h5_error );
  
   //  h5_status = H5Pset_fapl_mpio(file_acc_template, MPI_COMM_WORLD, MPI_INFO_NULL);
-  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   file_acc_template = H5P_DEFAULT;
@@ -1812,15 +1812,15 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(mem_dsp_id, H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   file_dsp_id = H5Screate_simple((Eint32) 2, dims, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
     assert( file_dsp_id != h5_error );
  
   slab_offset[0] = dim;   // x,y,z
@@ -1837,7 +1837,7 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  xfer_prop_list = H5Pcreate (H5P_DATASET_XFER);
@@ -1845,38 +1845,38 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( xfer_prop_list != h5_error );
  
   //  h5_status = H5Pset_dxpl_mpio(xfer_prop_list, H5FD_MPIO_COLLECTIVE);
-  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   xfer_prop_list = H5P_DEFAULT;
    if (io_log) fprintf(log, "Default xfer_prop_list\n");
  
   h5_status = H5Dread(dset_id, mem_type_id, mem_dsp_id, file_dsp_id, xfer_prop_list, buff[0]);
-    if (io_log) fprintf(log, "H5Dread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(xfer_prop_list);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(file_acc_template);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
 /*
@@ -1896,7 +1896,6 @@ Eint32 main(Eint32 argc, char *argv[])
   prevnode = (thisnode-1+ncpu) % ncpu;
  
   stype = 30000+thisnode;
-  rtype = 30000+prevnode;
   ltype = 30000+nextnode;
  
   iblk = - ( (ncpu - jcpu) % ncpu );
@@ -1918,7 +1917,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Irecv( buff[j], ParticlesPerCPU, MPI_DOUBLE, nextnode, ltype, MPI_COMM_WORLD, req1 );
   ier = MPI_Irecv( buff[j], Count, Type, Source, Tag, MPI_COMM_WORLD, req1 );
-  if (io_log) fprintf(log, "IRECV proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, j, ier);
+  if (io_log) fprintf(log, "IRECV proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, j, ier);
  
   Count = ParticlesPerCPU;
   Dest = prevnode;
@@ -1927,11 +1926,11 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Isend( buff[i], ParticlesPerCPU, MPI_DOUBLE, prevnode, stype, MPI_COMM_WORLD, req2 );
   ier = MPI_Isend( buff[i], Count, Type, Dest, Tag, MPI_COMM_WORLD, req2 );
-  if (io_log) fprintf(log, "SEND proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, i, ier);
+  if (io_log) fprintf(log, "SEND proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, i, ier);
  
   // work on buff[i]
  
-  if (io_log) fprintf(log, "K = %"ISYM", IBLK = %"ISYM"\n", k, iblk);
+  if (io_log) fprintf(log, "K = %" ISYM ", IBLK = %" ISYM "\n", k, iblk);
  
   if ( iblk > -1 && iblk < ncpu )
   {
@@ -1941,7 +1940,7 @@ Eint32 main(Eint32 argc, char *argv[])
     ipc = ipc * ParticlesPerCPU;
     jpc = ipc + ParticlesPerCPU - 1;
  
-    if (io_log) fprintf(log, "  ipc = %"ISYM" to %"ISYM"\n", ipc, jpc);
+    if (io_log) fprintf(log, "  ipc = %" ISYM " to %" ISYM "\n", ipc, jpc);
  
     for (ic = 0; ic < ParticlesPerCPU; ic++)
     {
@@ -1967,17 +1966,17 @@ Eint32 main(Eint32 argc, char *argv[])
   ier = MPI_Wait( req2, stat ); 
   ier = MPI_Wait( req1, stat );
  
-  if (io_log) fprintf(log, "WAIT proc %"ISYM" err %"ISYM"\n", thisnode, ier);
+  if (io_log) fprintf(log, "WAIT proc %" ISYM " err %" ISYM "\n", thisnode, ier);
  
   } // end loop over rings
  
-  fprintf(log, "L %8.4"FSYM"  R %8.4"FSYM"\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
+  fprintf(log, "L %8.4" FSYM "  R %8.4" FSYM "\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
  
   if (io_log_d)
   {
     for (i = 0; i < NumberOfParticles; i++)
     {
-      fprintf(log, "%8.4"FSYM, outbuff[i]);
+      fprintf(log, "%8.4" FSYM, outbuff[i]);
       if ( ((i+1) % 16) == 0 )
         fprintf(log, "\n");
     }
@@ -2007,11 +2006,11 @@ Eint32 main(Eint32 argc, char *argv[])
   // 1D memory model
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status =  H5Sselect_hyperslab(mem_dsp_id,  H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   // Data in the file is (1+Rank)D with Npart components per grid point.
@@ -2032,11 +2031,11 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   file_dsp_id = H5Screate_simple((Eint32) Slab_Rank, Slab_Dims, NULL);
-   if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+   if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
    assert( file_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   if ( dim == 0 )
@@ -2052,7 +2051,7 @@ Eint32 main(Eint32 argc, char *argv[])
     attr_count = 1;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "NumberOfParticles", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -2060,11 +2059,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &NumberOfParticles);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "TotalParticleCount", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -2072,21 +2071,21 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &TotalParticleCount);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_count = 3;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridLeft", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -2094,11 +2093,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Left);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridRight", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -2106,15 +2105,15 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Right);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
   }
@@ -2133,24 +2132,24 @@ Eint32 main(Eint32 argc, char *argv[])
   if ( NumberOfParticles > 0 )
   {
     h5_status = H5Dwrite(dset_id, mem_type_id, mem_dsp_id, file_dsp_id,  H5P_DEFAULT, outbuff);
-      if (io_log) fprintf(log, "H5Dwrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Dwrite: %d\n", h5_status);
       assert( h5_status != h5_error );
   }
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   } 
@@ -2184,7 +2183,7 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( file_acc_template != h5_error );
  
   //  h5_status = H5Pset_fapl_mpio(file_acc_template, MPI_COMM_WORLD, MPI_INFO_NULL);
-  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_fapl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   file_acc_template = H5P_DEFAULT;
@@ -2208,15 +2207,15 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(mem_dsp_id, H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   file_dsp_id = H5Screate_simple((Eint32) 2, dims, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
     assert( file_dsp_id != h5_error );
  
   slab_offset[0] = dim;   // x,y,z
@@ -2233,7 +2232,7 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  xfer_prop_list = H5Pcreate (H5P_DATASET_XFER);
@@ -2241,38 +2240,38 @@ Eint32 main(Eint32 argc, char *argv[])
   //    assert( xfer_prop_list != h5_error );
  
   //  h5_status = H5Pset_dxpl_mpio(xfer_prop_list, H5FD_MPIO_COLLECTIVE);
-  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pset_dxpl_mpio: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   xfer_prop_list = H5P_DEFAULT;
    if (io_log) fprintf(log, "Default xfer_prop_list\n");
  
   h5_status = H5Dread(dset_id, int_mem_type_id, mem_dsp_id, file_dsp_id, xfer_prop_list, ibuff[0]);
-    if (io_log) fprintf(log, "H5Dread: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dread: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(xfer_prop_list);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   //  h5_status = H5Pclose(file_acc_template);
-  //    if (io_log) fprintf(log, "H5Pclose: %"ISYM"\n", h5_status);
+  //    if (io_log) fprintf(log, "H5Pclose: %" ISYM "\n", h5_status);
   //    assert( h5_status != h5_error );
  
 /*
@@ -2292,7 +2291,6 @@ Eint32 main(Eint32 argc, char *argv[])
   prevnode = (thisnode-1+ncpu) % ncpu;
  
   stype = 30000+thisnode;
-  rtype = 30000+prevnode;
   ltype = 30000+nextnode;
  
   iblk = - ( (ncpu - jcpu) % ncpu );
@@ -2314,7 +2312,7 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Irecv( ibuff[j], ParticlesPerCPU, MPI_INT, nextnode, ltype, MPI_COMM_WORLD, req1 );
   ier = MPI_Irecv( ibuff[j], Count, Type, Source, Tag, MPI_COMM_WORLD, req1 );
-  if (io_log) fprintf(log, "IRECV proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, j, ier);
+  if (io_log) fprintf(log, "IRECV proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, j, ier);
  
   Count = ParticlesPerCPU;
   Dest = prevnode;
@@ -2323,11 +2321,11 @@ Eint32 main(Eint32 argc, char *argv[])
  
 //  ier = MPI_Isend( ibuff[i], ParticlesPerCPU, MPI_INT, prevnode, stype, MPI_COMM_WORLD, req2 );
   ier = MPI_Isend( ibuff[i], Count, Type, Dest, Tag, MPI_COMM_WORLD, req2 );
-  if (io_log) fprintf(log, "SEND proc %"ISYM" buffer[%"ISYM"] err %"ISYM"\n", thisnode, i, ier);
+  if (io_log) fprintf(log, "SEND proc %" ISYM " buffer[%" ISYM "] err %" ISYM "\n", thisnode, i, ier);
  
   // work on ibuff[i]
  
-  if (io_log) fprintf(log, "K = %"ISYM", IBLK = %"ISYM"\n", k, iblk);
+  if (io_log) fprintf(log, "K = %" ISYM ", IBLK = %" ISYM "\n", k, iblk);
  
   if ( iblk > -1 && iblk < ncpu )
   {
@@ -2337,7 +2335,7 @@ Eint32 main(Eint32 argc, char *argv[])
     ipc = ipc * ParticlesPerCPU;
     jpc = ipc + ParticlesPerCPU - 1;
  
-    if (io_log) fprintf(log, "  ipc = %"ISYM" to %"ISYM"\n", ipc, jpc);
+    if (io_log) fprintf(log, "  ipc = %" ISYM " to %" ISYM "\n", ipc, jpc);
  
     for (ic = 0; ic < ParticlesPerCPU; ic++)
     {
@@ -2363,17 +2361,17 @@ Eint32 main(Eint32 argc, char *argv[])
   ier = MPI_Wait( req2, stat ); 
   ier = MPI_Wait( req1, stat );
  
-  if (io_log) fprintf(log, "WAIT proc %"ISYM" err %"ISYM"\n", thisnode, ier);
+  if (io_log) fprintf(log, "WAIT proc %" ISYM " err %" ISYM "\n", thisnode, ier);
  
   } // end loop over rings
  
-  fprintf(log, "L %8.4"FSYM"  R %8.4"FSYM"\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
+  fprintf(log, "L %8.4" FSYM "  R %8.4" FSYM "\n", GridLeft[jcpu][dim], GridRight[jcpu][dim]);
  
   if (io_log_d)
   {
     for (i = 0; i < NumberOfParticles; i++)
     {
-      fprintf(log, "%8"ISYM, outibuff[i]);
+      fprintf(log, "%8" ISYM, outibuff[i]);
       if ( ((i+1) % 16) == 0 )
         fprintf(log, "\n");
     }
@@ -2410,11 +2408,11 @@ Eint32 main(Eint32 argc, char *argv[])
   // 1D memory model
  
   mem_dsp_id = H5Screate_simple((Eint32) 1, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", mem_dsp_id);
+    if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) mem_dsp_id);
     assert( mem_dsp_id != h5_error );
  
   h5_status =  H5Sselect_hyperslab(mem_dsp_id,  H5S_SELECT_SET, &mem_offset, &mem_stride, &mem_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   // Data in the file is (1+Rank)D with Npart components per grid point.
@@ -2435,11 +2433,11 @@ Eint32 main(Eint32 argc, char *argv[])
   }
  
   file_dsp_id = H5Screate_simple((Eint32) Slab_Rank, Slab_Dims, NULL);
-   if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", file_dsp_id);
+   if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) file_dsp_id);
    assert( file_dsp_id != h5_error );
  
   h5_status = H5Sselect_hyperslab(file_dsp_id, H5S_SELECT_SET, slab_offset, slab_stride, slab_count, NULL);
-    if (io_log) fprintf(log, "H5Sselect_hyperslab: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sselect_hyperslab: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   if ( dim == 0 )
@@ -2455,7 +2453,7 @@ Eint32 main(Eint32 argc, char *argv[])
     attr_count = 1;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "NumberOfParticles", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -2463,11 +2461,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &NumberOfParticles);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "TotalParticleCount", HDF5_FILE_INT, attr_dsp_id, H5P_DEFAULT);
@@ -2475,21 +2473,21 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_INT, &TotalParticleCount);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_count = 3;
  
     attr_dsp_id = H5Screate_simple((Eint32) 1, &attr_count, NULL);
-      if (io_log) fprintf(log, "H5Screate_simple: %"ISYM"\n", attr_dsp_id);
+      if (io_log) fprintf(log, "H5Screate_simple: %ld\n", (long) attr_dsp_id);
       assert( attr_dsp_id != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridLeft", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -2497,11 +2495,11 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Left);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     attr_id = H5Acreate(dset_id, "GridRight", HDF5_FILE_R8, attr_dsp_id, H5P_DEFAULT);
@@ -2509,15 +2507,15 @@ Eint32 main(Eint32 argc, char *argv[])
       assert( attr_id != h5_error );
  
     h5_status = H5Awrite(attr_id, HDF5_R8, Right);
-      if (io_log) fprintf(log, "H5Awrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Awrite: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Aclose(attr_id);
-      if (io_log) fprintf(log, "H5Aclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Aclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
     h5_status = H5Sclose(attr_dsp_id);
-      if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
       assert( h5_status != h5_error );
  
   }
@@ -2536,24 +2534,24 @@ Eint32 main(Eint32 argc, char *argv[])
   if ( NumberOfParticles > 0 )
   {
     h5_status = H5Dwrite(dset_id, int_mem_type_id, mem_dsp_id, file_dsp_id,  H5P_DEFAULT, outibuff);
-      if (io_log) fprintf(log, "H5Dwrite: %"ISYM"\n", h5_status);
+      if (io_log) fprintf(log, "H5Dwrite: %d\n", h5_status);
       assert( h5_status != h5_error );
   }
  
   h5_status = H5Dclose(dset_id);
-    if (io_log) fprintf(log, "H5Dclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Dclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(mem_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Sclose(file_dsp_id);
-    if (io_log) fprintf(log, "H5Sclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Sclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   h5_status = H5Fclose(file_id);
-    if (io_log) fprintf(log, "H5Fclose: %"ISYM"\n", h5_status);
+    if (io_log) fprintf(log, "H5Fclose: %d\n", h5_status);
     assert( h5_status != h5_error );
  
   }

@@ -20,7 +20,7 @@ EXTERN FLOAT OmegaLambdaNow;
 
 /* The value of Omega due to WDM at z=0 */
 
-EXTERN float OmegaWDMNow;
+EXTERN FLOAT OmegaWDMNow;
 
 /* The value of Omega due to HDM (neutrinos) at z=0. */
 

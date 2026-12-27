@@ -90,12 +90,6 @@ int grid::ComputeLuminosity(float *luminosity, int NumberOfLuminosityFields)
   int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
       DINum, DIINum, HDINum, DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
 
-  /* Compute the size of the fields. */
-
-  int size = 1;
-  for (int dim = 0; dim < GridRank; dim++)
-    size *= GridDimension[dim];
-
   /* Find fields: density, total energy, velocity1-3. */
 
   if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 

@@ -94,7 +94,7 @@ int AnalyzeClusterComputeClumpingFactor(LevelHierarchyEntry *LevelArray[],
   }
 
   if (debug)
-    printf("TotalNumberOfParticles = %d ParticleCount = %d\n", 
+    printf("TotalNumberOfParticles = %" ISYM " ParticleCount = %" ISYM "\n",
 	   TotalNumber, ParticleCount);
 
   /* Sort particles by radius. */
@@ -186,7 +186,7 @@ int AnalyzeClusterComputeClumpingFactor(LevelHierarchyEntry *LevelArray[],
 	MeanClump += Clump * Mass;
 	TotalMass += Mass;
       }
-      fprintf(fptr, "%d %g %g %g %g %g %g %g %d\n", j, BinRadius[j], 
+      fprintf(fptr, "%" ISYM " %g %g %g %g %g %g %g %" ISYM "\n", j, BinRadius[j],
 	      BinDelta[j], BinDensity[j]*MeanToCriticalDensityRatio,
 	      BinDensity2[j]*pow(MeanToCriticalDensityRatio, 2),
 	      BinVolume[j], VolumeShell, Clump, BinNumber[j]);

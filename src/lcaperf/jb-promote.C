@@ -59,8 +59,8 @@ int main(int argc, char **argv)
   jb_read_header(fp, Attribute_names, Counter_names, Counter_types);
 
   int num_attributes = Attribute_names.size();
-  for (i=0; i<new_attributes.size(); i++) {
-    Attribute_names.push_back(new_attributes[i]);
+  for (size_t j=0; j<new_attributes.size(); j++) {
+    Attribute_names.push_back(new_attributes[j]);
   }
 
   jb_print_header (Attribute_names, Counter_names, Counter_types);

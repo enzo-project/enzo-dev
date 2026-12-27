@@ -257,8 +257,6 @@ int gFLDProblem::lsolve(EnzoVector *s, EnzoVector *b,
   if (this->SetNewtonBCs(Ptmpvec, b_E) != SUCCESS) 
     ENZO_FAIL("lsolve: Error in SetNewtonBCs routine");
 //   if (debug)  printf("lsolve: calling HYPRE_StructMatrixSetBoxValues\n");
-  Eint32 zed=0;
-  Eint32 one=1;
   Eint32 entries[7] = {0, 1, 2, 3, 4, 5, 6};
   Eint32 ilower[3] = {SolvIndices[0][0],SolvIndices[1][0],SolvIndices[2][0]};
   Eint32 iupper[3] = {SolvIndices[0][1],SolvIndices[1][1],SolvIndices[2][1]};
@@ -363,7 +361,7 @@ int gFLDProblem::lsolve(EnzoVector *s, EnzoVector *b,
   HYPRE_StructPFMGGetNumIterations(preconditioner, &Pits);
   totIters += Sits;
   if (debug)
-    printf("   HYPRE resid = %g (tol = %g), PCG = %i, PFMG = %i\n",
+    printf("   HYPRE resid = %g (tol = %g), PCG = %" ISYM ", PFMG = %" ISYM "\n",
 	   finalresid,delta,Sits,Pits);
 
   //       extract values from solution vector 

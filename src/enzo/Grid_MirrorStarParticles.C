@@ -31,7 +31,7 @@ int grid::MirrorStarParticles(void)
   if (MyProcessorNumber != ProcessorNumber)
     return SUCCESS;
 
-  int i, dim, place;
+  int i, dim, place = -1;
   float MassConversion;
   Star *cstar;
 
@@ -48,11 +48,15 @@ int grid::MirrorStarParticles(void)
   for (cstar = Stars; cstar; cstar = cstar->NextStar) {
 
     // Find where this star particle is stored in main arrays
+    place = -1;
     for (i = 0; i < NumberOfParticles; i++)
       if (ParticleNumber[i] == cstar->Identifier) {
 	place = i;
 	break;
       }
+
+    if (place < 0)
+      ENZO_FAIL("Cannot find matching particle for this star.");
 
     // Change all particle data in favor of updated Star particle
     for (dim = 0; dim < MAX_DIMENSION; dim++) {

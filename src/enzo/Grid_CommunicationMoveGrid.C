@@ -37,9 +37,10 @@ int grid::CommunicationMoveGrid(int ToProcessor, int MoveParticles,
 				int DeleteAllFields, int MoveSubgridMarker)
 {
 
+#ifdef USE_MPI
   int dim;
+#endif
   int Zero[] = {0, 0, 0};
-  FLOAT FZero[] = {0.0, 0.0, 0.0};
 
   //CommunicationDirection = COMMUNICATION_SEND_RECEIVE;
  

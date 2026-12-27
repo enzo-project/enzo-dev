@@ -144,8 +144,6 @@ int main(int argc, char **argv)
     arguments.push_back (argv[i]);
   }
 
-  bool valid_operation = false;
-
   FILE *fp = stdin;
 
   // -----------------------------------------------------------------------
@@ -174,12 +172,10 @@ int main(int argc, char **argv)
       operation == "offset" ||
       operation == "invscale") {
 
-    valid_operation = true;
-
     // Get arguments
 
     double a;
-    int iy;
+    size_t iy;
 
     a = atof (arguments[0].c_str());
     for (iy=0; iy < Counter_names.size() && arguments[1] != Counter_names[iy]; iy++)
@@ -227,11 +223,9 @@ int main(int argc, char **argv)
       operation == "/" ||
       operation == "*") {
 
-    valid_operation = true;
-
     // Get arguments
 
-    int ix,iy;
+    size_t ix,iy;
 
     for (iy=0; 
 	 iy < Counter_names.size() && arguments[0] != Counter_names[iy]; 
@@ -288,7 +282,7 @@ int main(int argc, char **argv)
       operation == "D" ||
       operation == "interpolate") {
 
-    int ix,iy;
+    size_t ix,iy;
 
     for (iy=0; 
 	 iy < Counter_names.size() && arguments[0] != Counter_names[iy]; 
@@ -316,8 +310,6 @@ int main(int argc, char **argv)
 
     // Generate list aug_regions of
     // [sorted-aug-regions, original aug-regions, indices, values-to-reduce]
-
-    int index = 0;
     
     jb_read_records(fp,Attribute_names.size(),Counter_names.size()-1,Records);
 
@@ -354,8 +346,6 @@ int main(int argc, char **argv)
       pregyx->x = x;
 
       aug_regions.push_back (pregyx);
-      
-      ++ index;
     }
 
     // Sort depending on operation type
@@ -389,7 +379,7 @@ int main(int argc, char **argv)
       root_end   = root_start;
       while (! isFinished  && root_start == root_end) {
 	++ iend;
-	if (iend >= aug_regions.size()) {
+	if (static_cast<size_t>(iend) >= aug_regions.size()) {
 	  isFinished = true;
 	} else {
 	  root_end = jb_augregion_root_(aug_regions[iend]->sorted);
@@ -408,7 +398,7 @@ int main(int argc, char **argv)
     
 	value = aug_regions[istart]->y;
 
-	double x,y;
+	double y;
 
 	for (int i=istart+1; i<iend; i++) {
 	  

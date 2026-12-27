@@ -64,18 +64,12 @@ int grid::ComputeDustTemperatureField(float *temperature, float *dust_temperatur
     ENZO_FAIL("Dust temperature calculation requires MultiSpecies > 0.\n");
   }
 
-  int DensNum;
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
-      DINum, DIINum, HDINum;
-  
-  /* Compute the size of the fields. */
- 
-  int i, size = 1;
-  for (int dim = 0; dim < GridRank; dim++)
-    size *= GridDimension[dim];
- 
+  int DensNum = 0;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
+
   /* Find Density, if possible. */
- 
+
   if ((DensNum = FindField(Density, FieldType, NumberOfBaryonFields)) < 0)
     ENZO_FAIL("Cannot find density.");
 

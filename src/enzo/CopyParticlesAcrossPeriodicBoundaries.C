@@ -127,9 +127,10 @@ void sm_copy_left(FOFData &D, int dim, double Edge, bool* &flag)
 
   // Re-allocate memory and replicate particles while wrapping them.
   Pnew = new FOF_particle_data[D.Nlocal+ncopy];
-  memcpy(Pnew, D.P+1, sizeof(FOF_particle_data) * D.Nlocal);
-  D.P++;
-  delete [] D.P;
+  memcpy(Pnew, D.Pbase, sizeof(FOF_particle_data) * D.Nlocal);
+  delete [] D.Pbase;
+  D.Pbase = NULL;
+  D.P = NULL;
 
   j = D.Nlocal;
   for (i = 0; i < D.Nlocal; i++)
@@ -154,7 +155,7 @@ void sm_copy_left(FOFData &D, int dim, double Edge, bool* &flag)
   D.Nslab[MyProcessorNumber] += ncopy;
   D.Nlocal += ncopy;
   allocate_memory(D);
-  memcpy(D.P+1, Pnew, sizeof(FOF_particle_data) * D.Nlocal);
+  memcpy(D.Pbase, Pnew, sizeof(FOF_particle_data) * D.Nlocal);
   delete [] Pnew;
 
   return;
@@ -174,9 +175,10 @@ void sm_copy_right(FOFData &D, int dim, double Edge, bool *flag)
 
   // Re-allocate memory and replicate particles while wrapping them.
   Pnew = new FOF_particle_data[D.Nlocal+ncopy];
-  memcpy(Pnew, D.P+1, sizeof(FOF_particle_data) * D.Nlocal);
-  D.P++;
-  delete [] D.P;
+  memcpy(Pnew, D.Pbase, sizeof(FOF_particle_data) * D.Nlocal);
+  delete [] D.Pbase;
+  D.Pbase = NULL;
+  D.P = NULL;
 
   j = D.Nlocal;
   for (i = 0; i < D.Nlocal; i++)
@@ -197,7 +199,7 @@ void sm_copy_right(FOFData &D, int dim, double Edge, bool *flag)
   D.Nslab[MyProcessorNumber] += ncopy;
   D.Nlocal += ncopy;
   allocate_memory(D);
-  memcpy(D.P+1, Pnew, sizeof(FOF_particle_data) * D.Nlocal);
+  memcpy(D.Pbase, Pnew, sizeof(FOF_particle_data) * D.Nlocal);
   delete [] Pnew;
 
   return;

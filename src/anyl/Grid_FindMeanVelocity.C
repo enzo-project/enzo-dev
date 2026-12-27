@@ -46,8 +46,7 @@ int grid::FindMeanVelocityAndCenter(FLOAT SphereCenter[MAX_DIMENSION], float Sph
   
   int i, j, k, index, dim;
   float radius2, delx, dely, delz;
-  const double SolarMass = 1.989e33, Mpc = 3.086e24, kboltz = 1.38e-16,  
-               mh = 1.67e-24;
+  const double Mpc = 3.086e24;
 
   if (ComovingCoordinates != 1) {  
     InitialRedshift = 0; 
@@ -104,7 +103,7 @@ int grid::FindMeanVelocityAndCenter(FLOAT SphereCenter[MAX_DIMENSION], float Sph
 
   if (NumberOfBaryonFields > 0) {
 
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum);
 
