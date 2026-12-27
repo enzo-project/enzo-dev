@@ -24,8 +24,8 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
 {
   float Ul[NEQ_MHD], Ur[NEQ_MHD], Fl[NEQ_MHD], Fr[NEQ_MHD], Us[NEQ_MHD], Uss[NEQ_MHD];
   float etot_l,etot_r, eint_l, eint_r, h, dpdrho, dpde, rho_l, rho_r, vx_l, vy_l, vz_l, vx_r, vy_r, vz_r, Bx_l, Bx_r,Bx, By_l, Bz_l, By_r, Bz_r, Phi_l, Phi_r, v2, B2, Bv_l, Bv_r, p_l, p_r, cs_l, cs_r, pt_l, pt_r;
-  float rho_ls, rho_rs, vy_ls, vy_rs, vz_ls, vz_rs, vv_ls, vv_rs, By_ls, By_rs, Bz_ls, Bz_rs, Bv_ls, Bv_rs, bb_ls, bb_rs, eint_ls, eint_rs, etot_ls, etot_rs, pt_s;
-  float vy_ss, vz_ss, By_ss, Bz_ss, Bv_ss, eint_lss, eint_rss, etot_lss, etot_rss, rho_savg;
+  float rho_ls, rho_rs, vy_ls, vy_rs, vz_ls, vz_rs, vv_ls, vv_rs, By_ls, By_rs, Bz_ls, Bz_rs, Bv_ls, Bv_rs, bb_ls, bb_rs, etot_ls, etot_rs, pt_s;
+  float vy_ss, vz_ss, By_ss, Bz_ss, Bv_ss, etot_lss, etot_rss, rho_savg;
   float Zero = 0.0;
   float S_l, S_r, S_ls, S_rs, S_M; // wave speeds
   float cf_l, cf_r, sam, sap; // fast speeds
@@ -113,7 +113,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
     Fr[iS3  ] = Ur[iS3] * vx_r - Bx_r * Bz_r;
     Fr[iEtot] = (etot_r + pt_r) * vx_r - Bx_r * Bv_r;
     if (DualEnergyFormalism) {
-      Fr[iEint] = Ur[iEint] * vx_l;
+      Fr[iEint] = Ur[iEint] * vx_r;
     }
     Fr[iBx ] = 0.0;
     Fr[iBy ] = vx_r * By_r - vy_r * Bx_r;
@@ -219,7 +219,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
       Us[iS3  ] = rho_ls * vz_ls;
       Us[iEtot] = etot_ls;
       if (DualEnergyFormalism)
-        Us[iEint] = rho_ls * eint_ls;
+        Us[iEint] = rho_ls * eint_l;
       Us[iBx  ] = Bx;
       Us[iBy  ] = By_ls;
       Us[iBz  ] = Bz_ls;
@@ -242,7 +242,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
       Us[iS3  ] = rho_rs * vz_rs;
       Us[iEtot] = etot_rs;
       if (DualEnergyFormalism)
-        Us[iEint] = rho_rs * eint_rs;
+        Us[iEint] = rho_rs * eint_r;
       Us[iBx  ] = Bx;
       Us[iBy  ] = By_rs;
       Us[iBz  ] = Bz_rs;
@@ -276,7 +276,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
       Us[iS3  ] = rho_ls * vz_ls;
       Us[iEtot] = etot_ls;
       if (DualEnergyFormalism)
-        Us[iEint] = rho_ls * eint_ls;
+        Us[iEint] = rho_ls * eint_l;
       Us[iBx  ] = Bx;
       Us[iBy  ] = By_ls;
       Us[iBz  ] = Bz_ls;
@@ -288,7 +288,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
       Uss[iS3  ] = rho_ls * vz_ss;
       Uss[iEtot] = etot_lss;
       if (DualEnergyFormalism)
-        Uss[iEint] = rho_ls * eint_lss;
+        Uss[iEint] = rho_ls * eint_l;
       Uss[iBx  ] = Bx;
       Uss[iBy  ] = By_ss;
       Uss[iBz  ] = Bz_ss;
@@ -310,7 +310,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
       Us[iS3  ] = rho_rs * vz_rs;
       Us[iEtot] = etot_rs;
       if (DualEnergyFormalism)
-        Us[iEint] = rho_rs * eint_rs;
+        Us[iEint] = rho_rs * eint_r;
       Us[iBx  ] = Bx;
       Us[iBy  ] = By_rs;
       Us[iBz  ] = Bz_rs;
@@ -322,7 +322,7 @@ int hlld_mhd(float **FluxLine, float **priml, float **primr, float **prim, int A
       Uss[iS3  ] = rho_rs * vz_ss;
       Uss[iEtot] = etot_rss;
       if (DualEnergyFormalism)
-        Uss[iEint] = rho_rs * eint_rss;
+        Uss[iEint] = rho_rs * eint_r;
       Uss[iBx  ] = Bx;
       Uss[iBy  ] = By_ss;
       Uss[iBz  ] = Bz_ss;
