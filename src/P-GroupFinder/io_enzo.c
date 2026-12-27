@@ -264,7 +264,11 @@ void enzoCountLocalParticles (char *fname, int files)
   float          ln2 = log(2.0);
   double 	*pos[3];
   float         *vel[3], *mass;
-  int           *ptype;
+#ifdef USE_HDF5
+  PINT          *ptype = NULL;
+#else
+  int           *ptype = NULL;
+#endif
 
   // Particle HDF labels
   char *ParticlePositionLabel[] = 
@@ -470,7 +474,7 @@ void enzoCountLocalParticles (char *fname, int files)
 
       Pbuf_local[PbufPlace].PartID 	= id[n];
       if (ParticleTypeInFile == 1)
-	Pbuf_local[PbufPlace].Type 	= ptype[n];
+	Pbuf_local[PbufPlace].Type 	= (int) ptype[n];
       else
 	Pbuf_local[PbufPlace].Type 	= 1;
       Pbuf_local[PbufPlace].Mfs 	= 0;

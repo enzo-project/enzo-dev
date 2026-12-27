@@ -451,6 +451,13 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 
 	/* Loop over spheres. */
 
+	density = 1.0;
+	dens1 = 0.0;
+	temperature = temp1 = InitialTemperature;
+	HII_Fraction = PhotonTestInitialFractionHII;
+	HeII_Fraction = PhotonTestInitialFractionHeII;
+	HeIII_Fraction = PhotonTestInitialFractionHeIII;
+
 	if (i >= GridStartIndex[0] && i <= GridEndIndex[0] &&
 	    j >= GridStartIndex[1] && j <= GridEndIndex[1] &&
 	    k >= GridStartIndex[2] && k <= GridEndIndex[2]) {
@@ -458,24 +465,14 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 	    ((j-GridStartIndex[1]) + (k-GridStartIndex[2])*ActiveDims[1]);
 	  if (density_field != NULL)
 	    density = max(density_field[cindex], 1e-6);
-	  else
-	    density = 1.0;
 	  if (HII_field != NULL)
 	    HII_Fraction = HII_field[cindex];
-	  else
-	    HII_Fraction = PhotonTestInitialFractionHII;
 	  if (HeII_field != NULL)
 	    HeII_Fraction = HeII_field[cindex];
-	  else
-	    HeII_Fraction = PhotonTestInitialFractionHeII;
 	  if (HeIII_field != NULL)
 	    HeIII_Fraction = HeIII_field[cindex];
-	  else
-	    HeIII_Fraction = PhotonTestInitialFractionHeIII;
 	  if (Temperature_field != NULL)
 	    temperature = temp1 = Temperature_field[cindex];
-	  else
-	    temperature = temp1 = InitialTemperature;
 	}
 
 	H2I_Fraction = PhotonTestInitialFractionH2I;
@@ -853,8 +850,8 @@ int grid::PhotonTestInitializeGrid(int NumberOfSpheres,
 	    BaryonField[HINum][n]   + BaryonField[HIINum][n]  +
 	    BaryonField[DeNum][n];
 	  if (MultiSpecies > 1)
-	    mu_data += BaryonField[HMNum][i]   +
-	      0.5*(BaryonField[H2INum][i]  + BaryonField[H2IINum][i]);
+	    mu_data += BaryonField[HMNum][n]   +
+	      0.5*(BaryonField[H2INum][n]  + BaryonField[H2IINum][n]);
 	  mu_data = BaryonField[0][n] / mu_data;
 	} else
 	  mu_data = mu;

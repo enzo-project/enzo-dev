@@ -86,7 +86,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
   long_int Offset[] = {0,0,0};
   float MassFactor = 1.0, *ParticleMassTemp, *ParticleMassPointer; 
   FLOAT CellSize, CloudSize;
-  float *ParticleMassPointerSink;    
+  float *ParticleMassPointerSink = NULL;
   float TimeDifference = 0;
   FLOAT LeftEdge[MAX_DIMENSION], OriginalLeftEdge[MAX_DIMENSION];
   float *DepositFieldPointer, *OriginalDepositFieldPointer;
@@ -322,8 +322,6 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 	   LeftEdge, Dimension, Dimension+1, Dimension+2, &FCellSize, &FCloudSize);
       }
 
-      delete [] ParticleMassPointerSink;
-
     }
  
     /* Deposit particles. */
@@ -361,8 +359,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 	 &DepositPositionsParticleSmoothRadius);
     }
     
-    if ((this->ReturnNumberOfStarParticles() > 0) && 
-        (StarParticleCreation == (1 << SINK_PARTICLE)) && SmoothField == TRUE) {
+    if (ParticleMassPointerSink != NULL) {
       for (i = 0; i < NumberOfParticles; i++) {
         if (ParticleType[i] == PARTICLE_TYPE_STAR) {
           ParticleMassPointer[i] = ParticleMassPointerSink[i];

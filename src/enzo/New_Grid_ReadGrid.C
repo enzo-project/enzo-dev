@@ -641,7 +641,7 @@ int grid::read_dataset(int ndims, hsize_t *dims, const char *name, hid_t group,
 {
   hid_t file_dsp_id;
   hid_t dset_id;
-  hid_t h5_status;
+  herr_t h5_status;
   herr_t      h5_error = -1;
   int i, j, k, dim;
   /* get data into temporary array */
@@ -653,13 +653,13 @@ int grid::read_dataset(int ndims, hsize_t *dims, const char *name, hid_t group,
   if( dset_id == h5_error )ENZO_VFAIL("Error opening %s", name)
 
   h5_status = H5Dread(dset_id, data_type, H5S_ALL, H5S_ALL, H5P_DEFAULT, (VOIDP) read_to);
-  if( dset_id == h5_error )ENZO_VFAIL("Error reading %s", name)
+  if( h5_status < 0 )ENZO_VFAIL("Error reading %s", name)
 
   h5_status = H5Sclose(file_dsp_id);
-  if( dset_id == h5_error )ENZO_VFAIL("Error closing dataspace %s", name)
+  if( h5_status < 0 )ENZO_VFAIL("Error closing dataspace %s", name)
 
   h5_status = H5Dclose(dset_id);
-  if( dset_id == h5_error )ENZO_VFAIL("Error closing %s", name)
+  if( h5_status < 0 )ENZO_VFAIL("Error closing %s", name)
 
   if(copy_back_active == TRUE) {
     /* copy active region into whole grid */
