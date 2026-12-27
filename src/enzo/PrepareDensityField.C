@@ -540,16 +540,14 @@ int PrepareDensityField(LevelHierarchyEntry *LevelArray[],
 	Grids[grid1]->GridData->SolveForPotential(MaximumGravityRefinementLevel);
 	if (CopyGravPotential)
 	  Grids[grid1]->GridData->CopyPotentialToBaryonField();
-	else
-	  Grids[grid1]->GridData->ComputeAccelerationField
-	    ((HydroMethod == Zeus_Hydro) ? DIFFERENCE_TYPE_STAGGERED : 
-	     DIFFERENCE_TYPE_NORMAL, MaximumGravityRefinementLevel);
+	Grids[grid1]->GridData->ComputeAccelerationField
+	  ((HydroMethod == Zeus_Hydro) ? DIFFERENCE_TYPE_STAGGERED :
+	   DIFFERENCE_TYPE_NORMAL, MaximumGravityRefinementLevel);
       }
  
-    /* Interpolate potential for reallevel grids from coarser grids. */
+    /* Interpolate accelerations for reallevel grids from coarser grids. */
  
-    if (!CopyGravPotential) {
- 
+    {
       int Dummy, GridCount;
       LevelHierarchyEntry *Temp, *LastTemp;
       HierarchyEntry *Temp3;
@@ -590,7 +588,7 @@ int PrepareDensityField(LevelHierarchyEntry *LevelArray[],
 
       } while (LastTemp != NULL);
 
-    } // end:  if (!CopyGravPotential)
+    }
  
   } // end: if (reallevel > MaximumGravityRefinementLevel)
 
