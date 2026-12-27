@@ -100,7 +100,6 @@ RadiationFieldType = 0
 #
 # some global parameters
 #
-GreensFunctionMaxNumber = 100
 ParallelRootGridIO      = 1
 ParallelParticleIO      = 1
 PartitionNestedGrids    = 1

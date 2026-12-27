@@ -178,6 +178,11 @@ int grid::ParallelFDMCollapseInitializeGrid(char *FDMCollapseRePsiName,
  
     if (ReadData == TRUE) {
       this->AllocateGrids();
+      for (int f = 0; f < NumberOfBaryonFields; f++) {
+        for (i = 0; i < size; i++) {
+          BaryonField[f][i] = (f == 0) ? 1.0 : 0.0;
+        }
+      }
     }
     
     if (FDMCollapseAbsBdName !=NULL && ReadData){

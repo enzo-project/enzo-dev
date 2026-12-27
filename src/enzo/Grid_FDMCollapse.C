@@ -111,6 +111,12 @@ int grid::FDMCollapseInitializeGrid(int UseParticles, float ParticleMeanDensity)
   for (int field = 0; field < NumberOfBaryonFields; field++)
     BaryonField[field] = new float[size];
 
+  for (int field = 0; field < NumberOfBaryonFields; field++) {
+    for (i = 0; i < size; i++) {
+      BaryonField[field][i] = (field == 0) ? 1.0 : 0.0;
+    }
+  }
+
  double afloat = double(a);
  double hmcoef = 5.9157166856e27*TimeUnits/POW(LengthUnits/afloat,2)/FDMMass;
 

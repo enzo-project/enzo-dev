@@ -110,7 +110,7 @@ float grid::ComputeTimeStep()
  
   /* 1) Compute Courant condition for baryons. */
  
-  if (NumberOfBaryonFields > 0 && (HydroMethod != HD_RK) && (HydroMethod != MHD_RK)) {
+  if (NumberOfBaryonFields > 0 && UseHydro && (HydroMethod != HD_RK) && (HydroMethod != MHD_RK)) {
  
     /* Find fields: density, total energy, velocity1-3. */
 
