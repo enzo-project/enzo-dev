@@ -112,15 +112,15 @@ int ComputeRandomForcingNormalization(LevelHierarchyEntry *LevelArray[],
       if ((Fptr = fopen("randomForcing.out", "a")) == NULL)
 	ERROR_MESSAGE;
       fprintf( Fptr, "%"ISYM" %9.6"FSYM" ", MetaData->CycleNumber, MetaData->Time);
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[1]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[2]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[3]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[4]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[5]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[6]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[7]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[8]); //gv1
-      fprintf( Fptr, " %9.3"GSYM, GlobVal[9]); //gv1
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[0]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[1]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[2]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[3]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[4]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[5]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[6]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[7]);
+      fprintf( Fptr, " %9.3" GSYM, GlobVal[8]);
       fprintf( Fptr, " %9.6"FSYM, 0.50*GlobVal[4]/numberOfGridZones);   // kinetic energy
       fprintf( Fptr, " %9.6"FSYM, sqrt(GlobVal[2]/numberOfGridZones));  // mass weighted rms Mach
       fprintf( Fptr, " %9.6"FSYM, sqrt(GlobVal[3]/numberOfGridZones));  // volume weighed rms Mach

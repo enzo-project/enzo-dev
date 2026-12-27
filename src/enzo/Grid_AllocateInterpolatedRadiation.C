@@ -61,15 +61,18 @@ int grid::AllocateInterpolatedRadiation()
 	  rkph = kphHeIINum;
 	break;
       } // ENDSWITCH field
-      if (InterpolatedField[rkph] == NULL && rkph != FieldUndefined)
-	InterpolatedField[rkph] = new float[vcsize];
-      if (InterpolatedField[rgamma] == NULL && rgamma != FieldUndefined)
-	InterpolatedField[rgamma] = new float[vcsize];
-      for (i = 0; i < vcsize; i++)
-	InterpolatedField[rkph][i] = 0.0f;
-      if (rgamma != FieldUndefined)
+      if (rkph != FieldUndefined) {
+	if (InterpolatedField[rkph] == NULL)
+	  InterpolatedField[rkph] = new float[vcsize];
+	for (i = 0; i < vcsize; i++)
+	  InterpolatedField[rkph][i] = 0.0f;
+      }
+      if (rgamma != FieldUndefined) {
+	if (InterpolatedField[rgamma] == NULL)
+	  InterpolatedField[rgamma] = new float[vcsize];
 	for (i = 0; i < vcsize; i++)
 	  InterpolatedField[rgamma][i] = 0.0f;
+      }
 
     } // ENDIF fields to interpolate
 
