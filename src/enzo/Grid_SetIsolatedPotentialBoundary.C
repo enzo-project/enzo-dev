@@ -40,10 +40,11 @@ int grid::SetIsolatedPotentialBoundary()
 
   int dim, i, j, k, GravStart[] = {0,0,0}, GravEnd[] = {0,0,0};
   for (dim = 0; dim < GridRank; dim++) {
+    FLOAT gm_dx = (CellWidth[dim] != NULL) ? CellWidth[dim][0] : GravitatingMassFieldCellSize;
     GravStart[dim] = nint((GridLeftEdge[dim] -
-	       GravitatingMassFieldLeftEdge[dim])/GravitatingMassFieldCellSize);
+	       GravitatingMassFieldLeftEdge[dim])/gm_dx);
     GravEnd[dim] = nint((GridRightEdge[dim] -
-	       GravitatingMassFieldLeftEdge[dim])/GravitatingMassFieldCellSize)-1;
+	       GravitatingMassFieldLeftEdge[dim])/gm_dx)-1;
   }
 
   /* First, copy potential values along boundaries into i-direction. */

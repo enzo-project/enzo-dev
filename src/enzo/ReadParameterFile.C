@@ -2119,6 +2119,20 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
    for (int i=0; i<MetaData.TopGridRank;i++)
     TopGridDx[i]=(DomainRightEdge[i]-DomainLeftEdge[i])/MetaData.TopGridDims[i];
 
+  /* Enzo's self-gravity solvers assume isotropic (cubic) cells. */
+  if (SelfGravity && MetaData.TopGridRank > 1) {
+    for (int i = 1; i < MetaData.TopGridRank; i++) {
+      const FLOAT dx_scale = max(fabs(TopGridDx[0]), fabs(TopGridDx[i]));
+      if (dx_scale > FLOAT(0) && fabs(TopGridDx[i] - TopGridDx[0]) > FLOAT(1e-6) * dx_scale) {
+        ENZO_VFAIL("SelfGravity requires cubic top-grid cells, "
+                   "but TopGridDx[0] = %"GSYM" and TopGridDx[%"ISYM"] = %"GSYM". "
+                   "Set DomainRightEdge - DomainLeftEdge proportional to TopGridDimensions "
+                   "(e.g., 1 1 2 for 16 16 32).\n",
+                   (float)TopGridDx[0], i, (float)TopGridDx[i]);
+      }
+    }
+  }
+
  //  for (int i=0; i<MetaData.TopGridRank; i++)
 //      fprintf (stderr, "read  %"ISYM"  %"ISYM" \n",
 // 	      MetaData.LeftFaceBoundaryCondition[i],
