@@ -29,7 +29,7 @@ static int    numnodestotal;        /* total number of nodes */
 //static int    MaxNodes;
 
 
-static float xmin[3],xmax[3],len;
+static float xmin[3],xmax[3];
 
 
 static  int    N;
@@ -86,9 +86,9 @@ void add_particle_props_to_node(struct NODE *no, int p)
 
 int force_treebuild(int first, int len, float thetamax)
 {
-  int i,j,tr,n,ip;
-  int subp,subi,p,ni,subnode,fak,fp;
-  float x,length;
+  int i,j,ip;
+  int subp,subi,p,subnode,fak;
+  float length;
   float dx,dy,dz;
   struct NODE *nfree,*th,*nn,*ff;
   void force_setupnonrecursive(struct NODE *no);
@@ -169,7 +169,7 @@ int force_treebuild(int first, int len, float thetamax)
 	    if(P[ip].Pos[j]>th->center[j])
 	      subnode+=fak;
 	  
-	  if(nn=th->suns[subnode])
+	  if((nn = th->suns[subnode]))
 	    th=nn;
 	  else
 	    break;
@@ -351,7 +351,7 @@ void force_setupnonrecursive(struct NODE *no)
   last=no;
   
   for(i=0;i<8;i++)
-    if(nn=no->suns[i])
+    if((nn = no->suns[i]))
       force_setupnonrecursive(nn);
 }
  
@@ -362,9 +362,9 @@ void force_setupnonrecursive(struct NODE *no)
 
 void force_treeevaluate_potential(double *pos, float *pot, float epsilon)
 {
-  struct NODE *no,*nn;
-  int i,k,p,ii;
-  float r2,dx,dy,dz,r,fac,theta,u,h,ff;
+  struct NODE *no;
+  int p,ii;
+  float r2,dx,dy,dz,r,u,h,ff;
   float wp;
   float r_inv;
   float h_inv;

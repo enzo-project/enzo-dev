@@ -53,41 +53,41 @@ int ReadEquilibriumTable(char * name, FLOAT Time);
 int GalaxySimulationInitialize(FILE *fptr, FILE *Outfptr, 
 			  HierarchyEntry &TopGrid, TopGridData &MetaData, ExternalBoundary &Exterior)
 {
-  char *DensName    = "Density";
-  char *TEName      = "TotalEnergy";
-  char *GEName      = "GasEnergy";
-  char *Vel1Name    = "x-velocity";
-  char *Vel2Name    = "y-velocity";
-  char *Vel3Name    = "z-velocity";
-  char *CRName      = "CREnergyDensity";
-  char *ElectronName = "Electron_Density";
-  char *HIName    = "HI_Density";
-  char *HIIName   = "HII_Density";
-  char *HeIName   = "HeI_Density";
-  char *HeIIName  = "HeII_Density";
-  char *HeIIIName = "HeIII_Density";
-  char *HMName    = "HM_Density";
-  char *H2IName   = "H2I_Density";
-  char *H2IIName  = "H2II_Density";
-  char *DIName    = "DI_Density";
-  char *DIIName   = "DII_Density";
-  char *HDIName   = "HDI_Density";
-  char *MetalName   = "Metal_Density";
-  char *MetalIaName = "MetalSNIa_Density";
-  char *BxName      = "Bx";
-  char *ByName      = "By";
-  char *BzName      = "Bz";
-  char *PhiName     = "Phi";
+  const char *DensName    = "Density";
+  const char *TEName      = "TotalEnergy";
+  const char *GEName      = "GasEnergy";
+  const char *Vel1Name    = "x-velocity";
+  const char *Vel2Name    = "y-velocity";
+  const char *Vel3Name    = "z-velocity";
+  const char *CRName      = "CREnergyDensity";
+  const char *ElectronName = "Electron_Density";
+  const char *HIName    = "HI_Density";
+  const char *HIIName   = "HII_Density";
+  const char *HeIName   = "HeI_Density";
+  const char *HeIIName  = "HeII_Density";
+  const char *HeIIIName = "HeIII_Density";
+  const char *HMName    = "HM_Density";
+  const char *H2IName   = "H2I_Density";
+  const char *H2IIName  = "H2II_Density";
+  const char *DIName    = "DI_Density";
+  const char *DIIName   = "DII_Density";
+  const char *HDIName   = "HDI_Density";
+  const char *MetalName   = "Metal_Density";
+  const char *MetalIaName = "MetalSNIa_Density";
+  const char *BxName      = "Bx";
+  const char *ByName      = "By";
+  const char *BzName      = "Bz";
+  const char *PhiName     = "Phi";
 
   /* declarations */
 
   char  line[MAX_LINE_LENGTH];
-  int   dim, ret, level, disk, i;
+  int dim, ret, level, i;
 
   /* make sure it is 3D */
   
   if (MetaData.TopGridRank != 3) {
-    ENZO_VFAIL("Cannot do GalaxySimulation in %"ISYM" dimension(s)\n", MetaData.TopGridRank)
+    ENZO_VFAIL("Cannot do GalaxySimulation in %" ISYM" dimension(s)\n", MetaData.TopGridRank)
   }
 
   /* set default parameters */
@@ -141,7 +141,6 @@ int GalaxySimulationInitialize(FILE *fptr, FILE *Outfptr,
   int   GalaxySimulationRefineAtStart,
     GalaxySimulationUseMetallicityField;
  
-  FLOAT LeftEdge[MAX_DIMENSION], RightEdge[MAX_DIMENSION];
 
   /* Default Values */
 
@@ -195,86 +194,86 @@ int GalaxySimulationInitialize(FILE *fptr, FILE *Outfptr,
     
     ret = 0;
    
-    ret += sscanf(line, "GalaxySimulationRefineAtStart = %"ISYM,
+    ret += sscanf(line, "GalaxySimulationRefineAtStart = %" ISYM,
 		  &GalaxySimulationRefineAtStart);
-    ret += sscanf(line, "GalaxySimulationUseMetallicityField = %"ISYM,
+    ret += sscanf(line, "GalaxySimulationUseMetallicityField = %" ISYM,
 		  &GalaxySimulationUseMetallicityField);
-    ret += sscanf(line, "GalaxySimulationInitialTemperature = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationInitialTemperature = %lf",
 		  &GalaxySimulationInitialTemperature);
-    ret += sscanf(line, "GalaxySimulationUniformDensity = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationUniformDensity = %lf",
 		  &GalaxySimulationUniformDensity);
-    ret += sscanf(line, "GalaxySimulationUniformVelocity = %"FSYM" %"FSYM" %"FSYM,
+    ret += sscanf(line, "GalaxySimulationUniformVelocity = %lf %lf %lf",
                   &GalaxySimulationUniformVelocity[0], &GalaxySimulationUniformVelocity[1],
                   &GalaxySimulationUniformVelocity[2]);
-    ret += sscanf(line, "GalaxySimulationDiskRadius = %"PSYM,
+    ret += sscanf(line, "GalaxySimulationDiskRadius = %lf",
 		  &GalaxySimulationDiskRadius);
-    ret += sscanf(line, "GalaxySimulationGalaxyMass = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGalaxyMass = %lf",
 		  &GalaxySimulationGalaxyMass);
-    ret += sscanf(line, "GalaxySimulationGasMass = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasMass = %lf",
 		  &GalaxySimulationGasMass);
-    ret += sscanf(line, "GalaxySimulationCR = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationCR = %lf",
 		  &GalaxySimulationCR);
-    ret += sscanf(line, "GalaxySimulationDiskPosition = %"PSYM" %"PSYM" %"PSYM, 
+    ret += sscanf(line, "GalaxySimulationDiskPosition = %" PSYM " %" PSYM " %" PSYM,
 		  &GalaxySimulationDiskPosition[0],
 		  &GalaxySimulationDiskPosition[1],
 		  &GalaxySimulationDiskPosition[2]);
-    ret += sscanf(line, "GalaxySimulationDiskScaleHeightz = %"PSYM,
+    ret += sscanf(line, "GalaxySimulationDiskScaleHeightz = %lf",
 		  &GalaxySimulationDiskScaleHeightz);
-    ret += sscanf(line, "GalaxySimulationDiskScaleHeightR = %"PSYM,
+    ret += sscanf(line, "GalaxySimulationDiskScaleHeightR = %lf",
 		  &GalaxySimulationDiskScaleHeightR);
-    ret += sscanf(line, "GalaxySimulationTruncationRadius = %"PSYM,
+    ret += sscanf(line, "GalaxySimulationTruncationRadius = %lf",
 		  &GalaxySimulationTruncationRadius);
-    ret += sscanf(line, "GalaxySimulationDiskDensityCap = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationDiskDensityCap = %lf",
 		  &GalaxySimulationDiskDensityCap);    
-    ret += sscanf(line, "GalaxySimulationDarkMatterConcentrationParameter = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationDarkMatterConcentrationParameter = %lf",
 		  &GalaxySimulationDarkMatterConcentrationParameter);
-    ret += sscanf(line, "GalaxySimulationDiskTemperature = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationDiskTemperature = %lf",
 		  &GalaxySimulationDiskTemperature);
-    ret += sscanf(line, "GalaxySimulationDiskPressureBalance = %"ISYM,
+    ret += sscanf(line, "GalaxySimulationDiskPressureBalance = %" ISYM,
       &GalaxySimulationDiskPressureBalance);
-    ret += sscanf(line, "GalaxySimulationEquilibrateChem = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationEquilibrateChem = %lf",
 		  &GalaxySimulationEquilibrateChem);
     if (sscanf(line, "GalaxySimulationEquilibriumFile = %s", filename_holder) == 1) {
       strcpy(GalaxySimulationEquilibriumFile, filename_holder);
       ret++;
     }
-    ret += sscanf(line, "GalaxySimulationGasHalo = %"ISYM,
+    ret += sscanf(line, "GalaxySimulationGasHalo = %" ISYM,
 		  &GalaxySimulationGasHalo);
-    ret += sscanf(line, "GalaxySimulationGasHaloScaleRadius = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloScaleRadius = %lf",
 		  &GalaxySimulationGasHaloScaleRadius);
-    ret += sscanf(line, "GalaxySimulationGasHaloDensity = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloDensity = %lf",
 		  &GalaxySimulationGasHaloDensity);
-    ret += sscanf(line, "GalaxySimulationGasHaloDensity2 = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloDensity2 = %lf",
 		  &GalaxySimulationGasHaloDensity2);
-    ret += sscanf(line, "GalaxySimulationGasHaloTemperature = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloTemperature = %lf",
 		  &GalaxySimulationGasHaloTemperature);
-    ret += sscanf(line, "GalaxySimulationGasHaloAlpha = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloAlpha = %lf",
 		  &GalaxySimulationGasHaloAlpha);
-    ret += sscanf(line, "GalaxySimulationGasHaloZeta = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloZeta = %lf",
 		  &GalaxySimulationGasHaloZeta);
-    ret += sscanf(line, "GalaxySimulationGasHaloZeta2 = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloZeta2 = %lf",
 		  &GalaxySimulationGasHaloZeta2);
-    ret += sscanf(line, "GalaxySimulationGasHaloCoreEntropy = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloCoreEntropy = %lf",
 		  &GalaxySimulationGasHaloCoreEntropy);
-    ret += sscanf(line, "GalaxySimulationGasHaloRatio = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloRatio = %lf",
 		  &GalaxySimulationGasHaloRatio);
-    ret += sscanf(line, "GalaxySimulationGasHaloMetallicity = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloMetallicity = %lf",
 		  &GalaxySimulationGasHaloMetallicity);
-    ret += sscanf(line, "GalaxySimulationGasHaloRotation = %"ISYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloRotation = %" ISYM,
 		  &GalaxySimulationGasHaloRotation);
-    ret += sscanf(line, "GalaxySimulationGasHaloRotationScaleVelocity = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloRotationScaleVelocity = %lf",
 		  &GalaxySimulationGasHaloRotationScaleVelocity);
-    ret += sscanf(line, "GalaxySimulationGasHaloRotationScaleRadius = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloRotationScaleRadius = %lf",
 		  &GalaxySimulationGasHaloRotationScaleRadius);
-    ret += sscanf(line, "GalaxySimulationGasHaloRotationIndex = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationGasHaloRotationIndex = %lf",
 		  &GalaxySimulationGasHaloRotationIndex);
-    ret += sscanf(line, "GalaxySimulationDiskMetallicityEnhancementFactor = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationDiskMetallicityEnhancementFactor = %lf",
 		  &GalaxySimulationDiskMetallicityEnhancementFactor);
-    ret += sscanf(line, "GalaxySimulationInflowTime = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationInflowTime = %" PSYM,
 		  &GalaxySimulationInflowTime);
-    ret += sscanf(line, "GalaxySimulationInflowDensity = %"FSYM,
+    ret += sscanf(line, "GalaxySimulationInflowDensity = %lf",
 		  &GalaxySimulationInflowDensity);
-    ret += sscanf(line, "GalaxySimulationAngularMomentum = %"FSYM" %"FSYM" %"FSYM,
+    ret += sscanf(line, "GalaxySimulationAngularMomentum = %lf %lf %lf",
 		  &GalaxySimulationAngularMomentum[0],
 		  &GalaxySimulationAngularMomentum[1],
 		  &GalaxySimulationAngularMomentum[2]);
@@ -581,60 +580,60 @@ int GalaxySimulationInitialize(FILE *fptr, FILE *Outfptr,
 
  if (MyProcessorNumber == ROOT_PROCESSOR) {
 
-   fprintf(Outfptr, "GalaxySimulationRefineAtStart      = %"ISYM"\n",
+   fprintf(Outfptr, "GalaxySimulationRefineAtStart      = %" ISYM "\n",
 	   GalaxySimulationRefineAtStart);
-   fprintf(Outfptr, "GalaxySimulationUseMetallicityField          = %"ISYM"\n",
+   fprintf(Outfptr, "GalaxySimulationUseMetallicityField          = %" ISYM "\n",
 	   GalaxySimulationUseMetallicityField);
-   fprintf(Outfptr, "GalaxySimulationInitialTemperature = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationInitialTemperature = %.17g\n",
 	   GalaxySimulationInitialTemperature);
-   fprintf(Outfptr, "GalaxySimulationUniformDensity = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationUniformDensity = %.17g\n",
      GalaxySimulationUniformDensity);
-   fprintf(Outfptr, "GalaxySimulationUniformVelocity    = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationUniformVelocity    = %.17g %.17g %.17g\n",
 	   GalaxySimulationUniformVelocity[0], GalaxySimulationUniformVelocity[1],
 	   GalaxySimulationUniformVelocity[2]);
-   fprintf(Outfptr, "GalaxySimulationDiskRadius = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationDiskRadius = %.17g\n",
 	   GalaxySimulationDiskRadius);
-   fprintf(Outfptr, "GalaxySimulationGalaxyMass = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGalaxyMass = %.17g\n",
 	   GalaxySimulationGalaxyMass);
-   fprintf(Outfptr, "GalaxySimulationGasMass = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasMass = %.17g\n",
 	   GalaxySimulationGasMass);
-   fprintf(Outfptr, "GalaxySimulationCR = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationCR = %.17g\n",
      GalaxySimulationCR);
-   fprintf(Outfptr, "GalaxySimulationDiskScaleHeightz = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationDiskScaleHeightz = %.17g\n",
 	   GalaxySimulationDiskScaleHeightz);
-   fprintf(Outfptr, "GalaxySimulationDiskScaleHeightR = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationDiskScaleHeightR = %.17g\n",
 	   GalaxySimulationDiskScaleHeightR);
-   fprintf(Outfptr, "GalaxySimulationTruncationRadius = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationTruncationRadius = %.17g\n",
      GalaxySimulationTruncationRadius);
-   fprintf(Outfptr, "GalaxySimulationDarkMatterConcentrationParameter = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationDarkMatterConcentrationParameter = %.17g\n",
 	   GalaxySimulationDarkMatterConcentrationParameter);
-   fprintf(Outfptr, "GalaxySimulationDiskTemperature = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationDiskTemperature = %.17g\n",
 	   GalaxySimulationDiskTemperature);
-   fprintf(Outfptr, "GalaxySimulationGasHalo = %"ISYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHalo = %" ISYM "\n",
      GalaxySimulationGasHalo);
-   fprintf(Outfptr, "GalaxySimulationGasHaloScaleRadius = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloScaleRadius = %.17g\n",
      GalaxySimulationGasHaloScaleRadius);
-   fprintf(Outfptr, "GalaxySimulationGasHaloDensity = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloDensity = %.17g\n",
      GalaxySimulationGasHaloDensity);
-   fprintf(Outfptr, "GalaxySimulationGasHaloDensity2 = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloDensity2 = %.17g\n",
      GalaxySimulationGasHaloDensity2);
-   fprintf(Outfptr, "GalaxySimulationGasHaloTemperature = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloTemperature = %.17g\n",
      GalaxySimulationGasHaloTemperature);
-   fprintf(Outfptr, "GalaxySimulationGasHaloAlpha = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloAlpha = %.17g\n",
      GalaxySimulationGasHaloAlpha);
-   fprintf(Outfptr, "GalaxySimulationGasHaloZeta = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloZeta = %.17g\n",
      GalaxySimulationGasHaloZeta);
-   fprintf(Outfptr, "GalaxySimulationGasHaloZeta2 = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloZeta2 = %.17g\n",
      GalaxySimulationGasHaloZeta2);
-   fprintf(Outfptr, "GalaxySimulationGasHaloCoreEntropy = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloCoreEntropy = %.17g\n",
      GalaxySimulationGasHaloCoreEntropy);
-   fprintf(Outfptr, "GalaxySimulationGasHaloMetallicity = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationGasHaloMetallicity = %.17g\n",
      GalaxySimulationGasHaloMetallicity);
-   fprintf(Outfptr, "GalaxySimulationDiskMetallicityEnhancementFactor = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationDiskMetallicityEnhancementFactor = %.17g\n",
      GalaxySimulationDiskMetallicityEnhancementFactor);
-   fprintf(Outfptr, "GalaxySimulationInflowTime = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationInflowTime = %" GOUTSYM "\n",
 	   GalaxySimulationInflowTime);
-   fprintf(Outfptr, "GalaxySimulationInflowDensity = %"GOUTSYM"\n",
+   fprintf(Outfptr, "GalaxySimulationInflowDensity = %.17g\n",
 	   GalaxySimulationInflowDensity);
    fprintf(Outfptr, "GalaxySimulationDiskPosition = ");
    WriteListOfFloats(Outfptr, MetaData.TopGridRank, GalaxySimulationDiskPosition);

@@ -24,7 +24,7 @@ inline void EOS(float &p, float &rho, float &e, float &h, float &cs, float &dpdr
   */
 {
 
-  float poverrho;
+  float poverrho = 0.0;
 
   if (eostype == 0) {
     

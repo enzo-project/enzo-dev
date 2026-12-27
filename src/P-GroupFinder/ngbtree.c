@@ -47,7 +47,7 @@ float ngb_treefind(double xyz[3], int desngb, float hguess, int **ngblistback, f
   void   ngb_treesearch(struct NODE *this);
   float  selectb(unsigned long k, unsigned long n, float arr[],int ind[]);
   float  sr,sr2,h2max;  /* search radius */
-  int    i,ind,ni,j,subnode,fak,k,rep=0;
+  int    i,ind,j,subnode,fak,k;
   float  dx,dy,dz,r2;
   struct NODE *th,*nn;
 
@@ -67,11 +67,13 @@ float ngb_treefind(double xyz[3], int desngb, float hguess, int **ngblistback, f
 	    if(xyz[j]>th->center[j])
 	      subnode+=fak;
 	  
-	  if(nn=th->suns[subnode])
-	    if(nn->count>200)
-	      th=nn;
-	    else
-	      break;
+	  if((nn = th->suns[subnode]))
+	    {
+	      if(nn->count>200)
+		th=nn;
+	      else
+		break;
+	    }
 	  else
 	    break;
 	}
@@ -90,7 +92,7 @@ float ngb_treefind(double xyz[3], int desngb, float hguess, int **ngblistback, f
       
       sr2=sr*sr;
       numngb=0;
-      ngb_treesearch(nodes);  rep++;
+      ngb_treesearch(nodes);
 
       if(numngb<desngb)
 	{
@@ -185,7 +187,7 @@ void ngb_treesearch(struct NODE *this)
       else
 	{
 	  for(k=0;k<8;k++) 
-	    if(nn=this->suns[k])
+	    if((nn = this->suns[k]))
 	      {
 		ngb_treesearch(nn);
 	      }
@@ -198,7 +200,7 @@ void ngb_treesearch(struct NODE *this)
 
 void ngb_treeallocate(int npart,int maxnodes)  /* usually maxnodes=2*npart is suffiecient */
 {
-  int totbytes=0,bytes;
+  int bytes;
 
   MaxNodes=maxnodes;
   N=npart;
@@ -209,7 +211,6 @@ void ngb_treeallocate(int npart,int maxnodes)  /* usually maxnodes=2*npart is su
       fprintf(stdout,"Failed to allocate %d nodes (%d bytes).\n",MaxNodes,bytes);
       exit(0);
     }
-  totbytes+= bytes;
 
 
   if(!(next=malloc(bytes=(N+1)*sizeof(int))))
@@ -217,14 +218,12 @@ void ngb_treeallocate(int npart,int maxnodes)  /* usually maxnodes=2*npart is su
       fprintf(stdout,"Failed to allocate %d spaces for next array\n",N);
       exit(0);
     }
-  totbytes+= bytes;
 
   if(!(ngblist=malloc(bytes=(N+1)*sizeof(int))))
     {
       fprintf(stdout,"Failed to allocate %d spaces for ngblist array\n",N);
       exit(0);
     }
-  totbytes+= bytes;
 
 
   if(!(r2list=malloc(bytes=(N+1)*sizeof(float))))
@@ -232,7 +231,6 @@ void ngb_treeallocate(int npart,int maxnodes)  /* usually maxnodes=2*npart is su
       fprintf(stdout,"Failed to allocate %d spaces for r2list array\n",N);
       exit(0);
     }
-  totbytes+= bytes;
 
   /*
     printf("allocated %f Mbyte for ngbtree.\n", ((float)totbytes)/(1024.0*1024.0));
@@ -263,7 +261,7 @@ void ngb_treebuild(int Npart)
 /* packs the particles 0...Npart-1 in tree */
 {
   int    i,j,k,subp,subi,p,ni,subnode,fak;
-  float xmin[3],xmax[3],len,x;
+  float xmin[3],xmax[3],len;
   struct NODE *nfree,*th,*nn; 
 
   /*
@@ -337,7 +335,7 @@ void ngb_treebuild(int Npart)
 	    if(P[i].Pos[j] > th->center[j])
 	      subnode+=fak;
 
-	  if(nn=th->suns[subnode])
+	  if((nn = th->suns[subnode]))
 	    th=nn;
 	  else
 	    break;

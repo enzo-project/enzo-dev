@@ -41,7 +41,7 @@ int grid::ComputePressure(FLOAT time, float *pressure,
  
   /* declarations */
  
-  float density, gas_energy, total_energy, min_pressure;
+  float density, gas_energy, total_energy = 0, min_pressure;
   float velocity1, velocity2 = 0, velocity3 = 0;
   int i, size = 1;
 

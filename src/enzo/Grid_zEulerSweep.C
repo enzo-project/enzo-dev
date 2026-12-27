@@ -40,23 +40,22 @@ int grid::zEulerSweep(int j, int NumberOfSubgrids, fluxes *SubgridFluxes[],
 
   /* Find fields: density, total energy, velocity1-3. */
   
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
 
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum);
 
-  int nxz, nyz, nzz, ixyz;
+  int nxz, nyz;
 
   nxz = GridEndIndex[0] - GridStartIndex[0] + 1;
   nyz = GridEndIndex[1] - GridStartIndex[1] + 1;
-  nzz = GridEndIndex[2] - GridStartIndex[2] + 1;
 
   float MinimumPressure = tiny_number;
   
   // Copy from field to slice
 
-  float *dslice, *eslice, *uslice, *vslice, *wslice, *grslice, *geslice, 
-    *colslice, *pslice;
+  float *dslice, *eslice, *uslice, *vslice, *wslice, *grslice = NULL, *geslice = NULL,
+    *colslice = NULL, *pslice;
 
   int size = GridDimension[2] * GridDimension[0];
   dslice = new float[size];  
@@ -304,8 +303,7 @@ int grid::zEulerSweep(int j, int NumberOfSubgrids, fluxes *SubgridFluxes[],
   /* Check this slice against the list of subgrids (all subgrid
      quantities are zero-based) */
 
-  int jstart, jend, offset, nfi, lface, rface, lindex, rindex, 
-    fistart, fiend, fjstart, fjend, clindex, crindex;
+  int offset, nfi, lface, rface, lindex, rindex, fistart, fiend, fjstart, fjend, clindex, crindex;
   
   for (n = 0; n < NumberOfSubgrids; n++) {
 

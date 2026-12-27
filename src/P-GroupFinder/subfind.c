@@ -19,37 +19,37 @@ void subfind(char *particles_fname, char *catalogue_fname,
 	     char *scataloguetxt)
 {
   MPI_Status status;
-  FILE   *fd, *fdpart, *fdlen, *fdoffset, *fdparent, *fdtypes, *fdids;
-  FILE   *fdsubcenter, *fdsubmtot, *fdsubmgas, *fdsubmstars, *fdsubsfr, *fdsubmcloud;
-  FILE   *fdcenter, *fdmtot, *fdmgas, *fdmstars, *fdsfr, *fdmcloud;
-  FILE   *fdtxt;
-  char   buflen[500], bufoffset[500], bufparent[500], bufcount[500], command[2000];
-  char   bufsubcenter[500], bufsubmtot[500], bufsubmgas[500], bufsubmstars[500], bufsubsfr[500], bufsubmcloud[500], commandsubprop[2000];
-  char   bufcenter[500], bufmtot[500], bufmgas[500], bufmstars[500], bufsfr[500], bufmcloud[500], commandprop[2000];
-  int    i, k, dim, gr, task, head, len, nsubs, offset, start=0, NSubGroupsAll=0;
+  FILE   *fd = NULL, *fdpart = NULL, *fdlen = NULL, *fdoffset = NULL, *fdparent = NULL, *fdtypes = NULL, *fdids = NULL;
+  FILE   *fdsubcenter = NULL, *fdsubmtot = NULL, *fdsubmgas = NULL, *fdsubmstars = NULL, *fdsubsfr = NULL, *fdsubmcloud = NULL;
+  FILE   *fdcenter = NULL, *fdmtot = NULL, *fdmgas = NULL, *fdmstars = NULL, *fdsfr = NULL, *fdmcloud = NULL;
+  FILE   *fdtxt = NULL;
+  char   buflen[500], bufoffset[500], bufparent[500], bufcount[500], command[5000];
+  char   bufsubcenter[500], bufsubmtot[500], bufsubmgas[500], bufsubmstars[500], bufsubsfr[500], bufsubmcloud[500], commandsubprop[5000];
+  char   bufcenter[500], bufmtot[500], bufmgas[500], bufmstars[500], bufsfr[500], bufmcloud[500], commandprop[5000];
+  int    i, k, dim, gr, task, head = 0, len = 0, nsubs = 0, offset, start=0, NSubGroupsAll=0;
   int    parent, ntot, _idx;
   char   ctype;
   float  cm[3], cmv[3], AM[3], mtot, mgas, mstars, sfr, mcloud, redshift, spin, vrms;
   float  mvir, rvir;
   float  corner[3];
-  struct particle_data *Pbuf, *partbuf;
-  int    *sublen, *suboffset, *bufsublen, *bufsuboffset;
-  int    *fsuboffset, *fbufsuboffset;
+  struct particle_data *Pbuf = NULL, *partbuf = NULL;
+  int    *sublen = NULL, *suboffset = NULL, *bufsublen = NULL, *bufsuboffset = NULL;
+  int    *fsuboffset = NULL, *fbufsuboffset = NULL;
 
   char   halo_name[200];
   PINT    *TempPINT;
   double *temp;
-  float  *msub, *bufmsub;
+  float  *msub = NULL, *bufmsub = NULL;
 
-  hid_t  file_id, dset_id, dspace_id, group_id;
+  hid_t  file_id = -1, dset_id, dspace_id, group_id;
   hsize_t hdims[2];
 
   sprintf(buflen,    "%s.len",    subhalo_fname);
   sprintf(bufoffset, "%s.offset", subhalo_fname);
   sprintf(bufparent, "%s.parent", subhalo_fname);
   sprintf(bufcount,  "%s.count",  subhalo_fname);
-  sprintf(command, "cat %s %s %s %s > %s",
-	  bufcount, buflen, bufoffset, bufparent, subhalo_fname);
+  snprintf(command, sizeof(command), "cat %s %s %s %s > %s",
+	   bufcount, buflen, bufoffset, bufparent, subhalo_fname);
 
 
   sprintf(bufsubcenter,"%s.subcenter", subhalo_fname);
@@ -58,8 +58,8 @@ void subfind(char *particles_fname, char *catalogue_fname,
   sprintf(bufsubmstars,"%s.submstars", subhalo_fname);
   sprintf(bufsubsfr,   "%s.subsfr",    subhalo_fname);
   sprintf(bufsubmcloud,"%s.submcloud", subhalo_fname);
-  sprintf(commandsubprop, "cat %s %s %s %s %s %s %s > %s",
-	  bufcount, bufsubcenter, bufsubmtot, bufsubmgas, bufsubmstars, bufsubsfr, bufsubmcloud, subprop_fname);
+  snprintf(commandsubprop, sizeof(commandsubprop), "cat %s %s %s %s %s %s %s > %s",
+	   bufcount, bufsubcenter, bufsubmtot, bufsubmgas, bufsubmstars, bufsubsfr, bufsubmcloud, subprop_fname);
 
 
   sprintf(bufcenter,"%s.center", catalogue_fname);
@@ -68,8 +68,8 @@ void subfind(char *particles_fname, char *catalogue_fname,
   sprintf(bufmstars,"%s.mstars", catalogue_fname);
   sprintf(bufsfr,   "%s.sfr",    catalogue_fname);
   sprintf(bufmcloud,"%s.mcloud",    catalogue_fname);
-  sprintf(commandprop, "cat %s %s %s %s %s %s > %s",
-	  bufcenter, bufmtot, bufmgas, bufmstars, bufsfr, bufmcloud, prop_fname);
+  snprintf(commandprop, sizeof(commandprop), "cat %s %s %s %s %s %s > %s",
+	   bufcenter, bufmtot, bufmgas, bufmstars, bufsfr, bufmcloud, prop_fname);
 
     
   if(ThisTask==0)
@@ -797,7 +797,7 @@ int do_subfind_in_group(struct particle_data *pbuf, int grlen, int *sublen, int 
    
   walk_tree_and_unbind();
   
-  iindexx(NumInGroup, Head, Index);
+  iindexx(NumInGroup, Head, (unsigned int *) Index);
   
   for(i=1, NSubGroups=0, oldhead=0; i<=NumInGroup; i++)
     {

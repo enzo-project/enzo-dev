@@ -73,7 +73,7 @@ int main(int argc, char **argv)
   // READ GLOBALS AND HEADER RECORD
   //------------------------------------------------------------------------
 
-  int ifile=0;
+  size_t ifile=0;
   for (ifile=0; ifile<infiles.size(); ifile++) {
 
     string infile = infiles[ifile];
@@ -119,7 +119,7 @@ int main(int argc, char **argv)
 
     jb_read_header(fp, Attribute_names, Counter_names, Counter_types);
 
-    int i;
+    size_t i;
 
     for (i=0; i<Attribute_names.size(); i++) {
       if (new_attribute_index.find(Attribute_names[i]) 
@@ -258,8 +258,8 @@ int main(int argc, char **argv)
 
       new_augregion = new_augregion_split[0];
 
-      for (i=1; i<new_augregion_split.size(); i++) {
-	new_augregion = new_augregion + " " + new_augregion_split[i];
+      for (size_t j=1; j<new_augregion_split.size(); j++) {
+	new_augregion = new_augregion + " " + new_augregion_split[j];
       }
 
       // Generate new counters for current record
@@ -312,12 +312,12 @@ int main(int argc, char **argv)
 	 ++augregion) {
 
       jb_split (augregion->first, augregion_split);
-      for (i=0; i<augregion_split.size(); i++) {
-	printf ("%s\n",augregion_split[i].c_str());
+      for (size_t j=0; j<augregion_split.size(); j++) {
+	printf ("%s\n",augregion_split[j].c_str());
       }
 
-      for (i=0; i<(new_records[augregion->first]).size(); i++) {
-	printf ("%s\n",((new_records[augregion->first])[i]).c_str());
+      for (size_t j=0; j<(new_records[augregion->first]).size(); j++) {
+	printf ("%s\n",((new_records[augregion->first])[j]).c_str());
       }
 
       printf ("\n");

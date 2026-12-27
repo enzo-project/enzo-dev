@@ -66,10 +66,10 @@ int GenerateField(int Rank, int Dims[3], int MaxDims[3], int WaveNumberCutoff,
     size *= RealDims[dim];
   }
 
-  printf("GenerateField: Allocate %"ISYM" bytes for Temp\n", 8 * size );
+  printf("GenerateField: Allocate %" ISYM " bytes for Temp\n", 8 * size );
  
   if ((Temp = new FLOAT[size]) == NULL) {
-    fprintf(stderr, "GenerateField: malloc failure (%"ISYM").\n", size);
+    fprintf(stderr, "GenerateField: malloc failure (%" ISYM ").\n", size);
     exit(EXIT_FAILURE);
   }
  
@@ -122,7 +122,7 @@ int GenerateField(int Rank, int Dims[3], int MaxDims[3], int WaveNumberCutoff,
   FLOAT *Temp2 = new FLOAT[size];
   FORTRAN_NAME(shift)(Temp, TempDims, TempDims+1, TempDims+2,
 		      RealDims, RealDims+1, RealDims+2, Temp2);
-  delete Temp2;
+  delete [] Temp2;
 #endif /* SHIFT_FOR_LARS */
  
   if (Extract) {
@@ -133,7 +133,7 @@ int GenerateField(int Rank, int Dims[3], int MaxDims[3], int WaveNumberCutoff,
  
     for (dim = 0; dim < Rank; dim++)
       if (StartIndex[dim] % Refinement != 0) {
-	fprintf(stderr, "Extract: StartIndex[%"ISYM"] = %"ISYM" must be divisible by refinement.\n", dim, StartIndex[dim]);
+	fprintf(stderr, "Extract: StartIndex[%" ISYM "] = %" ISYM " must be divisible by refinement.\n", dim, StartIndex[dim]);
 	exit(EXIT_FAILURE);
       }
  
@@ -163,14 +163,14 @@ int GenerateField(int Rank, int Dims[3], int MaxDims[3], int WaveNumberCutoff,
       else
 	MoveBy[dim] = NewCenter[dim] - (MaxDims[dim]/2 - 1);
       if (ABS(MoveBy[dim]) % Refinement != 0) {
-	fprintf(stderr, "Centering: move by %"ISYM" %"ISYM" %"ISYM" must be divisible by refinement.\n", MoveBy[0], MoveBy[1], MoveBy[2]);
+	fprintf(stderr, "Centering: move by %" ISYM " %" ISYM " %" ISYM " must be divisible by refinement.\n", MoveBy[0], MoveBy[1], MoveBy[2]);
 	exit(EXIT_FAILURE);
       }
       MoveBy[dim] /= Refinement;
     }
  
     if (debug)
-      printf("Centering: move by %"ISYM" %"ISYM" %"ISYM"\n", MoveBy[0], MoveBy[1], MoveBy[2]);
+      printf("Centering: move by %" ISYM " %" ISYM " %" ISYM "\n", MoveBy[0], MoveBy[1], MoveBy[2]);
  
     for (k = 0; k < Dims[2]; k++) {
       kk = (k + MoveBy[2] + Dims[2]) % Dims[2];
@@ -189,7 +189,7 @@ int GenerateField(int Rank, int Dims[3], int MaxDims[3], int WaveNumberCutoff,
  
   /* deallocate temporary. */
  
-  delete Temp;
+  delete [] Temp;
  
   return SUCCESS;
 }

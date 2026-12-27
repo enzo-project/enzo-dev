@@ -68,14 +68,14 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
   int i, j, k, dim, loop, iLoop, field, otherindexB;
   float vx, vy, vz, v2, rho, bx, by, bz, b2;
 
-  bool shiftPos, shiftNeg; float delta; FLOAT L;
+  bool shiftPos = false, shiftNeg = false; float delta = 0.0; FLOAT L = 0.0;
 
   if (ShearingBoundaryDirection!=-1){
     L=(DomainRightEdge[ShearingBoundaryDirection]-DomainLeftEdge[ShearingBoundaryDirection]);
 
     delta=L*AngularVelocity*VelocityGradient;
   
-    //printf("L: %"GSYM" Delta: %"GSYM" %"GSYM" (%"GSYM" %"GSYM")\n", L, delta, delta, AngularVelocity, VelocityGradient);
+    //printf("L: %" GSYM" Delta: %" GSYM" %" GSYM" (%" GSYM" %" GSYM")\n", L, delta, delta, AngularVelocity, VelocityGradient);
 
     if (fabs(EdgeOffset[ShearingBoundaryDirection]-FLOAT(1.0)*L)<=
 	CellWidth[ShearingBoundaryDirection][0]*0.1) 
@@ -136,7 +136,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
   for (dim = 0; dim < GridRank; dim++){
     if (GridDimension[dim] > 1) {
  
-      //printf("Dim %d", dim);
+      //printf("Dim %" ISYM "", dim);
       /* Compute left and right positions in problem space.
 	 note: include buffer zones of this grid but not the other grid. */
  
@@ -184,7 +184,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
 
   //Shearing Boundary Variables
   int thisindex, otherindex=0;
-  FLOAT a,b;  FLOAT val1=-9999;FLOAT val2=-9999;
+  FLOAT a = 0.0, b = 0.0;  FLOAT val1=-9999;FLOAT val2=-9999;
   
   if (isShearing){
     a=(CellLeftEdge[ShearingVelocityDirection][Start[ShearingVelocityDirection]] + 
@@ -232,7 +232,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
      the grid. */
  
   if (traceMPI) 
-    fprintf(tracePtr, "CopyZones SendRegion from %"ISYM" to %"ISYM"\n", 
+    fprintf(tracePtr, "CopyZones SendRegion from %" ISYM" to %" ISYM"\n", 
 	    ProcessorNumber, OtherGrid->ProcessorNumber);
  
   
@@ -261,7 +261,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
 
   // If DualEnergyFormalism is turned off, subtract v and b from Etotal to get Eint
 
-  int iden, ivx, ivy, ivz, ietot, ieint, iBx, iBy, iBz;
+  int iden = 0, ivx = 0, ivy = 0, ivz = 0, ietot = 0, ieint = 0, iBx = 0, iBy = 0, iBz = 0;
   if (isShearing){
 
     iden=FindField(Density, FieldType, NumberOfBaryonFields);
@@ -410,23 +410,20 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
     // Only the right edge, face centered field (i.e. Bzf(z=1) on the z face) is coppied
     // for boundary calls.  This ensures correct periodicity. dcc.
     
-    int MHDDim[3][3], MHDOtherDim[3][3], MHDShift[3][3], DimToAdd=0;
+    int MHDDim[3][3], MHDOtherDim[3][3], MHDShift[3][3];
     
     for(field=0;field<3;field++)
       for(dim=0;dim<3;dim++){
 	MHDShift[field][dim]=0;
-	DimToAdd = (End[dim] == NumberOfGhostZones-1 && field == dim ) ? 0 : 1;
 	MHDDim[field][dim] = Dim[dim] + ( (field == dim) ? 1 : 0 );
 	MHDOtherDim[field][dim] = OtherDim[dim] + ((field == dim) ?1:0);
       }
     
-    int othersize[3]={1,1,1};
     for (field =0; field<3; field++){
       
       if( MagneticField[field] == NULL )
-	ENZO_VFAIL("Severe Error: Grid_CopyZonesFromGrid.  MagneticField[%d] == NULL..\n", field);
+	ENZO_VFAIL("Severe Error: Grid_CopyZonesFromGrid.  MagneticField[%" ISYM "] == NULL..\n", field);
       
-      othersize[field] = MHDOtherDim[field][0]*MHDOtherDim[field][1]*MHDOtherDim[field][2];
       for( k=0; k<MHDDim[field][2]; k++)
 	for( j=0; j<MHDDim[field][1]; j++)
 	  for( i=0; i<MHDDim[field][0]; i++){
@@ -457,7 +454,7 @@ int grid::CopyZonesFromGrid(grid *OtherGrid, FLOAT EdgeOffset[MAX_DIMENSION])
   this->DebugCheck("CopyZonesFromGrid (after)");
  //  PrintToScreenBoundaries(BaryonField[ieint], "Eint after a copy");
 //   PrintToScreenBoundaries(BaryonField[ietot], "Etot after a copy");
-  //  printf("***Labels copy %d \n", FieldType[ivy]);
+  //  printf("***Labels copy %" ISYM " \n", FieldType[ivy]);
 
    
   return SUCCESS;

@@ -20,7 +20,7 @@
 int partition_x(vector<struct reg_struct *> &y, int f, int l) {
   int up,down;
   int ipiv = int(float(rand())/RAND_MAX*(l-f-1)+f);
-  struct reg_struct *piv = y[ipiv], *temp;
+  struct reg_struct *piv = y[ipiv];
   swap(y[ipiv],y[f]);
   up = f;
   down = l;
@@ -52,7 +52,7 @@ void jb_sort_x(vector<struct reg_struct *> &x, int first, int last) {
 int partition_sorted(vector<struct reg_struct *> &y, int f, int l) {
   int up,down;
   int ipiv = int(float(rand())/RAND_MAX*(l-f-1)+f);
-  struct reg_struct *piv = y[ipiv], *temp;
+  struct reg_struct *piv = y[ipiv];
   swap(y[ipiv],y[f]);
   up = f;
   down = l;

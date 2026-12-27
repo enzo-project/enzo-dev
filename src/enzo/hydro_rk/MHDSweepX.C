@@ -37,7 +37,7 @@ int MHDSweepX(float **Prim, float **Flux3D, int GridDimension[],
   */
 {
 
-  int i, j, k, m, iflux, igrid;
+  int i, j, k, iflux, igrid;
   int idual = (DualEnergyFormalism) ? 1 : 0;
 //  int icons = (ConservativeReconstruction) ? 1 : 0;  // not implemented properly yet, TA
   float *FluxLine[NEQ_MHD+NSpecies+NColor];
@@ -72,7 +72,7 @@ int MHDSweepX(float **Prim, float **Flux3D, int GridDimension[],
     colors[field] = new float[Xactivesize+1];
   }
 
-  float etot, vx, vy, vz, v2, p, Bx, By, Bz, B2, rho;
+  float etot, vx, vy, vz, v2, p = 0.0, Bx, By, Bz, B2, rho;
   
   for (k = 0; k < Zactivesize; k++) {
     for (j = 0; j < Yactivesize; j++) {

@@ -76,7 +76,6 @@ int main(int argc, char **argv)
   char buf[200];
   int  Snapshot;
   int  Files;   
-  int  FirstInteriorGrid;
   int  formatType;
   char path[500];
   
@@ -232,21 +231,20 @@ void save_groups(char *particles_fname, char *particles_fname5,
 		 char *catalogue_fname, char *parttypes_fname, 
 		 char *partids_fname, char *cataloguetxt)
 {
-  FILE   *fd, *fdtypes, *fdids, *fdtxt;
+  FILE   *fd = NULL, *fdtypes = NULL, *fdids = NULL, *fdtxt = NULL;
   int    i, gr, offset, index, dim;
   int    ntot;
-  int    head, len;
+  int    head = 0, len = 0;
   char   ctype;
   char   halo_name[200];
   double *temp;
   PINT *TempPINT;
   float cm[3], cmv[3], AM[3], vrms, spin, mtot, mgas, mstars, 
     sfr, mcloud, mvir, rvir;
-  struct particle_data *Pbuf;
+  struct particle_data *Pbuf = NULL;
 
-  hid_t  file_id, dset_id, dspace_id, group_id;
+  hid_t  file_id = -1, dset_id, dspace_id, group_id;
   hsize_t hdims[2];
-  herr_t status;
 
   if(ThisTask==0)
     {
@@ -482,7 +480,7 @@ int get_particles(int dest, int minid, int len, struct particle_data *buf)
     pp = Head[minid - Noffset[ThisTask]];
     do {
       buf[i++] = P[pp];
-    } while (pp = Next[pp]);
+    } while ((pp = Next[pp]));
 
     return len;
   } // ENDIF
@@ -502,7 +500,7 @@ int get_particles(int dest, int minid, int len, struct particle_data *buf)
 	  if(pp<=Nslab[ThisTask])
 	    localbuf[nlocal++]= P[pp];
 	}
-      while(pp=Next[pp]);      
+      while((pp = Next[pp]));
     }
   else
     {
@@ -542,7 +540,7 @@ int get_particles(int dest, int minid, int len, struct particle_data *buf)
 		      if(pp<=Nslab[ThisTask])
 			localbuf[nlocal++]= P[pp];
 		    }
-		  while(pp=Next[pp]);
+		  while((pp = Next[pp]));
 		}
 	    }
 	}
@@ -597,9 +595,9 @@ int link_accross(void)
 {
   MPI_Status status;
   struct particle_data *buftoleft, *buftoright, *buffer;
-  int    i, j, slab, nl, nr, nbuf, len;
+  int    i, j, slab, nl, nr, nbuf;
   int    leftTask, rightTask;
-  int    pp, newid, nlinktot;
+  int    nlinktot;
   struct id_data *iddat;
 
   buftoleft=  mymalloc(NtoLeft[ThisTask]  * sizeof(struct particle_data));
@@ -706,7 +704,7 @@ int link_accross(void)
 void compile_group_catalogue(void)
 {
   MPI_Status  status;
-  int i, n, gr, tot, count;
+  int i, n, count;
   int nbound, Nbound;
   
   for(n=1, Ngroups=Ncontrib=nbound=0; n<=Nlocal; n++)
@@ -822,7 +820,7 @@ void compile_group_catalogue(void)
 
 void find_minids(void)
 {
-  int n, pp, len, sum=0;
+  int n, pp, len;
 
   for(n=1; n<=Nlocal; n++)
     {
@@ -834,27 +832,25 @@ void find_minids(void)
 	      if(P[pp].ID>=(1+Noffset[ThisTask]) && P[pp].ID<(1+Noffset[ThisTask]+Nslab[ThisTask]))
 		len++;
 	    }
-	  while(pp=Next[pp]);
+	  while((pp = Next[pp]));
 
 
 	  P[n].MinID= P[n].ID;
 	  P[n].GrLen= len; /* Len[n]; */
 
 	  pp= n;
-	  while(pp=Next[pp])
+	  while((pp = Next[pp]))
 	    {
 	      if(P[n].MinID> P[pp].ID)
 		P[n].MinID= P[pp].ID;
 	    }
 
 	  pp= n;
-	  while(pp=Next[pp])
+	  while((pp = Next[pp]))
 	    {
 	      P[pp].MinID= P[n].MinID;
 	      P[pp].GrLen= P[n].GrLen;
 	    }
-
-	  sum+= len;
 	}
     }
 }
@@ -962,7 +958,7 @@ void stitch_together(void)
 	      P[pp].MinID= newid;
 	      P[pp].GrLen=   len;
 	    }
-	  while(pp=Next[pp]);
+	  while((pp = Next[pp]));
 
 	  while(i<(nbuf-1))
 	    {
@@ -1176,7 +1172,6 @@ void marking(void)
 void marking(void)
 /* New code added to ensure no two particles lie on top of each other. */
 {
-  float posold[3];
   int   i,k,iter,idone;
 
   if (ThisTask == 0) {
@@ -1196,7 +1191,6 @@ void marking(void)
 	  {
 	    for(k=0; k<3; k++)
 	      {
-		posold[k]= P[i].Pos[k];
 		P[i].Pos[k] += (0.001*Epsilon)*(2*drand48()-1);
 	      }
 	    /*
@@ -1344,7 +1338,7 @@ void find_groups(void)
     for(j=Grid-2; j>=1; j--)
       for(k=Grid-2; k>=1; k--)
 	{
-	  if(p=GridFirst[i][j][k])
+	  if((p = GridFirst[i][j][k]))
 	    {
 	      do
 		{
@@ -1358,7 +1352,7 @@ void find_groups(void)
 
 		  check_cell(p, i, j ,k);    
 		}
-	      while(p=GridNext[p]);
+	      while((p = GridNext[p]));
 	    }
 	} 
 
@@ -1367,7 +1361,7 @@ void find_groups(void)
     for(j=Grid-2; j>=1; j--)
       for(k=Grid-2; k>=1; k--)
 	{
-	  if(p=GridFirst[i][j][k])
+	  if((p = GridFirst[i][j][k]))
 	    {
 	      do
 		{
@@ -1378,7 +1372,7 @@ void find_groups(void)
 		  check_cell(p, i-1,j-1,k+1);
 		  check_cell(p, i+1,j-1,k+1);
 		}
-	      while(p=GridNext[p]);
+	      while((p = GridNext[p]));
 	    }
 	}
 
@@ -1399,7 +1393,7 @@ void check_cell(int p, int i, int j, int k)
   int s, flag;
 
   
-  if(s=GridFirst[i][j][k])
+  if((s = GridFirst[i][j][k]))
     {
       flag= Head[s];
       if(GridFlag[i][j][k])
@@ -1445,7 +1439,7 @@ void check_cell(int p, int i, int j, int k)
 		    {
 		      Head[ss]=Head[p];
 		    }
-		  while(ss=Next[ss]);
+		  while((ss = Next[ss]));
 
 		  flag=0;
 		}
@@ -1462,7 +1456,7 @@ void check_cell(int p, int i, int j, int k)
 		    {
 		      Head[pp]=Head[s];
 		    }
-		  while(pp=Next[pp]);
+		  while((pp = Next[pp]));
 
 		  flag=0;
 		}
@@ -1503,7 +1497,7 @@ void linkit(int p, int s)
 	    {
 	      Head[ss]=Head[p];
 	    }
-	  while(ss=Next[ss]);
+	  while((ss = Next[ss]));
 	}
       else
 	{
@@ -1518,7 +1512,7 @@ void linkit(int p, int s)
 	    {
 	      Head[pp]=Head[s];
 	    }
-	  while(pp=Next[pp]);
+	  while((pp = Next[pp]));
 	}
     }
 }

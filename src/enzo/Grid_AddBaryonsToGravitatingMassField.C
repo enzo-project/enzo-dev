@@ -60,12 +60,12 @@ int grid::AddBaryonsToGravitatingMassField()
     Offset[dim] = nint((CellLeftEdge[dim][0] -
 			GravitatingMassFieldLeftEdge[dim])/CellWidth[dim][0]);
     if (Offset[dim] < 0) {
-      ENZO_VFAIL("Offset[%"ISYM"] = %"ISYM" < 0\n", dim, Offset[dim])
+      ENZO_VFAIL("Offset[%" ISYM"] = %" ISYM" < 0\n", dim, Offset[dim])
 
     }
   }
   /* Quantum: Check whether FDM is turned on */
-  int FDMDensNum;
+  int FDMDensNum = 0;
   if (QuantumPressure ==1){
       FDMDensNum = FindField(FDMDensity, FieldType, NumberOfBaryonFields);
   }
@@ -81,13 +81,14 @@ int grid::AddBaryonsToGravitatingMassField()
       gmfindex = ((k+Offset[2])*GravitatingMassFieldDimension[1] +
 		  (j+Offset[1]))*GravitatingMassFieldDimension[0] +
 		     Offset[0];
-      for (i = 0; i < GridDimension[0]; i++, index++, gmfindex++)
+      for (i = 0; i < GridDimension[0]; i++, index++, gmfindex++) {
 	GravitatingMassField[gmfindex] += BaryonField[DensNum][index];
-  // Add FDM density
-  if (QuantumPressure ==1){
-      GravitatingMassField[gmfindex] += BaryonField[FDMDensNum][index];
+	// Add FDM density
+	if (QuantumPressure == 1) {
+	  GravitatingMassField[gmfindex] += BaryonField[FDMDensNum][index];
+	}
+      }
     }
-  }
  
 #else  /* INCLUDE_GHOST_ZONES */
  
@@ -98,12 +99,13 @@ int grid::AddBaryonsToGravitatingMassField()
 		   GridStartIndex[0]+Offset[0];
       index = (k*GridDimension[1] + j)*GridDimension[0] + GridStartIndex[0];
       for (i = GridStartIndex[0]; i <= GridEndIndex[0]; i++,
-	     index++, gmfindex++)
+	     index++, gmfindex++) {
 	GravitatingMassField[gmfindex] += BaryonField[DensNum][index];
-  // Add FDM density
-  if (QuantumPressure ==1){
-      GravitatingMassField[gmfindex] += BaryonField[FDMDensNum][index];
-    }
+	// Add FDM density
+	if (QuantumPressure == 1) {
+	  GravitatingMassField[gmfindex] += BaryonField[FDMDensNum][index];
+	}
+      }
     }
  
 #endif /* INCLUDE_GHOST_ZONES */

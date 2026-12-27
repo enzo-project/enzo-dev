@@ -58,12 +58,11 @@ int grid::ComputeHeat (float dedt[]) {
   float VelocityUnits = 1.0, TimeUnits = 1.0, aUnits = 1.0;
   FLOAT a = 1.0, dadt;
   double MassUnits = 1.0;
-  float *rho,*Bx,*By,*Bz;
+  float *rho = NULL, *Bx = NULL, *By = NULL, *Bz = NULL;
   double kappa_star = 6.0e-7;
   float Bx_face, By_face, Bz_face, Bxhat, Byhat, Bzhat, Bmag;
   float dTx, dTy, dTz;
   int x_offset=0, y_offset=0, z_offset=0;
-  float Bhat; // gotta get rid of this later
 
   int size = 1, grid_index, right_side_index;
   for (int dim = 0; dim < GridRank; dim++) {

@@ -20,9 +20,9 @@ EXTERN int   PowerSpectrumType;
 
 EXTERN char *PSFileName[2];
 
-EXTERN float WDMPartMass;  // WDM particle mass
+EXTERN FLOAT WDMPartMass;  // WDM particle mass
 
-EXTERN float WDMg_x;  // WDM degrees of freedom
+EXTERN FLOAT WDMg_x;  // WDM degrees of freedom
 
 /* Space for pre-computed look-up table. */
 

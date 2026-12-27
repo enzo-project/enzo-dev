@@ -48,7 +48,6 @@ int grid::CheckForSharedFace(grid *OtherGrid,
  
   /* Check all 26 neighbours. */
  
-  int FullPeriod = TRUE;
  
   /* Always overlap with self. */
  
@@ -71,7 +70,7 @@ int grid::CheckForSharedFace(grid *OtherGrid,
   int jdim = (GridRank > 1) ? 1 : 0;
  
 
-  FLOAT Lx, Ly, ShearingOffset;
+  FLOAT Lx = 0.0, Ly = 0.0, ShearingOffset = 0.0;
 
   if (ShearingBoundaryDirection>-1) { // For shearing box we have another offset in the y direction
     Lx = (DomainRightEdge[ShearingBoundaryDirection]-DomainLeftEdge[ShearingBoundaryDirection]);
@@ -203,7 +202,7 @@ int grid::CheckForSharedFaceHelper(grid *OtherGrid,
   /* declarations */
  
  
-  int dim, dim2, GotSide=0;
+  int dim, dim2;
   FLOAT CellEpsilon[MAX_DIMENSION];
  
   FLOAT Left[MAX_DIMENSION], Right[MAX_DIMENSION];

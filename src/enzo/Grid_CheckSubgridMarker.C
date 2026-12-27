@@ -43,11 +43,11 @@ int grid::CheckSubgridMarker(void)
 	    CellCenter[dim] -= DomainWidth[dim];
 	}
 	if (SubgridMarker[index]->PointInGridNB(CellCenter) == FALSE) {
-	  printf("ThisLeftEdge  = %15.12f  %15.12f  %15.12f\n", GridLeftEdge[0], GridLeftEdge[1], GridLeftEdge[2]);
-	  printf("ThisRightEdge = %15.12f  %15.12f  %15.12f\n", GridRightEdge[0], GridRightEdge[1], GridRightEdge[2]);
-	  printf("SBLeftEdge    = %15.12f  %15.12f  %15.12f\n", le[0], le[1], le[2]);
-	  printf("SBRightEdge   = %15.12f  %15.12f  %15.12f\n", re[0], re[1], re[2]);
-	  printf("CellCenter    = %15.12f  %15.12f  %15.12f\n", CellCenter[0], CellCenter[1], CellCenter[2]);
+	  printf("ThisLeftEdge  = %15.12" PSYM "  %15.12" PSYM "  %15.12" PSYM "\n", GridLeftEdge[0], GridLeftEdge[1], GridLeftEdge[2]);
+	  printf("ThisRightEdge = %15.12" PSYM "  %15.12" PSYM "  %15.12" PSYM "\n", GridRightEdge[0], GridRightEdge[1], GridRightEdge[2]);
+	  printf("SBLeftEdge    = %15.12" PSYM "  %15.12" PSYM "  %15.12" PSYM "\n", le[0], le[1], le[2]);
+	  printf("SBRightEdge   = %15.12" PSYM "  %15.12" PSYM "  %15.12" PSYM "\n", re[0], re[1], re[2]);
+	  printf("CellCenter    = %15.12" PSYM "  %15.12" PSYM "  %15.12" PSYM "\n", CellCenter[0], CellCenter[1], CellCenter[2]);
 	  ENZO_FAIL("");
 	}
       }

@@ -56,7 +56,7 @@ int main(int argc, char **argv)
   for (i=0; i<argc-1; i++) {
     bool found = false;
     char * column = argv[i+1];
-    int j;
+    size_t j;
     if (strcmp(column,"region")==0) {
        isAttribute.push_back(1);
        isCounter.push_back  (0);
@@ -67,7 +67,7 @@ int main(int argc, char **argv)
       if (Attribute_names[j] == column) {
         isAttribute.push_back(1);
         isCounter.push_back  (0);
-        indices.push_back    (j);
+        indices.push_back    (static_cast<int>(j));
         found = true;
         break;
       }
@@ -76,7 +76,7 @@ int main(int argc, char **argv)
       if (Counter_names[j] == column) {
         isAttribute.push_back(0);
         isCounter.push_back  (1);
-        indices.push_back    (j);
+        indices.push_back    (static_cast<int>(j));
         found = true;
         break;
       }

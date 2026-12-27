@@ -8,7 +8,7 @@
 			 FLOAT ProfileRadius[], 
 			 FLOAT ProfileValue[][MAX_PROFILES],
 			 FLOAT ProfileWeight[][MAX_PROFILES],
-			 char *ProfileName[MAX_PROFILES],
+			 const char *ProfileName[MAX_PROFILES],
 			 AnalyzeClusterParameters *parameters);
 
   int AddToDiskProfile(FLOAT SpherePosition[MAX_DIMENSION], 
@@ -18,7 +18,7 @@
 		       FLOAT ProfileRadius[], 
 		       FLOAT ProfileValue[][MAX_PROFILES],
 		       FLOAT ProfileWeight[][MAX_PROFILES],
-		       char *ProfileName[MAX_PROFILES],
+		       const char *ProfileName[MAX_PROFILES],
 		       AnalyzeClusterParameters *parameters,
 		       float *DiskVector, FLOAT *DiskImage[],
 		       int DiskImageSize, float DiskRadius);
@@ -30,7 +30,7 @@
 		       FLOAT ProfileRadius[], 
 		       FLOAT ProfileValue[][MAX_PROFILES],
 		       FLOAT ProfileWeight[][MAX_PROFILES],
-		       char *ProfileName[MAX_PROFILES],
+		       const char *ProfileName[MAX_PROFILES],
 		       AnalyzeClusterParameters *parameters,
 			   float *DiskVector);
 

@@ -44,6 +44,8 @@ int grid::CollectParticleMassFlaggingField(void)
     ENZO_FAIL("ParticleMassFlaggingField is undefined.\n");
   }
 
+#ifdef USE_MPI
+
   /* compute size */
 
   int i, dim, size = 1;
@@ -51,8 +53,6 @@ int grid::CollectParticleMassFlaggingField(void)
     size *= GridDimension[dim];
 
   /* Collect the sum on the grid's main processor */
-
-#ifdef USE_MPI
 
   MPI_Datatype DataType = (sizeof(float) == 4) ? MPI_FLOAT : MPI_DOUBLE;
   MPI_Arg Count = size;

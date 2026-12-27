@@ -35,11 +35,11 @@ struct io_header_1
 
 void loadpositions(char *fname, int files)
 {
-  FILE        *fd,*fdvel,*fdPID,*fdmass,*fdu,*fdrho,*fdmfs,*fdsfr,*fdclouds;
+  FILE        *fd,*fdvel,*fdPID,*fdmass,*fdu,*fdrho,*fdmfs=NULL,*fdsfr=NULL,*fdclouds=NULL;
   MPI_Status  status;  
   char        buf[200];
   int         i,j,k,dummy;
-  int         n,slab,particleid,counter;
+  int         n,slab,particleid;
   float       pos[3],vel[3],mass,intenergy,rho;
   float       mfs,sfr,mclouds;
   struct particle_data *Pbuf;
@@ -469,7 +469,7 @@ int find_files(char *fname)
 	{
 	  printf("BoxSize=%g  Omega0=%g  OmegaLambda=%g  Time=%g\n", 
 		 BoxSize, Omega, OmegaLambda, Time);
-	  printf("NumPart= %d\n", NumPart);
+	  printf("NumPart= %" PISYM "\n", NumPart);
 	}
 
       return header1.num_files;
@@ -494,7 +494,7 @@ int find_files(char *fname)
 	{
 	  printf("BoxSize= %g  Omega0=%g  OmegaLambda=%g  Time=%g\n", 
 		 BoxSize, Omega, OmegaLambda, Time);
-	  printf("NumPart= %d\n", NumPart);      
+	  printf("NumPart= %" PISYM "\n", NumPart);
 	}
 
       return 1;

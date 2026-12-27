@@ -60,8 +60,7 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
     ENZO_FAIL("Error in GetUnits.");
   }
 
-  float delta, this_delta, g;
-  
+
   FLOAT ScaleHeight = 8.0e+5;  // scale height in cm
   float GroundTemp = 300.0;   // ground temperature in K
   float GroundEnergy, GroundDensity;
@@ -75,8 +74,6 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
   GroundDensity = 1.2e-3 / DensityUnits;  // grams/cc in Enzo internal units
   ScaleHeight /= LengthUnits;  // scale height in enzo internal units
 
-  delta = 1.0;  //POW(DeltaEntropy, 0.6);
-
 
   // ExplosionEnergy comes in as kilotons
   // one kiloton = 4.184e12 Joules = 4.184e19 ergs
@@ -89,7 +86,11 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
  
   printf("ExplosionEnergy is %e (post-conversion)\n",ExplosionEnergy);
 
-  float Mass;
+  float Mass = 1.0;
+
+  if(GridRank==1){
+    Mass = GroundDensity * 2.0 * BubbleRadius;
+  }
 
   if(GridRank==2){
     Mass = GroundDensity * pi * POW(BubbleRadius,3.0);
@@ -102,7 +103,7 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
   // energy per mass
   ExplosionEnergy /= Mass;
 
-  printf("ExplosionEnergy is %e (mass is %e, bubble radius is %e)\n",ExplosionEnergy, Mass, BubbleRadius);
+  printf("ExplosionEnergy is %e (mass is %e, bubble radius is %" GOUTSYM ")\n",ExplosionEnergy, Mass, BubbleRadius);
 
   if (this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num,
 				       Vel3Num, TENum) == FAIL) {
@@ -111,18 +112,8 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
 
   printf("GroundEnergy is %e in code units (explosion energy is %e)\n",GroundEnergy,ExplosionEnergy);
 
-  int MetallicityField = FALSE;
-  if ((MetalNum = FindField(Metallicity, FieldType, NumberOfBaryonFields))
-      != -1)
-    MetallicityField = TRUE;
-  else
+  if ((MetalNum = FindField(Metallicity, FieldType, NumberOfBaryonFields)) == -1)
     MetalNum = 0;
-
-
-  // calculate gravitational constant in Enzo internal units.
-  g = fabs(UniformGravityConstant)*LengthUnits/(TimeUnits*TimeUnits);
-
-  if(UniformGravity==0) g = 0.0;  // if gravity is off make sure it's zero
 
   int GridStart[] = {0, 0, 0}, GridEnd[] = {0, 0, 0};
   for (int dim = 0; dim<GridRank; dim++) {
@@ -130,8 +121,7 @@ int grid::StratifiedMediumExplosionInitialize(FLOAT BubbleRadius, int PulseType,
     GridEnd[dim] = GridDimension[dim]-1;
   }
 
-  int ii, small_index;
-  FLOAT smallest_d, celldist;
+  FLOAT celldist;
 
   // loop over grid and set cell values: we're setting both the 
   // pulse values and the background values here.

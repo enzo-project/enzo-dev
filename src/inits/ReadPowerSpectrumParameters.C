@@ -63,17 +63,17 @@ int ReadPowerSpectrumParameters(FILE *fptr)
  
     // Read parameters
  
-    ret += sscanf(line, "PowerSpectrumSigma8 = %"FSYM, &sigma8);
-    ret += sscanf(line, "PowerSpectrumPrimordialIndex = %"FSYM, &PrimordialIndex);
-    ret += sscanf(line, "PowerSpectrumGamma = %"FSYM, &Gamma);
-    ret += sscanf(line, "PowerSpectrumRandomSeed = %"ISYM, &RandomSeed);
-    ret += sscanf(line, "PowerSpectrumkcutoff = %"FSYM, &kcutoff);
-    ret += sscanf(line, "PowerSpectrumkmin = %"FSYM, &kmin);
-    ret += sscanf(line, "PowerSpectrumkmax = %"FSYM, &kmax);
-    ret += sscanf(line, "PowerSpectrumNumberOfkPoints = %"ISYM, &NumberOfkPoints);
-    ret += sscanf(line, "PowerSpectrumType = %"ISYM, &PowerSpectrumType);
-    ret += sscanf(line, "PowerSpectrumWDMParticleMass = %"FSYM, &WDMPartMass);
-    ret += sscanf(line, "PowerSpectrumWDMDegreesOfFreedom = %"FSYM, &WDMg_x);
+    ret += sscanf(line, "PowerSpectrumSigma8 = %" FSYM, &sigma8);
+    ret += sscanf(line, "PowerSpectrumPrimordialIndex = %" FSYM, &PrimordialIndex);
+    ret += sscanf(line, "PowerSpectrumGamma = %" FSYM, &Gamma);
+    ret += sscanf(line, "PowerSpectrumRandomSeed = %" ISYM, &RandomSeed);
+    ret += sscanf(line, "PowerSpectrumkcutoff = %" FSYM, &kcutoff);
+    ret += sscanf(line, "PowerSpectrumkmin = %" FSYM, &kmin);
+    ret += sscanf(line, "PowerSpectrumkmax = %" FSYM, &kmax);
+    ret += sscanf(line, "PowerSpectrumNumberOfkPoints = %" ISYM, &NumberOfkPoints);
+    ret += sscanf(line, "PowerSpectrumType = %" ISYM, &PowerSpectrumType);
+    ret += sscanf(line, "PowerSpectrumWDMParticleMass = %" FSYM, &WDMPartMass);
+    ret += sscanf(line, "PowerSpectrumWDMDegreesOfFreedom = %" FSYM, &WDMg_x);
  
     if (sscanf(line, "PowerSpectrumFileNameRedshiftZero = %s", dummy) == 1)
       PSFileName[0] = dummy;

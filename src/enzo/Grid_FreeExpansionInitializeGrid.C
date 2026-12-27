@@ -41,7 +41,8 @@ int grid::FreeExpansionInitializeGrid(int FreeExpansionFullBox,
 				   // outside the core.
 
   int i, j, k, dim, index;
-  float delx, dely, delz, r2, radius, router2, speed, density;
+  float delx, dely, delz, r2, radius, router2, speed,
+    density = FreeExpansionDensity;
   FLOAT Center[] = {0,0,0};
 
   /* Find fields: density, total energy, velocity1-3. */
@@ -103,6 +104,8 @@ int grid::FreeExpansionInitializeGrid(int FreeExpansionFullBox,
 	  else if (speed <= v_max)
 	    density = normalization / POW(BlastTime*TimeUnits, 3.0) / 
 	      POW(speed/v_core, DensitySlope) / DensityUnits;
+	  else
+	    density = FreeExpansionDensity;
 	  density = max(density, FreeExpansionDensity);
 
 	  BaryonField[DensNum][index] = density;

@@ -46,14 +46,14 @@ int CosmologyReadParameters(FILE *fptr)
  
     // Read parameters
  
-    ret += sscanf(line, "CosmologyHubbleConstantNow = %"FSYM, &HubbleConstantNow);
-    ret += sscanf(line, "CosmologyOmegaMatterNow = %"FSYM, &OmegaMatterNow);
-    ret += sscanf(line, "CosmologyOmegaLambdaNow = %"FSYM, &OmegaLambdaNow);
-    ret += sscanf(line, "CosmologyOmegaWDMNow = %"FSYM, &OmegaWDMNow);
-    ret += sscanf(line, "CosmologyOmegaHDMNow = %"FSYM, &OmegaHDMNow);
-    ret += sscanf(line, "CosmologyOmegaBaryonNow = %"FSYM, &OmegaBaryonNow);
-    ret += sscanf(line, "CosmologyComovingBoxSize = %"FSYM, &ComovingBoxSize);
-    ret += sscanf(line, "CosmologyInitialRedshift = %"FSYM, &InitialRedshift);
+    ret += sscanf(line, "CosmologyHubbleConstantNow = %" FSYM, &HubbleConstantNow);
+    ret += sscanf(line, "CosmologyOmegaMatterNow = %" FSYM, &OmegaMatterNow);
+    ret += sscanf(line, "CosmologyOmegaLambdaNow = %" FSYM, &OmegaLambdaNow);
+    ret += sscanf(line, "CosmologyOmegaWDMNow = %" FSYM, &OmegaWDMNow);
+    ret += sscanf(line, "CosmologyOmegaHDMNow = %" FSYM, &OmegaHDMNow);
+    ret += sscanf(line, "CosmologyOmegaBaryonNow = %" FSYM, &OmegaBaryonNow);
+    ret += sscanf(line, "CosmologyComovingBoxSize = %" FSYM, &ComovingBoxSize);
+    ret += sscanf(line, "CosmologyInitialRedshift = %" FSYM, &InitialRedshift);
  
     // If the dummy char space was used, then make another
  

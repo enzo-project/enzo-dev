@@ -231,7 +231,7 @@ FLOAT EvaluatePowerSpectrum(FLOAT k, int Species)
 	// Open CMBFast transfer function
  
 	if ((fptr = fopen(PSFileName[i], "r")) == NULL) {
-	  fprintf(stderr, "Error opening CMBFast[%"ISYM"]: %s\n", i, PSFileName[i]);
+	  fprintf(stderr, "Error opening CMBFast[%" ISYM "]: %s\n", i, PSFileName[i]);
 	  exit(EXIT_FAILURE);
 	}
  
@@ -239,13 +239,13 @@ FLOAT EvaluatePowerSpectrum(FLOAT k, int Species)
 	
 	CMBFastNumberOfPoints[i] = 0;
  
-	while (fscanf(fptr, "%"FSYM, &dummy) > 0) {
+	while (fscanf(fptr, "%" FSYM, &dummy) > 0) {
 	  CMBFastNumberOfPoints[i]++;
 	  fgets(char_dummy, MAX_LINE_LENGTH, fptr);
 	}
  
 	if (debug)
-	   printf("CMBFast[%"ISYM"] NumberOfPoints = %"ISYM"\n", i, CMBFastNumberOfPoints[i]);
+	   printf("CMBFast[%" ISYM "] NumberOfPoints = %" ISYM "\n", i, CMBFastNumberOfPoints[i]);
  
 	CMBFastWaveNumber[i]          = new FLOAT[CMBFastNumberOfPoints[i]];
  
@@ -260,7 +260,7 @@ FLOAT EvaluatePowerSpectrum(FLOAT k, int Species)
  
 	j = 0;
  
-	while (fscanf(fptr, "%"FSYM" %"FSYM" %"FSYM, CMBFastWaveNumber[i]+j,
+	while (fscanf(fptr, "%" FSYM " %" FSYM " %" FSYM, CMBFastWaveNumber[i]+j,
 		      CMBFastTransferFunction[i][1]+j,
 		      CMBFastTransferFunction[i][2]+j) == 3) {
 	  CMBFastTransferFunction[i][0][j] =
@@ -273,7 +273,7 @@ FLOAT EvaluatePowerSpectrum(FLOAT k, int Species)
 	}
  
 	if (j != CMBFastNumberOfPoints[i]) {
-	  fprintf(stderr, "Counting error (%"ISYM"/%"ISYM") in %s\n", j,
+	  fprintf(stderr, "Counting error (%" ISYM "/%" ISYM ") in %s\n", j,
 		  CMBFastNumberOfPoints[i], PSFileName[i]);
 	  exit(EXIT_FAILURE);
 	}
@@ -333,7 +333,7 @@ FLOAT EvaluatePowerSpectrum(FLOAT k, int Species)
      Unidentified. */
  
   else {
-    fprintf(stderr, "PowerSpectrumType = %"ISYM" unknown.\n", PowerSpectrumType);
+    fprintf(stderr, "PowerSpectrumType = %" ISYM " unknown.\n", PowerSpectrumType);
     exit(EXIT_FAILURE);
   }
  

@@ -43,8 +43,8 @@ int grid::AddResistivity()
   if (NumberOfBaryonFields == 0)
     return SUCCESS;
 
-  int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num;
-  int B1Num, B2Num, B3Num, PhiNum;
+  int DensNum = 0, GENum = 0, TENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0;
+  int B1Num = 0, B2Num = 0, B3Num = 0, PhiNum = 0;
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, 
 				   TENum, B1Num, B2Num, B3Num, PhiNum);
 
@@ -145,12 +145,12 @@ int grid::AddResistivity()
   }
 
   for (int dim = 0; dim < 3; dim++) {
-    delete d2Bx[dim];
-    delete d2By[dim];
-    delete d2Bz[dim];
+    delete [] d2Bx[dim];
+    delete [] d2By[dim];
+    delete [] d2Bz[dim];
   }
 
-  delete resistivity;
+  delete [] resistivity;
   
   return SUCCESS;
 
@@ -166,12 +166,10 @@ int grid::ComputeResistivity(float *resistivity, int DensNum)
   double ResistivityUnits = pow(LengthUnits,2)/TimeUnits;
 
   int n = 0, igrid;
-  float rho, p, eint, h, cs, dpdrho, dpde, T, nH2;
+  float rho = 0.0, p = 0.0, eint = 0.0, h = 0.0, cs = 0.0, dpdrho = 0.0, dpde = 0.0, T = 0.0, nH2 = 0.0;
   double mp = 1.67e-24;
-  FLOAT x, y, R;
   for (int k = GridStartIndex[2]; k <= GridEndIndex[2]; k++) {
     for (int j = GridStartIndex[1]; j <= GridEndIndex[1]; j++) {
-      y = CellLeftEdge[1][j] + 0.5*CellWidth[1][j];
       for (int i = GridStartIndex[0]; i <= GridEndIndex[0]; i++, n++) {
 	
 	igrid = i + (j+k*GridDimension[1])*GridDimension[0];

@@ -88,7 +88,6 @@ int grid::RadiativeTransferLWShielding(PhotonPackageEntry **PP, FLOAT &dP,
     float x = 0;
     float alpha = 1.1;
     float H2mass = 2.0*mh; //grams
-    float shield1_db = 1.0, shield2_db = 1.0;
     /*
      * The Wallcott-Green 2011 paper indicates that  a modified form
      * of the Draine & Bertoldi fitting formaula for H2 self shielding may be 
@@ -134,7 +133,7 @@ int grid::RadiativeTransferLWShielding(PhotonPackageEntry **PP, FLOAT &dP,
     dP = (*PP)->Photons * (1 - shield2/shield1);
     if (MYPROC && DEBUG) 
       {
-	fprintf(stdout, "%s: Column Density = %e\t dP(D&B) = %e\n", __FUNCTION__,
+	fprintf(stdout, "%s: Column Density = %e\t dP(D&B) = %" GOUTSYM "\n", __FUNCTION__,
 		(*PP)->ColumnDensity, dP);
 	fprintf(stdout, "%s: shield = %g\n",  __FUNCTION__, shield2);
       }
@@ -143,7 +142,7 @@ int grid::RadiativeTransferLWShielding(PhotonPackageEntry **PP, FLOAT &dP,
   /* [geo_correction] = None (unitless)
    * [(*PP)->Photons] = 1/(LengthUnits^3)
    * [dissrate] = cm^2*CodeLength/(CodeLength^2*CodeTime)
-   /* Units = 1/(CodeTime) */
+   * Units = 1/(CodeTime) */
   
   BaryonField[kdissH2INum][cellindex] += geo_correction * (*PP)->Photons * 
     dissrate;
@@ -151,7 +150,7 @@ int grid::RadiativeTransferLWShielding(PhotonPackageEntry **PP, FLOAT &dP,
     {
 #if DEBUG
       fprintf(stdout, "Changing kdissH2I  from %g to %g\n", BaryonField[kdissH2INum][cellindex], tiny_number);
-      fprintf(stdout, "(*PP)->Photons = %g\t shield2 = %g\t dP = %g\n", (*PP)->Photons, shield2, dP );
+      fprintf(stdout, "(*PP)->Photons = %g\t shield2 = %g\t dP = %" GOUTSYM "\n", (*PP)->Photons, shield2, dP );
 #endif
       BaryonField[kdissH2INum][cellindex] = tiny_number;
     }

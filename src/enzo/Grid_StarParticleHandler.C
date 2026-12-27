@@ -542,7 +542,7 @@ int grid::StarParticleHandler(HierarchyEntry* SubgridPointer, int level,
  
   int dim, i, j, k, index, size, field, GhostZones = NumberOfGhostZones;
   int DensNum, GENum, TENum, Vel1Num, Vel2Num, Vel3Num, B1Num, B2Num, B3Num;
-  int CRNum;
+  int CRNum = 0;
 
   /* Find Multi-species fields. */
   int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, H2IINum,
@@ -691,7 +691,7 @@ int grid::StarParticleHandler(HierarchyEntry* SubgridPointer, int level,
   /* If creating primordial stars, make a total H2 density field */
 
   float *h2field = NULL;
-  int kdissH2INum, kphHINum;
+  int kdissH2INum = 0, kphHINum = 0;
   if (STARMAKE_METHOD(POP3_STAR)) {
     h2field = new float[size];
     for (k = GridStartIndex[2]; k <= GridEndIndex[2]; k++)
@@ -709,7 +709,7 @@ int grid::StarParticleHandler(HierarchyEntry* SubgridPointer, int level,
 
   /* If both metal fields exist, make a total metal field */
 
-  float *MetalPointer;
+  float *MetalPointer = NULL;
   float *TotalMetals = NULL;
   int MetallicityField;
 
@@ -1460,7 +1460,7 @@ int grid::StarParticleHandler(HierarchyEntry* SubgridPointer, int level,
     if (NumberOfNewParticles > 0) {
  
       if (debug)
-	printf("Grid_StarParticleHandler: New StarParticles = %"ISYM"\n", NumberOfNewParticles);
+	printf("Grid_StarParticleHandler: New StarParticles = %" ISYM"\n", NumberOfNewParticles);
 
       /* Set the particle numbers.  The correct indices will be assigned in 
 	 CommunicationUpdateStarParticleCount in StarParticleFinalize later.*/
@@ -1706,7 +1706,7 @@ int grid::StarParticleHandler(HierarchyEntry* SubgridPointer, int level,
       if (xindex < 0 || xindex > GridDimension[0] || 
 	  yindex < 0 || yindex > GridDimension[1] || 
 	  zindex < 0 || zindex > GridDimension[2])
-	fprintf(stdout, "particle out of grid (C level); xind, yind, zind, level = %d, %d, %d, %d\n",
+	fprintf(stdout, "particle out of grid (C level); xind, yind, zind, level = %" ISYM ", %" ISYM ", %" ISYM ", %" ISYM "\n",
 		xindex, yindex, zindex, level); 
     }
 #endif
@@ -1921,7 +1921,7 @@ int grid::StarParticleHandler(HierarchyEntry* SubgridPointer, int level,
       if (xindex < 0 || xindex > GridDimension[0] || 
 	  yindex < 0 || yindex > GridDimension[1] || 
 	  zindex < 0 || zindex > GridDimension[2])
-	fprintf(stdout, "particle out of grid (C level); xind, yind, zind, level = %d, %d, %d, %d\n",
+	fprintf(stdout, "particle out of grid (C level); xind, yind, zind, level = %" ISYM ", %" ISYM ", %" ISYM ", %" ISYM "\n",
 		xindex, yindex, zindex, level); 
     }
 #endif

@@ -43,7 +43,7 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
 			   FLOAT ProfileRadius[], 
 			   FLOAT ProfileValue[][MAX_PROFILES],
 			   FLOAT ProfileWeight[][MAX_PROFILES],
-			   char *ProfileName[MAX_PROFILES],
+			   const char *ProfileName[MAX_PROFILES],
 			   AnalyzeClusterParameters *parameters,
 			   float *DiskVector, FLOAT *DiskImage[],
 			   int DiskImageSize, float DiskRadius)
@@ -54,14 +54,14 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
   if (MyProcessorNumber != ProcessorNumber)
     return SUCCESS;
   
-  int i, j, k, index, n, dim;
+  int i, j, k, index = 0, n, dim;
   float StarMakerMinimumDynamicalTime, StarMassEjectionFraction;
   double xv1 = 0.0, xv2 = 0.0, minitial = 0.0, mform = 0.0;
   FLOAT dtForSFR;
   FLOAT radius2, radial_vel, vel[MAX_DIMENSION], circ_vel, phi_vel,
         height, dradius2, length, gas_dens,
         delx, dely, delz, xpos, ypos, zpos;
-  const double SolarMass = 1.989e33, Mpc = 3.086e24, mh = 1.67e-24, yr = 3.15557e7;
+  const double SolarMass = 1.989e33, Mpc = 3.086e24, yr = 3.15557e7;
 
   if (ComovingCoordinates != 1) { 
     InitialRedshift = 0; 
@@ -134,12 +134,6 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
     DomainWidth[dim] = DomainRightEdge[dim] - DomainLeftEdge[dim];
   }
 
-  /* Set free-free constant, 0.88 is n(e)*n(i) for ionized H/He gas,
-     1.15 is a rough value for the mean Gaunt factor, in 10^44 erg/s. */
-
-  float xray_const = 0.88 * 1.15 * 1.43e-27 * pow(DensityUnits / mh, 2) *
-                     CellVolume * pow(Mpc, 3) * 1e-44;
-
   /* Compute two vectors which are perpindicular to the disk vector. */
 
   float theta, phi, axis0[3], axis1[3], tang[3], plane[3], pi = 3.14159;
@@ -169,14 +163,14 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
 
   if (NumberOfBaryonFields > 0) {
 
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
   this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
 				   Vel3Num, TENum);
   
   /* Find Multi-species fields. */
 
-  int DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, HMNum, H2INum, 
-      H2IINum, DINum, DIINum, HDINum;
+  int DeNum = 0, HINum = 0, HIINum = 0, HeINum = 0, HeIINum = 0, HeIIINum = 0,
+      HMNum = 0, H2INum = 0, H2IINum = 0, DINum = 0, DIINum = 0, HDINum = 0;
   if (MultiSpecies)
     if (IdentifySpeciesFields(DeNum, HINum, HIINum, HeINum, HeIINum, HeIIINum, 
 		     HMNum, H2INum, H2IINum, DINum, DIINum, HDINum) == FAIL) {
@@ -363,7 +357,7 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
 
   /* Clean up. */
 
-  delete temperature;
+  delete [] temperature;
 
   } // end: if (NumberOfBaryonFields > 0)
 
@@ -372,9 +366,10 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
   dely = delz = 0;
   int StarParticle;
 
-  int DensNum, GENum, Vel1Num, Vel2Num, Vel3Num, TENum;
-  this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num, 
-				   Vel3Num, TENum);
+  int DensNum = 0, GENum = 0, Vel1Num = 0, Vel2Num = 0, Vel3Num = 0, TENum = 0;
+  if (NumberOfBaryonFields > 0)
+    this->IdentifyPhysicalQuantities(DensNum, GENum, Vel1Num, Vel2Num,
+				     Vel3Num, TENum);
 
  
   for (i = 0; i < NumberOfParticles; i++) {
@@ -400,8 +395,17 @@ int grid::AddToDiskProfile(FLOAT SphereCenter[MAX_DIMENSION],
 
 	  float part_mass = 
 	    ParticleMass[i]*DensityConversion*CellVolume;
-	  float gas_mass =   
-	    BaryonField[DensNum][index]*CellVolume*DensityConversion;  
+	  float gas_mass = 0.0;
+	  if (NumberOfBaryonFields > 0) {
+	    int i0 = int((ParticlePosition[0][i] - CellLeftEdge[0][0])/CellWidth[0][0]);
+	    int j0 = (GridRank > 1) ? int((ParticlePosition[1][i] - CellLeftEdge[1][0])/CellWidth[1][0]) : 0;
+	    int k0 = (GridRank > 2) ? int((ParticlePosition[2][i] - CellLeftEdge[2][0])/CellWidth[2][0]) : 0;
+	    i0 = max(min(i0, GridDimension[0]-1), 0);
+	    j0 = max(min(j0, GridDimension[1]-1), 0);
+	    k0 = max(min(k0, GridDimension[2]-1), 0);
+	    index = (k0*GridDimension[1] + j0)*GridDimension[0] + i0;
+	    gas_mass = BaryonField[DensNum][index]*CellVolume*DensityConversion;
+	  }
 
 	  if (part_mass == 0)
 	    break;

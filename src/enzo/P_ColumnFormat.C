@@ -30,7 +30,11 @@ if (io_log)
   {
     for(i=j;i<min(j+m,n);i++)
     {
+#ifdef CONFIG_PFLOAT_16
+      fprintf(log_fptr, "%12.4Le", x[i]);
+#else
       fprintf(log_fptr, "%12.4e", x[i]);
+#endif
     }
     fprintf(log_fptr,"\n");
   }

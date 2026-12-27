@@ -53,7 +53,7 @@ int gFLDProblem::LocRHS(EnzoVector *locrhs, float time, EnzoVector *u)
   // extract fluid energy, radiation energy and chemistry arrays
   float *Er = u->GetData(0);
   float *ec = u->GetData(1);
-  float *n_HI, *n_HeI, *n_HeII;
+  float *n_HI = NULL, *n_HeI = NULL, *n_HeII = NULL;
   if (Nchem == 0) {
     n_HI   = NULL;
     n_HeI  = NULL;
@@ -76,10 +76,6 @@ int gFLDProblem::LocRHS(EnzoVector *locrhs, float time, EnzoVector *u)
   if (this->ComputeTemperature(Temp,time,a,u) == FAIL) 
     ENZO_FAIL("LocRHS: Error in ComputeTemperature routine");
 
-  int size=usz[0]*usz[1]*usz[2];
-  int ix, iy, iz, idx, dim;
-  idx = (ghZl*ArrDims[1] + ghYl)*ArrDims[0] + ghXl;
-  float *tmpArr, meanVal, minVal, maxVal;
 
   // compute opacity over domain
   if (this->Opacity(OpacityP, OpacityE, &time, n_HI, n_HeI, 
@@ -89,7 +85,7 @@ int gFLDProblem::LocRHS(EnzoVector *locrhs, float time, EnzoVector *u)
   // compute local rhs source terms over domain
   float *src_E = extsrc->GetData(0);
   float *src_e = extsrc->GetData(1);
-  float *src_HI, *src_HeI, *src_HeII;
+  float *src_HI = NULL, *src_HeI = NULL, *src_HeII = NULL;
   if (Nchem == 0) {
     src_HI   = NULL;
     src_HeI  = NULL;
@@ -130,7 +126,7 @@ int gFLDProblem::LocRHS(EnzoVector *locrhs, float time, EnzoVector *u)
   //    set pointers to the rhs vectors
   float *rhs_E = locrhs->GetData(0);
   float *rhs_e = locrhs->GetData(1);
-  float *rhs_HI, *rhs_HeI, *rhs_HeII;
+  float *rhs_HI = NULL, *rhs_HeI = NULL, *rhs_HeII = NULL;
   if (Nchem == 0) {
     rhs_HI   = NULL;                        // no chemistry case
     rhs_HeI  = NULL;

@@ -15,9 +15,7 @@ void find_subgroups(void)
 {
   float  *r2list;
   int    *ngblist;
-  int    i,j,k,ind,signal;
-  float  maxdens;
-  int    maxindex;
+  int    i,j,k,ind;
   int    *listofdifferent;
   int    head, head_attach, head_s, head_p, ss;
   int    ndiff;
@@ -29,7 +27,7 @@ void find_subgroups(void)
 
   listofdifferent= ivector(0, DesLinkNgb);
 
-  for(i=NumInGroup, AnzNodes=0, signal=0; i>=1; i--)
+  for(i=NumInGroup, AnzNodes=0; i>=1; i--)
     {
       /*
       if(ThisTask==0)
@@ -159,7 +157,7 @@ void find_subgroups(void)
 		{
 		  Head[ss]= head;
 		}
-	      while(ss=Next[ss]);
+	      while((ss = Next[ss]));
 	    }
 	  
 	  Head[Index[i]]= head;

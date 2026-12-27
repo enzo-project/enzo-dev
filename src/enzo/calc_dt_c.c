@@ -13,13 +13,6 @@
 #include "macros_and_parameters.h"
 #undef ENZO_PYTHON_IMPORTED
 
-/* Table of constant values */
-
-static int c__9 = 9;
-static int c__1 = 1;
-static int c__4 = 4;
-static int c__3 = 3;
-
 /* ======================================================================= */
 /* ////////////////////////  SUBROUTINE CALC_DT  \\\\\\\\\\\\\\\\\\\\\\\\c */
 
@@ -200,7 +193,7 @@ int calc_dt_c(int *rank, int *idim, int *jdim,
 			    p_dim2) * p_dim1] != p[i__ + (j + k * p_dim2) * 
 			    p_dim1]) {
 
-		      fprintf(stdout, "calc_dt d,p,i,j,k= %g %g %i %i %i ",
+		      fprintf(stdout, "calc_dt d,p,i,j,k= %g %g %" ISYM " %" ISYM " %" ISYM " ",
 			      d__[i__ + (j + k * d_dim2) * d_dim1],
 			        p[i__ + (j + k * d_dim2) * d_dim1], i__,j,k);
 			      

@@ -15,7 +15,7 @@
 
 int main(int argc, char **argv)
 {
-  int i,j;
+  int i;
   vector<int> filtered_counter_indices;
   map<string,string> Globals;
   vector<string> Attribute_names;

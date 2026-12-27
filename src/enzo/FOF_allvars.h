@@ -122,6 +122,7 @@ struct FOFData {
   gr_data *GroupDat, *GroupDatAll;
 
   FOF_particle_data *P;
+  FOF_particle_data *Pbase;
 
   /************************* UNITS *************************/
 

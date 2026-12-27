@@ -80,7 +80,7 @@ void FindVirialRadius(LevelHierarchyEntry *LevelArray[], float &rvir, float &r50
 		      float critical_density, float BoxSize,
 		      FLOAT *Center, FLOAT OuterEdge, FLOAT MeanVelocity[MAX_DIMENSION][3], 
 		      int NumberOfPoints, FLOAT *ProfileRadius, FLOAT ProfileValue[][MAX_PROFILES],
-		      FLOAT ProfileWeight[][MAX_PROFILES], char *ProfileName[MAX_PROFILES],
+		      FLOAT ProfileWeight[][MAX_PROFILES], const char *ProfileName[MAX_PROFILES],
 		      AnalyzeClusterParameters *parameters);
 void my_exit(int status);
 int FastSiblingLocatorInitialize(ChainingMeshStructure *Mesh, int Rank,
@@ -113,10 +113,10 @@ Eint32 main(Eint32 argc, char *argv[])
 
   /* general declarations. */
 
-  int i, j, profile, dim, ret, level, NumberOfGrids, grid, grid1;
+  int i, j, profile, dim, level, NumberOfGrids, grid, grid1;
   float pi = 3.14159;
   const double Mpc = 3.0856e24, SolarMass = 1.989e33, GravConst = 6.67e-8;
-  char Name[MAX_LINE_LENGTH], DiskImageName[MAX_LINE_LENGTH];
+  char Name[MAX_LINE_LENGTH];
   LevelHierarchyEntry *Temp2, *Temp;
   HierarchyEntry **Grids;
   float DiskVector[3];
@@ -184,7 +184,7 @@ Eint32 main(Eint32 argc, char *argv[])
   /* From the time, compute the current redshift. */
 
   FLOAT a=1, dadt, CurrentRedshift = 0.0;
-  float OmegaCurvatureNow = 0.0, Esquared, average_dens, critical_density = 1.0;
+  float OmegaCurvatureNow = 0.0, Esquared, critical_density = 1.0;
   if (ComovingCoordinates) {
     if (CosmologyComputeExpansionFactor(LevelArray[0]->GridData->ReturnTime(),
 					&a, &dadt) == FAIL) {
@@ -213,8 +213,6 @@ Eint32 main(Eint32 argc, char *argv[])
       }
     }
 
-    average_dens = 2.78e11*OmegaMatterNow*pow(HubbleConstantNow, 2) *
-      pow((1+InitialRedshift)/a, 3);
     critical_density = 2.78e11*pow(HubbleConstantNow, 2) * Esquared;
 
   } // end: if (ComovingCoordinates)
@@ -232,7 +230,6 @@ Eint32 main(Eint32 argc, char *argv[])
   /* Set BoxSize. */
 
   float BoxSize = 1; 
-  float DensityConversion = 1, VelocityConversion = 1;  
 
   float DensityUnits = 1, LengthUnits = 1, VelocityUnits = 1, TimeUnits = 1,
         TemperatureUnits = 1; 
@@ -268,7 +265,7 @@ Eint32 main(Eint32 argc, char *argv[])
 
   if (debug) printf("->setting BCs\n");
   for (level = 0; level < MAX_DEPTH_OF_HIERARCHY; level++) {
-    if (debug) printf("level %d\n", level);
+    if (debug) printf("level %" ISYM "\n", level);
     NumberOfGrids = GenerateGridArray(LevelArray, level, &Grids);
     if (level > 0)
       for (grid = 0; grid < NumberOfGrids; grid++)
@@ -338,11 +335,10 @@ Eint32 main(Eint32 argc, char *argv[])
   /* Loop over centers. */
 
   FLOAT Center[MAX_DIMENSION];
-  FLOAT CTCenter[MAX_DIMENSION];
   for (int center = 0; center < NumberOfCenters; center++) {
     if (NumberOfCenters > 1) {
       debug = FALSE;
-      printf("Computing center %d\n", center);
+      printf("Computing center %" ISYM "\n", center);
     }
     for (dim = 0; dim < MAX_DIMENSION; dim++) {
       Center[dim] = CenterList[dim][center];
@@ -358,20 +354,19 @@ Eint32 main(Eint32 argc, char *argv[])
     if (NumberOfCenters == 1)
       sprintf(Name, "%s", AnalyzeBaseName);
     else
-      sprintf(Name, "%s%.3d", AnalyzeBaseName, center);
+      sprintf(Name, "%s%.3" ISYM, AnalyzeBaseName, center);
 
     /* ------------------------------------------------------------ */
     /* Find the highest density spot if Center not specified. */
 
     float MaxDensity = -huge_number;
     //float MinCoolingTime = huge_number;
-    int gridID = 0;
     if (Center[0] == FLOAT_UNDEFINED) {
       if (debug) printf("->finding maximum\n");
       for (level = 0; level < MAX_DEPTH_OF_HIERARCHY; level++) {
     //float MinCoolingTime = huge_number;
 	Temp = LevelArray[level];
-     printf("LEVEL = %i\n", level+1); 
+     printf("LEVEL = %" ISYM "\n", level+1);
 	while (Temp != NULL) {
       //printf("\tlevel = %i grid = %i\n", level+1, gridID++);
 	  Temp->GridData->FindMaximumBaryonDensity(Center, &MaxDensity);
@@ -427,7 +422,7 @@ Eint32 main(Eint32 argc, char *argv[])
 
     FLOAT ProfileValue[MAX_BINS][MAX_PROFILES], ProfileRadius[MAX_BINS+1],
           ProfileWeight[MAX_BINS][MAX_PROFILES];
-    char  *ProfileName[MAX_PROFILES];
+    const char *ProfileName[MAX_PROFILES];
 
     for (i = 0; i < MAX_PROFILES; i++) {
       for (j = 0; j < MAX_BINS; j++) {
@@ -477,7 +472,7 @@ Eint32 main(Eint32 argc, char *argv[])
                      &parameters);
 
     if (rvir > OuterEdge || rvir == 0) {
-      printf("warning: rvir (%0.9e) > OuterEdge (%0.9e)\n", rvir, OuterEdge); 
+      printf("warning: rvir (%0.9e) > OuterEdge (%" GOUTSYM ")\n", rvir, OuterEdge);
       rvir = OuterEdge;
     }
 
@@ -488,7 +483,7 @@ Eint32 main(Eint32 argc, char *argv[])
 #define MAX_ITERATIONS 100
     for (i = 0; i < MAX_ITERATIONS; i++) {
       rnew = 0.90*rnew;
-      printf("NewCenter(%d) = %f %f %f  r = %g\n", i, Center[0], Center[1], Center[2],rnew);
+      printf("NewCenter(%" ISYM ") = %" PSYM " %" PSYM " %" PSYM "  r = %g\n", i, Center[0], Center[1], Center[2], rnew);
       for (dim = 0; dim < MAX_DIMENSION; dim++)
 	    NewCenter[dim] = 0;
       NewCenterWeight = 0;
@@ -879,6 +874,8 @@ Eint32 main(Eint32 argc, char *argv[])
 #ifdef USE_HDF4
       /* Save disk image. */
 
+      int ret = HDF_FAIL;
+      char DiskImageName[MAX_LINE_LENGTH];
       Eint32 OutDims[2];
       OutDims[0] = OutDims[1] = parameters.DiskImageSize;
       if (DFSDsetdims(2, OutDims) == HDF_FAIL) {
@@ -909,13 +906,13 @@ Eint32 main(Eint32 argc, char *argv[])
 
       /* Clean up. */
 
-      delete float_temp;
+      delete [] float_temp;
 #endif  //USE_HDF4
 
       } // end: if (MyProcessorNumber == ROOT_PROCESSOR)
 
       for (j = 0; j < nimages; j++)
-	delete DiskImage[j];
+	delete [] DiskImage[j];
 
       /* ------------------------------------------------------------ */
       /* While calculating disk profile, ompute vertical profile as well
@@ -953,14 +950,15 @@ Eint32 main(Eint32 argc, char *argv[])
 
       for (i = 150; i < 190; i++)
 	for (j = 0; j < NumberOfPoints; j++)
-	  if (ProfileWeight[j][i] < 0)             
-	    if(parameters.LinearProfileRadiusForVertical){
+	  if (ProfileWeight[j][i] < 0) {
+	    if (parameters.LinearProfileRadiusForVertical) {
 	      ProfileWeight[j][i] = parameters.DiskRadiusCutoff *
-		BoxSize * (ProfileRadius2[j+1] - ProfileRadius2[j]);   
+		BoxSize * (ProfileRadius2[j+1] - ProfileRadius2[j]);
 	    } else {
 	      ProfileWeight[j][i] = parameters.DiskRadiusCutoff *
-		BoxSize * (ProfileRadius[j+1] - ProfileRadius[j]);   
+		BoxSize * (ProfileRadius[j+1] - ProfileRadius[j]);
 	    }
+	  }
 
       /* Normalize profile values by dividing each by cumulative weight. */  
 
@@ -1053,27 +1051,27 @@ Eint32 main(Eint32 argc, char *argv[])
 
     /* Output global values. */
 
-    fprintf(fptrs[0], "# Center             = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n", Center[0], 
+    fprintf(fptrs[0], "# Center             = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n", Center[0],
 	  Center[1], Center[2]);
     fprintf(fptrs[0], "# MaxBaryonValue     = %g\n", MaxDensity);
     //fprintf(fptrs[0], "# MinCoolingTime     = %g\n", MinCoolingTime);
-    //fprintf(fptrs[0], "# CoolingCenter      = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n",
+    //fprintf(fptrs[0], "# CoolingCenter      = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",
           //CTCenter[0], CTCenter[1], CTCenter[2]);
-    fprintf(fptrs[0], "# MeanVelocity (gas) = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM" (km/s)\n", 
+    fprintf(fptrs[0], "# MeanVelocity (gas) = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM " (km/s)\n",
 	  MeanVelocity[0][0], MeanVelocity[1][0], MeanVelocity[2][0]);
-    fprintf(fptrs[0], "# MeanVelocity (dm ) = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM" (km/s)\n", 
+    fprintf(fptrs[0], "# MeanVelocity (dm ) = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM " (km/s)\n",
 	  MeanVelocity[0][1], MeanVelocity[1][1], MeanVelocity[2][1]);
-    fprintf(fptrs[0], "# MeanVelocity (tot) = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM" (km/s)\n",
+    fprintf(fptrs[0], "# MeanVelocity (tot) = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM " (km/s)\n",
 	  MeanVelocity[0][2], MeanVelocity[1][2], MeanVelocity[2][2]);
-    fprintf(fptrs[0], "#  (Within r = %"GOUTSYM" Mpc)\n#\n",  
+    fprintf(fptrs[0], "#  (Within r = %" GOUTSYM " Mpc)\n#\n",
 	    MeanVelocityOuterEdge*BoxSize);
-    fprintf(fptrs[0], "# L (gas)            = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM" (Mpc km/s)\n",
+    fprintf(fptrs[0], "# L (gas)            = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM " (Mpc km/s)\n",
 	    RvirValue[0][17], RvirValue[0][18], RvirValue[0][19]);
-    fprintf(fptrs[0], "# L (dm)             = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM" (Mpc km/s)\n",
+    fprintf(fptrs[0], "# L (dm)             = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM " (Mpc km/s)\n",
 	    RvirValue[0][35], RvirValue[0][36], RvirValue[0][37]);
-    fprintf(fptrs[0], "# L (star)           = %"GOUTSYM" %"GOUTSYM" %"GOUTSYM" (Mpc km/s)\n",
+    fprintf(fptrs[0], "# L (star)           = %" GOUTSYM " %" GOUTSYM " %" GOUTSYM " (Mpc km/s)\n",
 	    RvirValue[0][65], RvirValue[0][66], RvirValue[0][67]);
-    fprintf(fptrs[0], "# InnerEdge = %g Mpc  OuterEdge = %g Mpc\n\n",    
+    fprintf(fptrs[0], "# InnerEdge = %" GOUTSYM " Mpc  OuterEdge = %" GOUTSYM " Mpc\n\n",
 	  InnerEdge*BoxSize, OuterEdge*BoxSize);
 
     /* Output general information about simulation. */
@@ -1081,7 +1079,7 @@ Eint32 main(Eint32 argc, char *argv[])
     fprintf(fptrs[0], "# OmegaMatterNow     = %g\n", OmegaMatterNow);
     fprintf(fptrs[0], "# OmegaLambdaNow     = %g\n", OmegaLambdaNow);
     fprintf(fptrs[0], "# HubbleConstantNow  = %g\n", HubbleConstantNow);
-    fprintf(fptrs[0], "# CurrentRedshift    = %"GOUTSYM"\n", CurrentRedshift);
+    fprintf(fptrs[0], "# CurrentRedshift    = %" GOUTSYM "\n", CurrentRedshift);
     fprintf(fptrs[0], "# AMR file name      = %s\n\n", argv[1]);
     if (parameters.MetaData != NULL) {
       fprintf(fptrs[0], "# MetaData           = %s\n\n", parameters.MetaData);
@@ -1117,10 +1115,10 @@ Eint32 main(Eint32 argc, char *argv[])
 
     for (profile = 0; profile < MAX_PROFILES; profile++)
       if (ProfileName[profile] != NULL) {
-	    if (debug) {
-          fprintf(stderr,"point %i Rvir: %g \n ", profile, RvirValue[0]);
-        }
-      	fprintf(fptrs[ProfileFile[profile]], "%"GOUTSYM" ", RvirValue[0][profile]); 
+	if (debug) {
+	  fprintf(stderr, "point %" ISYM " Rvir: %" GOUTSYM " \n ", profile, RvirValue[0][profile]);
+	}
+	fprintf(fptrs[ProfileFile[profile]], "%" GOUTSYM " ", RvirValue[0][profile]);
       }
     
     for (i = 0; i < NUMBER_OF_FILES; i++)
@@ -1138,7 +1136,7 @@ Eint32 main(Eint32 argc, char *argv[])
 
     for (profile = 0; profile < MAX_PROFILES; profile++)     
       if (ProfileName[profile] != NULL) {
-	fprintf(fptrs[ProfileFile[profile]], "#   %3d    %s\n", 
+	fprintf(fptrs[ProfileFile[profile]], "#   %3" ISYM "    %s\n",
 		ColumnNumber[ProfileFile[profile]]++,
 		ProfileName[profile]);
       }
@@ -1150,11 +1148,13 @@ Eint32 main(Eint32 argc, char *argv[])
 	fprintf(fptrs[i], "#\n#%12.12s %12.12s ", "r_cent (Mpc)", 
 		"r_edge (Mpc)");
 
-    for (profile = 0; profile < MAX_PROFILES; profile++)
-      if (ProfileName[profile] != NULL)
+    for (profile = 0; profile < MAX_PROFILES; profile++) {
+      if (ProfileName[profile] != NULL) {
 	fprintf(fptrs[ProfileFile[profile]], "%12.12s ", ProfileName[profile]);
-        fprintf(fptrs[0], "%12.12s %12.12s %12.12s ", "vol_gas (real)", 
-		"vol (calc)", "vol_dm (real)");    
+      }
+    }
+    fprintf(fptrs[0], "%12.12s %12.12s %12.12s ", "vol_gas (real)",
+	    "vol (calc)", "vol_dm (real)");
 
     for (i = 0; i < NUMBER_OF_FILES; i++)
       if (fptrs[i] != NULL)
@@ -1168,17 +1168,17 @@ Eint32 main(Eint32 argc, char *argv[])
 
       for (i = 0; i < NUMBER_OF_FILES; i++)
 	if (fptrs[i] != NULL) 
-	  fprintf(fptrs[i], "%"GOUTSYM" %"GOUTSYM" ", 
+	  fprintf(fptrs[i], "%" GOUTSYM " %" GOUTSYM " ",
 	          rmid, ProfileRadius[j+1]*BoxSize);
 
       for (profile = 0; profile < MAX_PROFILES; profile++)  
 	if (ProfileName[profile] != NULL)
-	  fprintf(fptrs[ProfileFile[profile]], "%"GOUTSYM" ", 
+	  fprintf(fptrs[ProfileFile[profile]], "%" GOUTSYM " ",
 		  (ProfileValue[j][profile] == 0) ? 
 		  tiny_number : ProfileValue[j][profile]);  
 
-      fprintf(fptrs[0], "%"GOUTSYM" %"GOUTSYM" %"GOUTSYM" ", ProfileWeight[j][0],   
-	      ((POW(ProfileRadius[j+1], 3) - POW(ProfileRadius[j], 3) ) * 
+      fprintf(fptrs[0], "%" GOUTSYM " %" GOUTSYM " %" GOUTSYM " ", ProfileWeight[j][0],
+	      FLOAT((POW(ProfileRadius[j+1], 3) - POW(ProfileRadius[j], 3) ) *
 	      POW(BoxSize, 3) * 4.0*pi/3.0),
 	      ProfileWeight[j][30]);
 
@@ -1186,7 +1186,7 @@ Eint32 main(Eint32 argc, char *argv[])
 
       if ((fptrs[6] != NULL) && (parameters.LinearProfileRadiusForVertical)) {
 	FLOAT rmid = 0.5*(ProfileRadius2[j]+ProfileRadius2[j+1])*BoxSize;                   
-	fprintf(fptrs[6], "%"GOUTSYM" %"GOUTSYM" ", 
+	fprintf(fptrs[6], "%" GOUTSYM " %" GOUTSYM " ",
 		rmid, ProfileRadius2[j+1]*BoxSize); 
       }
 
@@ -1222,9 +1222,9 @@ Eint32 main(Eint32 argc, char *argv[])
 
       for (j = 1; j < NumberOfPoints; j++) {
 
-	fprintf(fpLKS, "%"GOUTSYM"   %"GOUTSYM"   %"GOUTSYM" \n", ProfileRadius[j],
-		log10( (ProfileValue[j][106] == 0) ? tiny_number : ProfileValue[j][106]/POW(1e6, 2) ),
-		log10( (ProfileValue[j][116] == 0) ? tiny_number : ProfileValue[j][116]/POW(1e3, 2) )); 
+	fprintf(fpLKS, "%" GOUTSYM "   %" GOUTSYM "   %" GOUTSYM " \n", ProfileRadius[j],
+		FLOAT(log10( (ProfileValue[j][106] == 0) ? tiny_number : ProfileValue[j][106]/POW(1e6, 2) )),
+		FLOAT(log10( (ProfileValue[j][116] == 0) ? tiny_number : ProfileValue[j][116]/POW(1e3, 2) )));
 
 	AverageGasSurfaceDensity += ProfileValue[j][106]*ProfileWeight[j][106];//weights are annuli
 	AverageSFRSurfaceDensity += ProfileValue[j][116]*ProfileWeight[j][116];
@@ -1234,10 +1234,10 @@ Eint32 main(Eint32 argc, char *argv[])
       /* Print disk-averaged gas surface density and disk-averaged SFR surface
 	 density for global K-S law.  Msun/pc^2 vs. Msun/yr/kpc^2  */
 
-      fprintf(fpGKS, "%g   %"GOUTSYM"   %"GOUTSYM"    %g    %g    %g    %g    %g\n", 
+      fprintf(fpGKS, "%" GOUTSYM "   %" GOUTSYM "   %" GOUTSYM "    %g    %g    %g    %g    %g\n",
 	      MetaData.Time,
-	      log10( AverageGasSurfaceDensity/pi/POW((ObservableDiskRadiusForKS*BoxSize),2)/POW(1e6, 2) ),
-	      log10( AverageSFRSurfaceDensity/pi/POW((ObservableDiskRadiusForKS*BoxSize),2)/POW(1e3, 2) ),
+	      FLOAT(log10( AverageGasSurfaceDensity/pi/POW((ObservableDiskRadiusForKS*BoxSize),2)/POW(1e6, 2) )),
+	      FLOAT(log10( AverageSFRSurfaceDensity/pi/POW((ObservableDiskRadiusForKS*BoxSize),2)/POW(1e3, 2) )),
 	      rvir*BoxSize, mvir, mvir_star, mvir_gas, mvir - mvir_gas - mvir_star); 
 
       /* Print stellar/gas/SFR surface density w.r.t. time and radius (in Msun/pc^2, Msun/yr/kpc^2) */
@@ -1245,11 +1245,11 @@ Eint32 main(Eint32 argc, char *argv[])
       for (j = 1; j < NumberOfPoints; j++) {
 
 	if (ProfileValue[j][114] != 0)
-	  fprintf(fpSSD, "%g   %"GOUTSYM"   %"GOUTSYM"   %"GOUTSYM"   %"GOUTSYM"\n", 
+	  fprintf(fpSSD, "%" GOUTSYM "   %" GOUTSYM "   %" GOUTSYM "   %" GOUTSYM "   %" GOUTSYM "\n",
 		  MetaData.Time, ProfileRadius[j],
-		  log10( (ProfileValue[j][114] == 0) ? tiny_number : ProfileValue[j][114]/POW(1e6, 2) ),
-		  log10( (ProfileValue[j][106] == 0) ? tiny_number : ProfileValue[j][106]/POW(1e6, 2) ),
-		  log10( (ProfileValue[j][116] == 0) ? tiny_number : ProfileValue[j][116]/POW(1e3, 2) ));
+		  FLOAT(log10( (ProfileValue[j][114] == 0) ? tiny_number : ProfileValue[j][114]/POW(1e6, 2) )),
+		  FLOAT(log10( (ProfileValue[j][106] == 0) ? tiny_number : ProfileValue[j][106]/POW(1e6, 2) )),
+		  FLOAT(log10( (ProfileValue[j][116] == 0) ? tiny_number : ProfileValue[j][116]/POW(1e3, 2) )));
 
       }
 
@@ -1278,7 +1278,7 @@ void FindVirialRadius(LevelHierarchyEntry *LevelArray[], float &rvir, float &r50
 		      float critical_density, float BoxSize,
 		      FLOAT *Center, FLOAT OuterEdge, FLOAT MeanVelocity[MAX_DIMENSION][3], 
 		      int NumberOfPoints, FLOAT *ProfileRadius, FLOAT ProfileValue[][MAX_PROFILES],
-		      FLOAT ProfileWeight[][MAX_PROFILES], char *ProfileName[MAX_PROFILES],
+		      FLOAT ProfileWeight[][MAX_PROFILES], const char *ProfileName[MAX_PROFILES],
 		      AnalyzeClusterParameters *parameters)
 {
   int i, j, level;
@@ -1295,7 +1295,7 @@ void FindVirialRadius(LevelHierarchyEntry *LevelArray[], float &rvir, float &r50
 
 
   for (level = 0; level < MAX_DEPTH_OF_HIERARCHY; level++) {
-    printf("level %d\n", level);
+    printf("level %" ISYM "\n", level);
     LevelHierarchyEntry *Temp = LevelArray[level];
     while (Temp != NULL) {
       if (Temp->GridData->AddToRadialProfile(Center, OuterEdge, MeanVelocity,
@@ -1339,7 +1339,7 @@ void FindVirialRadius(LevelHierarchyEntry *LevelArray[], float &rvir, float &r50
      (even if you aren't *right* on a halo). */
 
     if (ProfileValue[NumberOfPoints-1][39] >= parameters->virial_dens) {
-        fprintf(stderr, "Error: Choose a larger OuterEdge; rvir > OuterEdge (%g)\n", OuterEdge);
+        fprintf(stderr, "Error: Choose a larger OuterEdge; rvir > OuterEdge (%" GOUTSYM ")\n", OuterEdge);
         my_exit(EXIT_FAILURE);
     }
     for (j = NumberOfPoints-1; j >= 0; j--) {

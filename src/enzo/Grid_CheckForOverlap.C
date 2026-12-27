@@ -91,7 +91,7 @@ int grid::CheckForOverlap(grid *OtherGrid,
     }
  
 
-  FLOAT Lx, Ly, ShearingOffset;
+  FLOAT Lx = 0.0, Ly = 0.0, ShearingOffset = 0.0;
 
   if (ShearingBoundaryDirection!=-1) { // For shearing box we have another offset in the y direction
     Lx = (DomainRightEdge[ShearingBoundaryDirection]-DomainLeftEdge[ShearingBoundaryDirection]);

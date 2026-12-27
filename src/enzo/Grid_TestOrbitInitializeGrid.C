@@ -86,7 +86,6 @@ int grid::TestOrbitInitializeGrid(int NumberOfTestParticles,
      by code units to get the correct velocity. */
 
   double BigGee = GravitationalConstant/(4.0*pi);  // big G is the constant/4pi
-  double MassCGS = CentralMass*MassUnits;
 
 /* JRT 09/13/06  replace following line by */
 
@@ -143,8 +142,8 @@ int grid::TestOrbitInitializeGrid(int NumberOfTestParticles,
   printf("   (test)      %e\n",ParticleMass[1]);
 
   printf("The particle positions are:\n");
-  printf("  (central)   %e %e %e\n",ParticlePosition[0][0],ParticlePosition[1][0],ParticlePosition[2][0] );
-  printf("  (test)      %e %e %e\n",ParticlePosition[0][1],ParticlePosition[1][1],ParticlePosition[2][1] );
+  printf("  (central)   %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",ParticlePosition[0][0],ParticlePosition[1][0],ParticlePosition[2][0] );
+  printf("  (test)      %" GOUTSYM " %" GOUTSYM " %" GOUTSYM "\n",ParticlePosition[0][1],ParticlePosition[1][1],ParticlePosition[2][1] );
 
   printf("The particle velocities are:\n");
   printf("  (central)   %e %e %e\n",ParticleVelocity[0][0],ParticleVelocity[1][0],ParticleVelocity[2][0] );

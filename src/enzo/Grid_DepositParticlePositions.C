@@ -75,21 +75,24 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
       (NumberOfParticles == 0 && NumberOfActiveParticles == 0))
     return SUCCESS;
  
-//  fprintf(stderr, "----DPP: MyPN = %"ISYM", PN = %"ISYM", TGPN = %"ISYM", DIR (R=1,S=2) = %"ISYM", NP = %"ISYM"\n",
+//  fprintf(stderr, "----DPP: MyPN = %" ISYM", PN = %" ISYM", TGPN = %" ISYM", DIR (R=1,S=2) = %" ISYM", NP = %" ISYM"\n",
 //	  MyProcessorNumber, ProcessorNumber, TargetGrid->ProcessorNumber, CommunicationDirection, NumberOfParticles);
  
   /* Declarations. */
  
-  int dim, i, j, k, size, index1, index2;
+  int dim, i, j, k, index1, index2;
+#ifdef USE_MPI
+  int size = 0;
+#endif /* USE_MPI */
   int Dimension[] = {1,1,1};
   int OriginalDimension[] = {1,1,1};
   long_int Offset[] = {0,0,0};
-  float MassFactor = 1.0, *ParticleMassTemp, *ParticleMassPointer; 
+  float MassFactor = 1.0, *ParticleMassTemp = NULL, *ParticleMassPointer = NULL;
   FLOAT CellSize, CloudSize;
-  float *ParticleMassPointerSink;    
+  float *ParticleMassPointerSink = NULL;
   float TimeDifference = 0;
   FLOAT LeftEdge[MAX_DIMENSION], OriginalLeftEdge[MAX_DIMENSION];
-  float *DepositFieldPointer, *OriginalDepositFieldPointer;
+  float *DepositFieldPointer = NULL, *OriginalDepositFieldPointer = NULL;
 
   /* 1) GravitatingMassField. */
  
@@ -145,7 +148,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
   /* 5) error */
  
   else {
-    ENZO_VFAIL("DepositField = %"ISYM" not recognized.\n", DepositField)
+    ENZO_VFAIL("DepositField = %" ISYM" not recognized.\n", DepositField)
   }  
 
   /* If on different processors, generate a temporary field to hold
@@ -165,36 +168,40 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
     /* Resize the deposit region so it is just big enough to contain the
        grid where the particles reside. */
 
+#ifdef USE_MPI
     size = 1;
+#endif /* USE_MPI */
     for (dim = 0; dim < GridRank; dim++) {
       LeftEdge[dim] = (long_int((FLOAT)GridLeftEdge[dim]/CellSize)-2)*CellSize;
       Offset[dim] = nlongint((LeftEdge[dim] - OriginalLeftEdge[dim])/CellSize);
       if (Offset[dim] < 0) {
-	fprintf(stderr, "P(%d)(1): dx=%"GOUTSYM"/%"GOUTSYM" = %"GOUTSYM"\n",
+	fprintf(stderr, "P(%" ISYM ")(1): dx=%" GOUTSYM"/%" GOUTSYM" = %" GOUTSYM"\n",
 		MyProcessorNumber, CellSize, CellWidth[0][0], 
 		CellSize/CellWidth[0][0]);
-	fprintf(stderr, "P(%d)(2): %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n",
+	fprintf(stderr, "P(%" ISYM ")(2): %" GOUTSYM" %" GOUTSYM" %" GOUTSYM"\n",
 		MyProcessorNumber, OriginalLeftEdge[0], OriginalLeftEdge[1], 
 		OriginalLeftEdge[2]);
-	fprintf(stderr, "P(%d)(3): %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n",
+	fprintf(stderr, "P(%" ISYM ")(3): %" GOUTSYM" %" GOUTSYM" %" GOUTSYM"\n",
 		MyProcessorNumber, GridLeftEdge[0], GridLeftEdge[1], 
 		GridLeftEdge[2]);
-	fprintf(stderr, "P(%d)(4): %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n",
+	fprintf(stderr, "P(%" ISYM ")(4): %" GOUTSYM" %" GOUTSYM" %" GOUTSYM"\n",
 		MyProcessorNumber, GridRightEdge[0], GridRightEdge[1], 
 		GridRightEdge[2]);
-	fprintf(stderr, "P(%d)(5): %"GOUTSYM" %"GOUTSYM" %"GOUTSYM"\n",
+	fprintf(stderr, "P(%" ISYM ")(5): %" GOUTSYM" %" GOUTSYM" %" GOUTSYM"\n",
 		MyProcessorNumber, LeftEdge[0], LeftEdge[1], LeftEdge[2]);
-	fprintf(stderr, "P(%d)(6): %ld %ld %ld - %ld %ld %ld\n",
+	fprintf(stderr, "P(%" ISYM ")(6): %lld %lld %lld - %" ISYM " %" ISYM " %" ISYM "\n",
 		MyProcessorNumber, Offset[0], Offset[1], Offset[2],
 		Dimension[0], Dimension[1], Dimension[2]);
-	fprintf(stderr, "P(%d)(7): %"GOUTSYM" %ld\n",
+	fprintf(stderr, "P(%" ISYM ")(7): %" GOUTSYM " %" ISYM "\n",
 		MyProcessorNumber, (int(GridLeftEdge[dim]/CellSize)-2)*CellSize, 
 		int(GridLeftEdge[dim]/CellSize));
 
-	ENZO_VFAIL("Offset[%d] = %d < 0\n", dim, Offset[dim])
+	ENZO_VFAIL("Offset[%" ISYM "] = %lld < 0\n", dim, Offset[dim])
       }
       Dimension[dim] = int((GridRightEdge[dim] - LeftEdge[dim])/CellSize) + 3;
+#ifdef USE_MPI
       size *= Dimension[dim];
+#endif /* USE_MPI */
     }
 
     /* Allocate buffer to communicate deposit region (unless in receive-mode
@@ -322,15 +329,13 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 	   LeftEdge, Dimension, Dimension+1, Dimension+2, &FCellSize, &FCloudSize);
       }
 
-      delete [] ParticleMassPointerSink;
-
     }
  
     /* Deposit particles. */
 
     if (SmoothField == FALSE) {
  
-      //  fprintf(stderr, "------DP Call Fortran cic_deposit with CellSize = %"GSYM"\n", CellSize);
+      //  fprintf(stderr, "------DP Call Fortran cic_deposit with CellSize = %" GSYM"\n", CellSize);
  
       /* Deposit sink particles (only) to field using CIC or NGP. 
          (only use NGP if cellsize > cloudsize - i.e. source is subgrid) */
@@ -352,7 +357,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
       /* Deposit to field using large-spherical CIC, with radius of
 	 DepositPositionsParticleSmoothRadius */
  
-      //  fprintf(stderr, "------DP Call Fortran smooth_deposit with DPPSmoothRadius = %"GSYM"\n", DepositPositionsParticleSmoothRadius);
+      //  fprintf(stderr, "------DP Call Fortran smooth_deposit with DPPSmoothRadius = %" GSYM"\n", DepositPositionsParticleSmoothRadius);
  
       PFORTRAN_NAME(smooth_deposit)
 	(ParticlePosition[0], ParticlePosition[1], ParticlePosition[2], &GridRank,
@@ -361,8 +366,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 	 &DepositPositionsParticleSmoothRadius);
     }
     
-    if ((this->ReturnNumberOfStarParticles() > 0) && 
-        (StarParticleCreation == (1 << SINK_PARTICLE)) && SmoothField == TRUE) {
+    if (ParticleMassPointerSink != NULL) {
       for (i = 0; i < NumberOfParticles; i++) {
         if (ParticleType[i] == PARTICLE_TYPE_STAR) {
           ParticleMassPointer[i] = ParticleMassPointerSink[i];
@@ -490,8 +494,7 @@ int grid::DepositParticlePositions(grid *TargetGrid, FLOAT DepositTime,
 
     /* If necessary, delete the particle mass temporary. */
 
-    if (MassFactor != 1.0)
-
+    if (ParticleMassTemp != NULL)
       delete [] ParticleMassTemp;
 
     /* Return particles to positions at Time. */

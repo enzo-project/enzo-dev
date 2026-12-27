@@ -56,7 +56,7 @@ int grid::FindShocks()
   int ke=GridEndIndex[2];
 
   int i, j, k, index,
-    tempi, posti, prei;
+    tempi = 0, posti = 0, prei = 0;
   float preT, postT, tempjumpmag,
     gradtx, gradty, gradtz,
     maxdiv, temprat, tempmach;
@@ -253,7 +253,7 @@ int grid::FindShocks()
 	
 	num=0.0;
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = posti = index;
 	while(true){
 	  //Find next post-cell along temperature gradient
 	  //Make sure you are still in the grid
@@ -318,7 +318,7 @@ int grid::FindShocks()
 	//Now find pre-shock cell
 	num=0.0;
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = prei = index;
 	while(true){
 	  //Find next pre-cell along max(ShockTemperatureFloor,temperature gradient
 	  //Make sure you are still in the grid
@@ -438,12 +438,8 @@ int grid::FindVelShocks()
   int ke=GridEndIndex[2];
 
   int i, j, k, index,
-    tempi, posti, prei;
-  float Csound, centervelx,centervely,centervelz,
-    preV, postV,veljumpmag,
-    v1jump,v2jump,v3jump,
-    gradvx, gradvy, gradvz,
-    maxdiv, thisjump, oldjump, velmach;
+    tempi = 0, posti = 0, prei = 0;
+  float Csound, centervelx, centervely, centervelz, veljumpmag, v1jump, v2jump, v3jump, gradvx, gradvy, gradvz, maxdiv, thisjump, oldjump, velmach;
   float num;
 
   int DensNum, TENum, GENum, 
@@ -582,8 +578,6 @@ int grid::FindVelShocks()
 
 	gradvx = gradvy = gradvz = 0.0;
 
-	preV = index;
-	postV = index;	
 
 	veljumpmag = 			
 	  (velocity1[index+1]-velocity1[index-1])*
@@ -641,7 +635,7 @@ int grid::FindVelShocks()
 	  centervelz = velocity3[index];
 
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = posti = index;
 	while(true){
 	  //Find next post-cell along velocity gradient
 	  //Make sure you are still in the grid
@@ -709,7 +703,6 @@ int grid::FindVelShocks()
 	  //postV and break out
 	  if(flowdivergence[posti] < maxdiv){
 	    //  postV = temperature[tempi];  //Debatable 
-	    postV = posti;
 	    break;
 	  }
 	  //Update temporary i, maximum divergence, and increment num.
@@ -726,7 +719,7 @@ int grid::FindVelShocks()
 	//Now find pre-shock cell
 	num=0.0;
 	maxdiv = flowdivergence[index];
-	tempi = index;
+	tempi = prei = index;
 	while(true){
 	  //Find next pre-cell along max(ShockTemperatureFloor,temperature gradient
 	  //Make sure you are still in the grid
@@ -780,7 +773,6 @@ int grid::FindVelShocks()
 	  //Check for a shock in the current cell.  If not, set preV
 	  //and break out.
 	  if(flowdivergence[prei] >= 0.0){
-	    preV = prei;
 	    break;
 	  }
 	  //Check for better center of the shock.  If so, get out.
@@ -792,7 +784,6 @@ int grid::FindVelShocks()
 	  //preV and break out
 	  if(flowdivergence[prei] < maxdiv){
 	    // preV = temperature[tempi];  //Debatable 
-	    preV = prei;
 	    break;
 	  }
 	  //Update temporary i, maximum divergence, and increment num.

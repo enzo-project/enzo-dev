@@ -62,14 +62,15 @@ int grid::ComputeAccelerationFieldExternal()
  
   /* Check if acceleration field exists.  If not create it and zero it. */
  
-  if (AccelerationField[0] == NULL)
+  if (AccelerationField[0] == NULL) {
     for (dim = 0; dim < GridRank; dim++) {
       AccelerationField[dim] = new float[size];
       for (i = 0; i < size; i++)
         AccelerationField[dim][i] = 0;
 
     }
-    if( SelfGravity == 0 ){
+  }
+  if( SelfGravity == 0 ){
       for (dim = 0; dim < GridRank; dim++) {
         for (i = 0; i < size; i++){
           AccelerationField[dim][i] = 0;
@@ -110,8 +111,7 @@ int grid::ComputeAccelerationFieldExternal()
  
   if (PointSourceGravity > 0) {
  
-    FLOAT a = 1.0, accel, dadt, radius, rcubed, rsquared, 
-      xpos, ypos = 0.0, zpos = 0.0, rcore,x ;
+    FLOAT a = 1.0, accel = 0.0, dadt, radius, rsquared, xpos, ypos = 0.0, zpos = 0.0, rcore;
  
     /* Compute adot/a at time = t+1/2dt (time-centered). */
  
@@ -149,7 +149,6 @@ int grid::ComputeAccelerationFieldExternal()
 	    /* Compute distance from center. */
  
 	    rsquared = xpos*xpos + ypos*ypos + zpos*zpos;
-	    rcubed = POW(rsquared, 1.5);
  
 	    if (PointSourceGravity == 1) {
 		
@@ -207,6 +206,11 @@ int grid::ComputeAccelerationFieldExternal()
                 GravConst*(ClusterSMBHBCG*SolarMass*1.0e11)/POW(radius*LengthUnits+EllipticalGalaxyRe*1.0e-3*Mpc_cm/1.8153, 2)/AccelUnits +
                 GravConst*SolarMass*ClusterSMBHMass/POW(radius*LengthUnits - 2.0*GravConst*SolarMass/POW(clight,2), 2)/ AccelUnits;
                  }
+              } else {
+                accel = GravConst*PointSourceGravityConstant*MassUnitsDouble*
+                  ((log(1.0+x  )-x  /(1.0+x  )) /
+                   (log(1.0+1.0)-1.0/(1.0+1.0))) /
+                  POW(radius*LengthUnits, 2.0) / AccelUnits;
               }
               accel = accel/radius;  // this radius normalizes the multiplication by
 	      // xpos,ypos,zpos done below
@@ -351,7 +355,7 @@ int grid::ComputeAccelerationFieldExternal()
 
   if (DiskGravity > 0) {
 
-    double accel, radius, rsquared, xpos, ypos = 0, zpos = 0, rcore,rcyl;
+    double radius, rsquared, xpos, ypos = 0, zpos = 0, rcyl;
     FLOAT dadt, a = 1;
     double AngularMomentumx, AngularMomentumy, AngularMomentumz;
     double MSDisk, SDiskScaleHeightR, SDiskScaleHeightz, MBulge, rBulge,

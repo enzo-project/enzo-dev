@@ -34,7 +34,7 @@ int InterpretCommandLine(int argc, char *argv[], char *myname,
   char c;
  
   while (--argc > 0 && (*++argv)[0] == '-')
-    while (c = *++argv[0])
+    while ((c = *++argv[0]))
       switch (c) {
  
 	// debug
