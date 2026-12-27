@@ -43,7 +43,12 @@ option(ENZO_GRAVITY_4S "Use 4th order gravity solver" OFF)
 option(ENZO_USE_GRACKLE "Enable Grackle chemistry and cooling library" OFF)
 option(ENZO_PERFORMANCE "Enable performance and timing measurements" ON)
 option(ENZO_LOG2ALLOC "Enable power of 2 block size allocations" OFF)
-option(ENZO_USE_UUID "Enable UUID functionality" ON)
+if (APPLE)
+    set(_ENZO_USE_UUID_DEFAULT OFF)
+else()
+    set(_ENZO_USE_UUID_DEFAULT ON)
+endif()
+option(ENZO_USE_UUID "Enable UUID functionality" ${_ENZO_USE_UUID_DEFAULT})
 
 # Assemble preprocessor definitions into global variable ENZO_COMPILE_DEFINITIONS
 set(ENZO_COMPILE_DEFINITIONS

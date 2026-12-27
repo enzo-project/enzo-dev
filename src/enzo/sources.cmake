@@ -1124,6 +1124,10 @@ set(ENZO_CORE_SOURCES
     hydro_rk/Riemann_HLLD_MHD.C
     hydro_rk/Riemann_LLF_MHD.C
     hydro_rk/SuperNovaSeedField.C
+)
+
+# Bundled UUID sources compiled only when ENZO_USE_UUID is ON
+set(ENZO_UUID_SOURCES
     uuid/clear.c
     uuid/compare.c
     uuid/copy.c

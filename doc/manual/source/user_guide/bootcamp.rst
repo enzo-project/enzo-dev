@@ -122,32 +122,31 @@ Common CMake options include:
 - ``-DENZO_INTEGERS=32|64``: Grid integer size (default: 64)
 - ``-DENZO_USE_MPI=ON|OFF``: Enable/disable MPI (default: ON)
 - ``-DENZO_USE_GRACKLE=ON|OFF``: Enable Grackle cooling library (default: OFF)
+- ``-DENZO_USE_UUID=ON|OFF``: Enable libuuid run identifiers (default: ON on Linux, OFF on macOS)
+
+If you see ``uuid/uuid.h`` or ``libuuid`` errors on macOS, pass ``-DENZO_USE_UUID=OFF`` (the default on macOS).
 
 For a complete reference of CMake options, see :ref:`CMakeOptions`. For historical notes on the legacy ``Make.mach.*`` Makefile system, see :ref:`LegacyMakeOptions`.
 
 
-If this command fails, checking over the output of out.compile may
-indicate why. If this command fails and the error output does not help
-to elucidate why, please feel free to email enzo-users-l with the
-error output and your Make.mach file.
+If the build fails and the compiler output does not help clarify why, feel free to email enzo-users-l with the error output and your CMake configuration command.
 
-If the compilation succeeds, Enzo will report this to you and a new
-file named enzo.exe will be created.
+If the compilation succeeds, the ``enzo`` executable is created at ``bin/enzo``.
 
 
 
 Running a Test Problem
 ----------------------
 
-We'll now try running Enzo on a test problem. Copy enzo.exe to the
+We'll now try running Enzo on a test problem. Copy ``bin/enzo`` to the
 run/Hydro/Hydro-3D/CollapseTestNonCosmological directory, and then
 change to that directory.
 
 
 ::
 
-    $ cp enzo.exe ../../run/Hydro/Hydro-3D/CollapseTestNonCosmological
-    $ cd ../../run/Hydro/Hydro-3D/CollapseTestNonCosmological
+    $ cp bin/enzo run/Hydro/Hydro-3D/CollapseTestNonCosmological
+    $ cd run/Hydro/Hydro-3D/CollapseTestNonCosmological
 
 
 If you plan on doing Enzo development, you may wish to use ln -s
@@ -165,7 +164,7 @@ supply the -d argument, indicating debug mode.
 
 ::
 
-    $ ./enzo.exe -d CollapseTestNonCosmological.enzo
+    $ ./enzo -d CollapseTestNonCosmological.enzo
 
 
 On some machine you may have to execute this using mpirun or in a
