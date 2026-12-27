@@ -45,15 +45,6 @@ int StarParticleInitialize(HierarchyEntry *Grids[], TopGridData *MetaData,
 
   LCAPERF_START("StarParticleInitialize");
 
-  /* Set MetaData->NumberOfParticles and prepare TotalStarParticleCountPrevious
-     these are to be used in CommunicationUpdateStarParticleCount 
-     in StarParticleFinalize */  
-
-  MetaData->NumberOfParticles = FindTotalNumberOfParticles(LevelArray);
-  NumberOfOtherParticles = MetaData->NumberOfParticles - NumberOfStarParticles;
-  RecordTotalStarParticleCount(Grids, NumberOfGrids, 
-			       TotalStarParticleCountPrevious);
-
   /* Initialize the IMF lookup table if requested and not defined */
 
   if (PopIIIInitialMassFunction)
@@ -95,6 +86,13 @@ int StarParticleInitialize(HierarchyEntry *Grids[], TopGridData *MetaData,
     }
 
   } // ENDIF !restart
+
+  /* Snapshot particle counts after merges/disables for StarParticleFinalize. */
+
+  MetaData->NumberOfParticles = FindTotalNumberOfParticles(LevelArray);
+  NumberOfOtherParticles = MetaData->NumberOfParticles - NumberOfStarParticles;
+  RecordTotalStarParticleCount(Grids, NumberOfGrids,
+                               TotalStarParticleCountPrevious);
 
   /* 
      Set feedback flags.  

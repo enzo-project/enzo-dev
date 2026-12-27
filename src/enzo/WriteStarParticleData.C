@@ -42,8 +42,9 @@ int WriteStarParticleData(FILE *fptr, TopGridData &MetaData)
     fprintf(fptr, "\n");    
     fprintf(fptr, "NumberOfStarParticles      = %"ISYM"\n", NumberOfStarParticles);
     fprintf(fptr, "NumberOfActiveParticles    = %"ISYM"\n", NumberOfActiveParticles);
-    fprintf(fptr, "NextActiveParticleID       = %"ISYM"\n", NextActiveParticleID);
-    fprintf(fptr, "NumberOfOtherParticles     = %"ISYM"\n", NumberOfOtherParticles); 
+    fprintf(fptr, "NextParticleID             = %"PISYM"\n", NextParticleID);
+    fprintf(fptr, "NextActiveParticleID       = %"PISYM"\n", NextActiveParticleID);
+    fprintf(fptr, "NumberOfOtherParticles     = %"PISYM"\n", NumberOfOtherParticles);
 
     /* mqk 12/04/2010: moved MBH particle data output to
        (Group_)WriteAllData, since this routine is not called when

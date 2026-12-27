@@ -40,6 +40,7 @@
 #include "TopGridData.h"
 #include "Hierarchy.h"
 #include "LevelHierarchy.h"
+#include "StarParticleData.h"
 
 int CommunicationUpdateStarParticleCount(HierarchyEntry *Grids[],
 					 TopGridData *MetaData,
@@ -49,66 +50,64 @@ int CommunicationUpdateStarParticleCount(HierarchyEntry *Grids[],
 
   LCAPERF_START("UpdateStarParticleCount");
 
-  int grid, *TotalParticleCount = new int[NumberOfGrids],
-          *PartialParticleCount = new int[NumberOfGrids],
-        *TotalStarParticleCount = new int[NumberOfGrids],
-      *PartialStarParticleCount = new int[NumberOfGrids];
-  int *buffer = new int[2*NumberOfGrids];
-  int *rbuffer = new int[2*NumberOfGrids];
- 
-  /* Set ParticleCount to zero and record number of particles for grids
-     on this processor. */
- 
-  for (grid = 0; grid < NumberOfGrids; grid++) {
-    TotalParticleCount[grid] = 0;
-    TotalStarParticleCount[grid] = 0;
-    if (Grids[grid]->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
-      PartialParticleCount[grid] =
-	Grids[grid]->GridData->ReturnNumberOfParticles();
-      PartialStarParticleCount[grid] =
-	Grids[grid]->GridData->ReturnNumberOfStarParticles();
+  /* Initialize/floor the monotonic particle ID counter so deletions or
+     star-to-DM demotions never cause ID reuse, and legacy restarts without
+     NextParticleID stay collision-free across all MPI ranks. */
+
+  const PINT live_floor =
+      max(PINT(NumberOfStarParticles) + NumberOfOtherParticles,
+          max(PINT(MetaData->NumberOfParticles),
+              (NextActiveParticleID != INT_UNDEFINED) ? NextActiveParticleID : PINT(0)));
+  if (NextParticleID == INT_UNDEFINED || NextParticleID < live_floor) {
+    PINT local_max_id = -1;
+    for (int g = 0; g < NumberOfGrids; g++) {
+      if (Grids[g]->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
+        const PINT gmax = Grids[g]->GridData->ReturnMaxParticleNumber();
+        if (gmax > local_max_id) local_max_id = gmax;
+      }
     }
-    else {
-      PartialParticleCount[grid] = 0;
-      PartialStarParticleCount[grid] = 0;
-    }
-}
- 
+    PINT global_max_id = local_max_id;
 #ifdef USE_MPI
- 
-  /* Get counts from each processor to get total list of new particles. */
- 
+    MPI_Datatype DataTypePInt = (sizeof(PINT) == 4) ? MPI_INT : MPI_LONG_LONG_INT;
+    MPI_Allreduce(&local_max_id, &global_max_id, 1, DataTypePInt, MPI_MAX, MPI_COMM_WORLD);
+#endif
+    PINT next_floor = max(live_floor, global_max_id + 1);
+    if (NextParticleID == INT_UNDEFINED || NextParticleID < next_floor) {
+      NextParticleID = next_floor;
+    }
+  }
+
+  int grid;
+  int *buffer = new int[3*NumberOfGrids];
+  int *rbuffer = new int[3*NumberOfGrids];
+
+  /* Count total particles and newly created unindexed particles directly on
+     each owning rank so mid-step deletions/demotions never diverge ranks. */
+
+  for (grid = 0; grid < NumberOfGrids; grid++) {
+    const int base = 3 * grid;
+    if (Grids[grid]->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
+      int new_stars = 0, new_other = 0;
+      Grids[grid]->GridData->CountUnindexedParticles(new_stars, new_other);
+      buffer[base]     = Grids[grid]->GridData->ReturnNumberOfParticles();
+      buffer[base + 1] = new_stars;
+      buffer[base + 2] = new_other;
+    } else {
+      buffer[base]     = 0;
+      buffer[base + 1] = 0;
+      buffer[base + 2] = 0;
+    }
+  }
+
+#ifdef USE_MPI
+
 #ifdef MPI_INSTRUMENTATION
   starttime = MPI_Wtime();
 #endif
 
   MPI_Datatype DataTypeInt = (sizeof(int) == 4) ? MPI_INT : MPI_LONG_LONG_INT;
-
-  MPI_Arg GridCount = NumberOfGrids;
-   
-  int index;
-  for (grid = 0, index = 0; grid < NumberOfGrids; index += 2, grid++) {
-    buffer[index] = PartialParticleCount[grid];
-    buffer[index+1] = PartialStarParticleCount[grid];
-  }
-  MPI_Allreduce(buffer, rbuffer, 2*GridCount,
-		DataTypeInt, MPI_SUM, MPI_COMM_WORLD);
-  for (grid = 0, index = 0; grid < NumberOfGrids; index += 2, grid++) {
-    TotalParticleCount[grid] = rbuffer[index];
-    TotalStarParticleCount[grid] = rbuffer[index+1];
-  }
-
-#ifdef UNUSED
-  if (MyProcessorNumber == ROOT_PROCESSOR)
-    for (grid = 0; grid < NumberOfGrids; grid++) {
-      fprintf(stdout, "PartialParticleCount[%d] = %d\n", grid, PartialParticleCount[grid]); 
-      fprintf(stdout, "TotalParticleCount[%d]   = %d\n", grid, TotalParticleCount[grid]);
-      fprintf(stdout, "PartialStarParticleCount[%d] = %d\n", grid, PartialStarParticleCount[grid]); 
-      fprintf(stdout, "TotalStarParticleCount[%d]   = %d\n", grid, TotalStarParticleCount[grid]);
-      //fprintf(stdout, "TotalParticleCountPrevious[%d]   = %d\n", grid, TotalParticleCountPrevious[grid]);
-      fprintf(stdout, "TotalStarParticleCountPrevious[%d]   = %d\n\n", grid, TotalStarParticleCountPrevious[grid]);
-    }
-#endif
+  MPI_Arg GridCount = 3 * NumberOfGrids;
+  MPI_Allreduce(buffer, rbuffer, GridCount, DataTypeInt, MPI_SUM, MPI_COMM_WORLD);
 
 #ifdef MPI_INSTRUMENTATION
   endtime = MPI_Wtime();
@@ -117,59 +116,36 @@ int CommunicationUpdateStarParticleCount(HierarchyEntry *Grids[],
   GlobalCommunication += endtime-starttime;
   CommunicationTime += endtime-starttime;
 #endif /* MPI_INSTRUMENTATION */
- 
+
+#else
+  memcpy(rbuffer, buffer, sizeof(int) * 3 * NumberOfGrids);
 #endif /* USE_MPI */
- 
-  /* Set new particle count for each grid. */
- 
+
+  /* Assign monotonic IDs on owning ranks and advance counters identically
+     on non-owning ranks. */
+
   for (grid = 0; grid < NumberOfGrids; grid++) {
-
-    if (Grids[grid]->GridData->ReturnProcessorNumber() == MyProcessorNumber) 
-
-      /* If this grid is on this processor, then call routine to set the
-	 particle index numbers.  This also updates NumberOfStarParticles. */
-
+    const int base = 3 * grid;
+    if (Grids[grid]->GridData->ReturnProcessorNumber() == MyProcessorNumber) {
       Grids[grid]->GridData->SetNewParticleIndex(NumberOfStarParticles,
-						 NumberOfOtherParticles);
-
-    else {
- 
-      /* If not on this processor, then keep track of the number of new
-	 star particles (which is the difference between the number 
-	 got from the communication and what is currently stored).
-	 Finally, correct the number of particles in our record. */
-
-      NumberOfStarParticles += TotalStarParticleCount[grid] - 
-	                       TotalStarParticleCountPrevious[grid];
-      NumberOfOtherParticles += (TotalParticleCount[grid] - TotalStarParticleCount[grid]) - 
-	                        (Grids[grid]->GridData->ReturnNumberOfParticles()
-	                         - TotalStarParticleCountPrevious[grid]);
-      Grids[grid]->GridData->SetNumberOfParticles(TotalParticleCount[grid]);
-
+                                                 NumberOfOtherParticles);
+    } else {
+      const int new_stars = rbuffer[base + 1];
+      const int new_other = rbuffer[base + 2];
+      NumberOfStarParticles += new_stars;
+      NumberOfOtherParticles += new_other;
+      NextParticleID += PINT(new_stars) + PINT(new_other);
+      Grids[grid]->GridData->SetNumberOfParticles(rbuffer[base]);
     }
-
-    //printf("NumberOfStarParticles = %"ISYM"\n", NumberOfStarParticles); 
-
   }
 
-#ifdef UNUSED
-  fprintf(stdout, "\nin CUSPC.C \n", MetaData->NumberOfParticles); 
-  fprintf(stdout, "MetaData->NumberOfParticles = %d\n", MetaData->NumberOfParticles); 
-  fprintf(stdout, "NumberOfStarParticles now = %d\n", NumberOfStarParticles);
-  fprintf(stdout, "NumberOfOtherParticles now = %d\n", NumberOfOtherParticles);
-#endif
-
   /* Clean up. */
- 
-  delete [] TotalParticleCount;
-  delete [] PartialParticleCount;
-  delete [] TotalStarParticleCount;
-  delete [] PartialStarParticleCount;
+
   delete [] buffer;
   delete [] rbuffer;
- 
+
   LCAPERF_STOP("UpdateStarParticleCount");
- 
+
   return SUCCESS;
 }
 

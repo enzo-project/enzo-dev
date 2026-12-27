@@ -1050,6 +1050,7 @@ int SetDefaultGlobalValues(TopGridData &MetaData)
     EnabledActiveParticles[i] = NULL;
   EnabledActiveParticlesCount = 0;
   UnfulfilledStarFormationMass = 0;
+  NextParticleID = INT_UNDEFINED;
   NextActiveParticleID = INT_UNDEFINED;
   NumberOfActiveParticles = 0;
   ActiveParticleDensityThreshold = 1e8; //in cm^-3
