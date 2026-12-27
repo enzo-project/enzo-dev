@@ -15,15 +15,11 @@ inline float InterpolateLogRateTable(const TableT *table, float log_temp,
     return float(table[0]);
   }
   const float clamped = min(max(log_temp, logtem0), logtem9);
-  int tidx = int((clamped - logtem0) / dlogtem);
-  if (tidx < 0) {
-    tidx = 0;
-  } else if (tidx > nbins - 2) {
-    tidx = nbins - 2;
-  }
-  const float t1 = logtem0 + float(tidx) * dlogtem;
-  const float v0 = float(table[tidx]);
-  const float v1 = float(table[tidx + 1]);
+  int tidx = min(nbins - 1, max(1, int((clamped - logtem0) / dlogtem) + 1));
+  const float t1 = logtem0 + float(tidx - 1) * dlogtem;
+  const int safe_idx = (tidx < nbins - 1) ? tidx : (nbins - 2);
+  const float v0 = float(table[safe_idx]);
+  const float v1 = float(table[safe_idx + 1]);
   return v0 + (clamped - t1) * (v1 - v0) / dlogtem;
 }
 
