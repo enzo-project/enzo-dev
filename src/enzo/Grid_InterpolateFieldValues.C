@@ -19,6 +19,8 @@
 ************************************************************************/
  
 #include <stdio.h>
+#include <math.h>
+#include <float.h>
 #include "ErrorExceptions.h"
 #include "macros_and_parameters.h"
 #include "typedefs.h"
@@ -27,6 +29,7 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "ConservativeProlongationLimiter.h"
  
 /* function prototypes */
  
@@ -397,6 +400,10 @@ int grid::InterpolateFieldValues(grid *ParentGrid
 			      &TempSize, &One, &One,
 			      &Zero, &Zero, &Zero, &Zero, &Zero, &Zero,
 			      &Zero, &Zero, &Zero, &TempSize, &Zero, &Zero);
+	  enzo_prolong::LimitConservativeProlongedSpecificGrid(
+	      GridRank, ParentTemp[field], ParentTemp[densfield],
+	      ParentTempDim, ParentTempStartIndex, Refinement,
+	      TemporaryField, TempDim);
     }
       
       /* Set FieldPointer to either the correct field (density or the one we
@@ -602,6 +609,120 @@ int grid::InterpolateFieldValues(grid *ParentGrid
 	ENZO_FAIL("error with CenterMagneticField");
       
     }// UseMHDCT
+
+    /* When DualEnergyFormalism == 0 under ConservativeInterpolation, ensure
+       positive inferred specific internal energy across each coarse cell's
+       children while conserving exact mass, vector momentum, and total energy. */
+    if (!DualEnergyFormalism && ConservativeInterpolation) {
+      const int te_f = FindField(TotalEnergy, FieldType, NumberOfBaryonFields);
+      const int v1_f = FindField(Velocity1, FieldType, NumberOfBaryonFields);
+      const int v2_f = FindField(Velocity2, FieldType, NumberOfBaryonFields);
+      const int v3_f = FindField(Velocity3, FieldType, NumberOfBaryonFields);
+      if (te_f >= 0 && v1_f >= 0 && MakeFieldConservative(TotalEnergy)) {
+	const bool is_mhd_rk = (HydroMethod == MHD_RK);
+	const int b1_f = is_mhd_rk ? FindField(Bfield1, FieldType, NumberOfBaryonFields) : -1;
+	const int b2_f = is_mhd_rk ? FindField(Bfield2, FieldType, NumberOfBaryonFields) : -1;
+	const int b3_f = is_mhd_rk ? FindField(Bfield3, FieldType, NumberOfBaryonFields) : -1;
+	const bool use_mhd_e = is_mhd_rk && b1_f >= 0 && b2_f >= 0 && b3_f >= 0;
+
+	const int r0 = (GridRank >= 1) ? Refinement[0] : 1;
+	const int r1 = (GridRank >= 2) ? Refinement[1] : 1;
+	const int r2 = (GridRank >= 3) ? Refinement[2] : 1;
+	const int pad0 = (GridRank >= 1) ? (ParentTempStartIndex[0] / r0) : 0;
+	const int pad1 = (GridRank >= 2) ? (ParentTempStartIndex[1] / r1) : 0;
+	const int pad2 = (GridRank >= 3) ? (ParentTempStartIndex[2] / r2) : 0;
+	const int cdim0 = (GridRank >= 1) ? (TempDim[0] / r0) : 1;
+	const int cdim1 = (GridRank >= 2) ? (TempDim[1] / r1) : 1;
+	const int cdim2 = (GridRank >= 3) ? (TempDim[2] / r2) : 1;
+	const int pd0 = ParentTempDim[0];
+	const int pplane = pd0 * ((GridRank >= 2) ? ParentTempDim[1] : 1);
+	const int gd0_s = GridDimension[0];
+	const int gplane = gd0_s * ((GridRank >= 2) ? GridDimension[1] : 1);
+
+	for (int k = 0; k < cdim2; ++k) {
+	  const int ck_lo = (GridRank >= 3) ? (k * r2 - Offset[2]) : 0;
+	  if (GridRank >= 3 && (ck_lo < 0 || ck_lo + r2 > GridDimension[2])) continue;
+	  for (int j = 0; j < cdim1; ++j) {
+	    const int cj_lo = (GridRank >= 2) ? (j * r1 - Offset[1]) : 0;
+	    if (GridRank >= 2 && (cj_lo < 0 || cj_lo + r1 > GridDimension[1])) continue;
+	    for (int i = 0; i < cdim0; ++i) {
+	      const int ci_lo = i * r0 - Offset[0];
+	      if (ci_lo < 0 || ci_lo + r0 > GridDimension[0]) continue;
+
+	      const int pidx = (pad2 + k) * pplane + (pad1 + j) * pd0 + (pad0 + i);
+	      const float rho_bar = ParentTemp[densfield][pidx];
+	      if (!(rho_bar > float(0.0))) continue;
+	      const float E_bar = ParentTemp[te_f][pidx] / rho_bar;
+	      const float vx_bar = MakeFieldConservative(Velocity1)
+		  ? (ParentTemp[v1_f][pidx] / rho_bar) : ParentTemp[v1_f][pidx];
+	      const float vy_bar = (v2_f >= 0) ? (MakeFieldConservative(Velocity2)
+		  ? (ParentTemp[v2_f][pidx] / rho_bar) : ParentTemp[v2_f][pidx]) : float(0.0);
+	      const float vz_bar = (v3_f >= 0) ? (MakeFieldConservative(Velocity3)
+		  ? (ParentTemp[v3_f][pidx] / rho_bar) : ParentTemp[v3_f][pidx]) : float(0.0);
+	      float emag_bar = float(0.0);
+	      if (use_mhd_e) {
+		const float bx = ParentTemp[b1_f][pidx];
+		const float by = ParentTemp[b2_f][pidx];
+		const float bz = ParentTemp[b3_f][pidx];
+		emag_bar = float(0.5) * (bx * bx + by * by + bz * bz) / rho_bar;
+	      }
+	      const float eint_bar =
+		  E_bar - float(0.5) * (vx_bar * vx_bar + vy_bar * vy_bar + vz_bar * vz_bar) -
+		  emag_bar;
+	      if (!(eint_bar > float(0.0))) continue;
+	      const float e_floor = enzo_prolong::cpl_min(tiny_number, float(0.1) * eint_bar);
+
+	      float gamma = float(1.0);
+	      for (int k1 = 0; k1 < r2; ++k1) {
+		const int k_off = (ck_lo + k1) * gplane;
+		for (int j1 = 0; j1 < r1; ++j1) {
+		  const int row = k_off + (cj_lo + j1) * gd0_s;
+		  for (int i1 = 0; i1 < r0; ++i1) {
+		    const int cu = row + ci_lo + i1;
+		    const float rho_c = BaryonField[densfield][cu];
+		    const float E_c = BaryonField[te_f][cu];
+		    const float vx_c = BaryonField[v1_f][cu];
+		    const float vy_c = (v2_f >= 0) ? BaryonField[v2_f][cu] : float(0.0);
+		    const float vz_c = (v3_f >= 0) ? BaryonField[v3_f][cu] : float(0.0);
+		    float emag_c = float(0.0);
+		    if (use_mhd_e && rho_c > float(0.0)) {
+		      const float bx = BaryonField[b1_f][cu];
+		      const float by = BaryonField[b2_f][cu];
+		      const float bz = BaryonField[b3_f][cu];
+		      emag_c = float(0.5) * (bx * bx + by * by + bz * bz) / rho_c;
+		    }
+		    gamma = enzo_prolong::cpl_min(
+			gamma, enzo_prolong::NonDefChildEnergyPositivityGamma(
+				   E_bar, vx_bar, vy_bar, vz_bar, E_c, vx_c, vy_c, vz_c,
+				   emag_c, e_floor));
+		  }
+		}
+	      }
+
+	      if (gamma < float(1.0)) {
+		for (int k1 = 0; k1 < r2; ++k1) {
+		  const int k_off = (ck_lo + k1) * gplane;
+		  for (int j1 = 0; j1 < r1; ++j1) {
+		    const int row = k_off + (cj_lo + j1) * gd0_s;
+		    for (int i1 = 0; i1 < r0; ++i1) {
+		      const int cu = row + ci_lo + i1;
+		      BaryonField[te_f][cu] = E_bar + gamma * (BaryonField[te_f][cu] - E_bar);
+		      BaryonField[v1_f][cu] = vx_bar + gamma * (BaryonField[v1_f][cu] - vx_bar);
+		      if (v2_f >= 0) {
+			BaryonField[v2_f][cu] = vy_bar + gamma * (BaryonField[v2_f][cu] - vy_bar);
+		      }
+		      if (v3_f >= 0) {
+			BaryonField[v3_f][cu] = vz_bar + gamma * (BaryonField[v3_f][cu] - vz_bar);
+		      }
+		    }
+		  }
+		}
+	      }
+	    }
+	  }
+	}
+      }
+    }
  
     delete [] Work;
     delete [] TemporaryField;

@@ -23,6 +23,8 @@
 #endif /* USE_MPI */
 
 #include <stdio.h>
+#include <math.h>
+#include <float.h>
 #include "ErrorExceptions.h"
 #include "macros_and_parameters.h"
 #include "typedefs.h"
@@ -32,6 +34,7 @@
 #include "ExternalBoundary.h"
 #include "Grid.h"
 #include "communication.h"
+#include "ConservativeProlongationLimiter.h"
  
 /* function prototypes */
  
@@ -415,12 +418,19 @@ int grid::InterpolateBoundaryFromParent(grid *ParentGrid)
          variables (skipping density). */
  
       if (ConservativeInterpolation)
-	if (MakeFieldConservative(FieldType[field]))
+	if (MakeFieldConservative(FieldType[field])) {
 	  FORTRAN_NAME(div3d)(TemporaryDensityField, TemporaryField,
 			      &TempSize, &One, &One,
 			      &TempSize, &One, &One,
 			      &Zero, &Zero, &Zero, &Zero, &Zero, &Zero,
 			      &Zero, &Zero, &Zero, &TempSize, &Zero, &Zero);
+	  if (AccelerationHack != TRUE && densfield >= 0) {
+	    enzo_prolong::LimitConservativeProlongedSpecificGrid(
+		GridRank, ParentTemp[field], ParentTemp[densfield],
+		ParentTempDim, ParentTempStartIndex, Refinement,
+		TemporaryField, TempDim);
+	  }
+	}
  
       /* Set FieldPointer to either the correct field (density or the one we
 	 just interpolated to). */
