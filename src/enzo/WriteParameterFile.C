@@ -1328,7 +1328,9 @@ int WriteParameterFile(FILE *fptr, TopGridData &MetaData, char *name = NULL)
 	    MetaData.MetaDataIdentifier);
   }
   /* Write unique simulation identifier. */
-  fprintf(fptr, "MetaDataSimulationUUID          = %s\n", MetaData.SimulationUUID);
+  if (MetaData.SimulationUUID != NULL) {
+    fprintf(fptr, "MetaDataSimulationUUID          = %s\n", MetaData.SimulationUUID);
+  }
 #ifdef USE_UUID
   /* Give this dataset a unique identifier. */
   char dset_uuid[MAX_LINE_LENGTH];

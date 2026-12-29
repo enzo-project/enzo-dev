@@ -1,4 +1,6 @@
+#ifdef USE_UUID
 #include "uuid/uuid.h"
+#endif
 
 void get_uuid(char *buffer){
 #ifdef USE_UUID
