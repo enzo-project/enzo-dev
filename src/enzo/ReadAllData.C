@@ -156,6 +156,17 @@ int ReadAllData(char *name, HierarchyEntry *TopGrid, TopGridData &MetaData,
   }
 
   /* Read Boundary condition info. */
+  if (MetaData.BoundaryConditionName == NULL || MetaData.BoundaryConditionName[0] == '\0') {
+    if (MyProcessorNumber == ROOT_PROCESSOR) {
+      fprintf(stderr,
+              "Error reading dataset '%s': BoundaryConditionName is unset (input is an initial "
+              "parameter file rather than a saved Enzo output/restart dataset such as "
+              "DD0000/data0000). Options such as -r, -i, -g, -C, -D, -M, -F, -p, -P, -x, and -o "
+              "require an existing output dataset.\n",
+              name);
+    }
+    my_exit(EXIT_FAILURE);
+  }
   fprintf(stderr, "fopen: opening boundary condition file: %s\n", MetaData.BoundaryConditionName);
  
   int BRerr = 0 ;

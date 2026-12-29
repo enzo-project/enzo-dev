@@ -303,7 +303,7 @@ void PrintUsage(char *myname)
 	          "      -C(ooling time write only)\n"
 	          "      -D(ust temperature write only)\n"
                   "      -h(elp)\n"
-	          "      -i(nformation output)\n"
+	          "      -i(nformation output for saved restart dump)\n"
 	          "      -V (show compiler options and flags)\n"
 	          "      -s(tart  index region) dim0 [dim1] [dim2]\n"
 	          "      -e(nd    index region) dim0 [dim1] [dim2]\n"
