@@ -149,9 +149,12 @@ some subtleties:
     velocities. When PPM is used (``HydroMethod`` = 0) the number of energy
     fields depends on whether or not ``DualEnergyFormalism`` is turned on
     or off. If it is ON (1), there is a "gas energy" field and a "total
-    energy" field, where "gas energy" is the specific internal energy
-    and "total energy" is "gas energy" plus the specific kinetic energy
-    of the gas in that cell. If ``DualEnergyFormalism`` is OFF (0), there
+    energy" field: "gas energy" stores the specific internal (thermal)
+    energy used directly to compute gas pressure, while "total energy"
+    evolves the conserved specific total energy (internal plus kinetic,
+    resynchronized to ``GasEnergy + E_kin`` in hypersonic cells where
+    ``(TotalEnergy - E_kin) / TotalEnergy <= DualEnergyFormalismEta1``).
+    If ``DualEnergyFormalism`` is OFF (0), there
     should only be "total energy", which is kinetic+internal specific
     energies. Confused yet?
 **Particle mass field**

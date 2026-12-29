@@ -60,8 +60,19 @@ Section 4.2.2 (steps 1-5) and Appendices A1 and B1 in Stone et
 al. (2008, ApJS 178, 137).  *New for version 2.1*
 
 ``DualEnergyFormalism``: allows the total and thermal energy to be
-followed seperately during the simulation. Helpful when the velocities
-are high such that E\ :sub:`total`\ >> E\ :sub:`thermal`.
+followed separately during the simulation, which is required when flow
+velocities are supersonic so that :math:`E_{\mathrm{total}} \gg
+E_{\mathrm{thermal}}`. In PPM, thermal pressure is computed once before
+the directional sweeps directly from ``GasEnergy`` and reused across all
+three sweeps. After each directional sweep, ``DualEnergyFormalismEta2``
+(default ``0.1``) tests the ratio of ``rho * (TotalEnergy - E_kin)`` to
+the local 3-cell maximum conserved total energy ``max(rho * E)`` to
+capture shock heating in ``GasEnergy``, while
+``DualEnergyFormalismEta1`` (default ``0.001``) controls only when
+``TotalEnergy`` is resynchronized to ``GasEnergy + E_kin`` in hypersonic
+cells where ``(TotalEnergy - E_kin) / TotalEnergy <= Eta1``. See
+``DualEnergyFormalismEta1`` and ``DualEnergyFormalismEta2`` in the
+parameter reference for full details.
 
 ``PPMFlatteningParameter``
 
