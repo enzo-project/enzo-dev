@@ -350,10 +350,10 @@ int grid::WalkPhotonPackage(PhotonPackageEntry **PP,
       flux_floor *= RateData.k24;
       break;
     case iHeI:
-      flux_floor *= RateData.k25;
+      flux_floor *= RateData.k26;
       break;
     case iHeII:
-      flux_floor *= RateData.k26;
+      flux_floor *= RateData.k25;
       break;
     default:
       flux_floor = 0;
