@@ -41,6 +41,7 @@ int ReadStarParticleData(FILE *fptr, hid_t Hfile_id, FILE *log_fptr)
       HDF5_ReadAttribute(Hfile_id, "NumberOfStarParticles", NumberOfStarParticles, log_fptr);
       HDF5_ReadAttribute(Hfile_id, "NumberOfActiveParticles", NumberOfActiveParticles, log_fptr);
       HDF5_ReadAttribute(Hfile_id, "NextActiveParticleID", NextActiveParticleID, log_fptr);
+      HDF5_ReadAttribute(Hfile_id, "NextParticleID", NextParticleID, log_fptr);
     }
 
     if (HierarchyFileInputFormat == 1) {
@@ -57,11 +58,16 @@ int ReadStarParticleData(FILE *fptr, hid_t Hfile_id, FILE *log_fptr)
                  &NextActiveParticleID) != 1) {
         //      ENZO_FAIL("Error reading NumberOfActiveParticles.\n");
       }
+      if (fscanf(fptr, "NextParticleID = %"PISYM"\n",
+                 &NextParticleID) != 1) {
+        NextParticleID = INT_UNDEFINED;
+      }
     }
 
   } else  {
     NumberOfStarParticles = 0;
     NumberOfActiveParticles = 0;
+    NextParticleID = INT_UNDEFINED;
     NextActiveParticleID = INT_UNDEFINED;
   }
   

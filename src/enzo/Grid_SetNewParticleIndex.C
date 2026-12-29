@@ -23,21 +23,56 @@
 #include "ExternalBoundary.h"
 #include "Grid.h"
 #include "ActiveParticle.h"
+#include "StarParticleData.h"
+
+static bool IsStarCountedParticleType(int type) {
+  const int abstype = ABS(type);
+  return (abstype == PARTICLE_TYPE_STAR ||
+          (abstype >= PARTICLE_TYPE_MUST_REFINE &&
+           abstype != PARTICLE_TYPE_MBH));
+}
+
+void grid::CountUnindexedParticles(int &NewStarCount, int &NewOtherCount)
+{
+  NewStarCount = 0;
+  NewOtherCount = 0;
+  for (int n = 0; n < NumberOfParticles; n++) {
+    if (ParticleNumber[n] == INT_UNDEFINED) {
+      if (IsStarCountedParticleType(ParticleType[n])) {
+        NewStarCount++;
+      } else {
+        NewOtherCount++;
+      }
+    }
+  }
+}
+
+PINT grid::ReturnMaxParticleNumber()
+{
+  PINT max_id = -1;
+  for (int n = 0; n < NumberOfParticles; n++) {
+    if (ParticleNumber[n] != INT_UNDEFINED && ParticleNumber[n] > max_id) {
+      max_id = ParticleNumber[n];
+    }
+  }
+  return max_id;
+}
 
 void grid::SetNewParticleIndex(int &NumberCount1, PINT &NumberCount2)
 {
-  int n, abstype;
-  for (n = 0; n < NumberOfParticles; n++) 
+  int n;
+  for (n = 0; n < NumberOfParticles; n++)
     if (ParticleNumber[n] == INT_UNDEFINED) {
-      abstype = ABS(ParticleType[n]);
-      if (abstype == PARTICLE_TYPE_STAR ||
-	  (abstype >= PARTICLE_TYPE_MUST_REFINE &&
-	   abstype != PARTICLE_TYPE_MBH))
-	ParticleNumber[n] = NumberCount1++ + NumberCount2;
-      else 
-	ParticleNumber[n] = NumberCount1 + NumberCount2++;
-//      printf("New star particle index = %d (%d %d)\n",
-//	     ParticleNumber[n], NumberCount1, NumberCount2);
+      if (IsStarCountedParticleType(ParticleType[n])) {
+        NumberCount1++;
+      } else {
+        NumberCount2++;
+      }
+      if (NextParticleID != INT_UNDEFINED) {
+        ParticleNumber[n] = NextParticleID++;
+      } else {
+        ParticleNumber[n] = PINT(NumberCount1) + NumberCount2 - 1;
+      }
     }
   return;
 }

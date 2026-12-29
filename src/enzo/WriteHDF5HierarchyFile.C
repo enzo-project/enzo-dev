@@ -117,9 +117,12 @@ int WriteHDF5HierarchyFile(char *base_name, HierarchyEntry *TopGrid, TopGridData
   if (StarParticleCreation) {
     // Add NumberOfStarParticles attribute to the root group
     HDF5_WriteAttribute(file_id, "NumberOfStarParticles", NumberOfStarParticles, log_fptr);
-    
+
     // Add NumberOfOtherParticles attribute to the root group
     HDF5_WriteAttribute(file_id, "NumberOfOtherParticles", NumberOfOtherParticles, log_fptr);
+
+    // Add NextParticleID attribute to the root group
+    HDF5_WriteAttribute(file_id, "NextParticleID", NextParticleID, log_fptr);
   }
 
   if (EnabledActiveParticlesCount > 0) {
@@ -130,7 +133,7 @@ int WriteHDF5HierarchyFile(char *base_name, HierarchyEntry *TopGrid, TopGridData
     HDF5_WriteAttribute(file_id, "NumberOfOtherParticles", NumberOfOtherParticles, log_fptr);
 
     // Add NextActiveParticleID attribute to the root group
-    HDF5_WriteAttribute(file_id, "NextActiveParticleID", NumberOfOtherParticles, log_fptr);
+    HDF5_WriteAttribute(file_id, "NextActiveParticleID", NextActiveParticleID, log_fptr);
   }
   
   // find finest level with grids
