@@ -25,6 +25,7 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PhotonTimestepHelpers.h"
 #include "RadiativeTransferParameters.h"
 #include "phys_constants.h"
 
@@ -47,7 +48,7 @@ float grid::ComputePhotonTimestepHII(float DensityUnits, float LengthUnits,
 //    return huge_number;
 
   int i, j, k, dim, index, indexn, size;
-  float dt, this_dt, sigma_dx, *temperature;
+  float dt, this_dt, *temperature;
 
   dt = huge_number;
   
@@ -83,15 +84,14 @@ float grid::ComputePhotonTimestepHII(float DensityUnits, float LengthUnits,
   temperature = new float[size];
   this->ComputeTemperatureField(temperature);  
 
-  int tidx, nbins;
+  int nbins;
   float dxinv, dyinv, dzinv;
-  float HIIdot, a3inv, a6inv, kr1, kr2, cs;
-  float logtem, logtem0, logtem9, dlogtem, t1, t2, tdef, cs_factor;
+  float HIIdot, a3inv, kr1, kr2, cs;
+  float logtem, logtem0, logtem9, dlogtem, cs_factor;
   float *alldt = new float[size];
   for (i = 0; i < size; i++) alldt[i] = -huge_number;
 
   a3inv = 1.0/(a*a*a);
-  a6inv = a3inv * a3inv;
   dxinv = 1.0 / CellWidth[0][0];
   dyinv = 1.0 / CellWidth[1][0];
   dzinv = 1.0 / CellWidth[2][0];
@@ -132,31 +132,27 @@ float grid::ComputePhotonTimestepHII(float DensityUnits, float LengthUnits,
 	if (BaryonField[kphHINum][index] <= Ifront_kph &&
 	    BaryonField[kphHINum][index] > 0) {
 
-	  logtem = min( max( log(temperature[index]), logtem0 ), logtem9 );
-	  tidx = min( nbins-1, max(1, int((logtem - logtem0) / dlogtem)+1) );
-	  t1 = logtem0 + (tidx - 1) * dlogtem;
-	  t2 = logtem0 + (tidx    ) * dlogtem;
-	  tdef = t2 - t1;
+	  logtem = log(temperature[index]);
 
 #ifdef USE_GRACKLE
 	  if (grackle_data->use_grackle == TRUE) {
-	    kr1 = grackle_rates.k1[tidx] + (logtem - t1) * 
-	      (grackle_rates.k1[tidx+1] - grackle_rates.k1[tidx]) / tdef;
-	    kr2 = grackle_rates.k2[tidx] + (logtem - t1) * 
-	      (grackle_rates.k2[tidx+1] - grackle_rates.k2[tidx]) / tdef;
+	    kr1 = InterpolateLogRateTable(grackle_rates.k1, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
+	    kr2 = InterpolateLogRateTable(grackle_rates.k2, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
 	  } else
 #endif
 	  {
-	    kr1 = RateData.k1[tidx] + (logtem - t1) * 
-	      (RateData.k1[tidx+1] - RateData.k1[tidx]) / tdef;
-	    kr2 = RateData.k2[tidx] + (logtem - t1) * 
-	      (RateData.k2[tidx+1] - RateData.k2[tidx]) / tdef;
+	    kr1 = InterpolateLogRateTable(RateData.k1, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
+	    kr2 = InterpolateLogRateTable(RateData.k2, logtem, logtem0,
+					  logtem9, dlogtem, nbins);
 	  }
 
-	  HIIdot = a6inv *
-	    (kr1 * BaryonField[HINum][index] * BaryonField[DeNum][index] -
-	     kr2 * BaryonField[HIINum][index] * BaryonField[DeNum][index]) +
-	    a3inv * BaryonField[HINum][index] * BaryonField[kphHINum][index];
+	  HIIdot = ComputeComovingHIIdot(
+	      a3inv, kr1, kr2, BaryonField[HINum][index],
+	      BaryonField[HIINum][index], BaryonField[DeNum][index],
+	      BaryonField[kphHINum][index]);
 
 	  alldt[index] = MAX_CHANGE * BaryonField[HIINum][index] / HIIdot;
 
@@ -177,7 +173,7 @@ float grid::ComputePhotonTimestepHII(float DensityUnits, float LengthUnits,
   /* Use a weighted averaged of the timestep in a 3^3 cube */
 
   int i0, j0, k0, i1, j1, k1, ii, jj, kk;
-  int imin, ikernel, nx, ny, nz, nn;
+  int imin, nn;
   float weight, kernel2;
   
   const float kernel[] = 
@@ -189,11 +185,9 @@ float grid::ComputePhotonTimestepHII(float DensityUnits, float LengthUnits,
   for (k = GridStartIndex[2]; k <= GridEndIndex[2]; k++) {
     k0 = max(k-1, GridStartIndex[2]);
     k1 = min(k+1, GridEndIndex[2]);
-    nz = k1-k0+1;
     for (j = GridStartIndex[1]; j <= GridEndIndex[1]; j++) {
       j0 = max(j-1, GridStartIndex[1]);
       j1 = min(j+1, GridEndIndex[1]);
-      ny = j1-j0+1;
       index = GRIDINDEX_NOGHOST(GridStartIndex[0],j,k);
       for (i = GridStartIndex[0]; i <= GridEndIndex[0]; i++, index++) {
 
@@ -201,8 +195,7 @@ float grid::ComputePhotonTimestepHII(float DensityUnits, float LengthUnits,
 	    BaryonField[kphHINum][index] > 0) {
 
 	  i0 = max(i-1, GridStartIndex[0]);
-	  i1 = min(i+1, GridEndIndex[1]);
-	  nx = i1-i0+1;
+	  i1 = min(i+1, GridEndIndex[0]);
 	  weight = 0.0;
 	  this_dt = 0.0;
 	  for (kk = k0; kk <= k1; kk++)
