@@ -484,7 +484,7 @@ int grid::NestedCosmologySimulationInitializeGrid(
       }
 
       // Read wavefunction
-  if(QuantumPressure == 1){
+  if (QuantumPressure == 1 && ReadData) {
   if (READFILE("GridRePsi", GridRank, GridDimension,
          GridStartIndex, GridEndIndex, Offset, BaryonField[RePsiNum],
          &tempbuffer, 0, 1) == FAIL) {
