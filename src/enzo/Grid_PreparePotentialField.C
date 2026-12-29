@@ -103,9 +103,10 @@ int grid::PreparePotentialField(grid *ParentGrid)
      the region dim (in parent units). */
  
   for (dim = 0; dim < GridRank; dim++) {
+    FLOAT gm_dx = (CellWidth[dim] != NULL) ? CellWidth[dim][0] : GravitatingMassFieldCellSize;
     ParentOffset[dim] = nint((GravitatingMassFieldLeftEdge[dim] -
 		  ParentGrid->GravitatingMassFieldLeftEdge[dim])/
-			     GravitatingMassFieldCellSize);
+			     gm_dx);
     ParentStartIndex[dim] = ParentOffset[dim]/Refinement[dim] - 1;
     ParentTempDim[dim] = (ParentOffset[dim] +
 		       GravitatingMassFieldDimension[dim]-1)/Refinement[dim] -

@@ -118,6 +118,8 @@ int grid::DepositBaryons(grid *TargetGrid, FLOAT DepositTime)
      the region dim (in Target units). */
  
   for (dim = 0; dim < GridRank; dim++) {
+    FLOAT target_dx = (TargetGrid->CellWidth[dim] != NULL) ?
+      TargetGrid->CellWidth[dim][0] : TargetGrid->GravitatingMassFieldCellSize;
  
     /* GridOffset is the number of TargetGrid cells from the edge of
        the TargetGrid mass field and the region to be deposited by this
@@ -126,20 +128,20 @@ int grid::DepositBaryons(grid *TargetGrid, FLOAT DepositTime)
     
     GridOffset[dim] = nint((GridLeftEdge[dim] -
 			    TargetGrid->GravitatingMassFieldLeftEdge[dim])/
-			   TargetGrid->GravitatingMassFieldCellSize) - 1;
+			   target_dx) - 1;
     
     if (TargetGrid == this)
       GridOffset[dim] = max(GridOffset[dim],
 	nint((TargetGrid->GridLeftEdge[dim] -
 	      TargetGrid->GravitatingMassFieldLeftEdge[dim])/
-	     TargetGrid->GravitatingMassFieldCellSize) );
+	     target_dx) );
  
     /* GridStart is the distance (float) in target grid cell units between
        the exact value of GridOffset and it's integer version. */
  
     GridStart[dim] = (GridLeftEdge[dim] -
 		      TargetGrid->GravitatingMassFieldLeftEdge[dim])/
-                      TargetGrid->GravitatingMassFieldCellSize -
+                      target_dx -
                       float(GridOffset[dim]);
  
     /* RegionDim is the size, in TargetGrid cell units, of the region (patch)
@@ -148,13 +150,13 @@ int grid::DepositBaryons(grid *TargetGrid, FLOAT DepositTime)
  
     GridOffsetEnd[dim] = nint((GridRightEdge[dim] -
 			    TargetGrid->GravitatingMassFieldLeftEdge[dim])/
-			   TargetGrid->GravitatingMassFieldCellSize);
+			   target_dx);
 
     if (TargetGrid == this)
       GridOffsetEnd[dim] = min(GridOffsetEnd[dim],
 	nint((TargetGrid->GridRightEdge[dim] -
 	      TargetGrid->GravitatingMassFieldLeftEdge[dim])/
-	     TargetGrid->GravitatingMassFieldCellSize)-1 );
+	     target_dx)-1 );
 
     RegionDim[dim] = GridOffsetEnd[dim] - GridOffset[dim] + 1;
 		
