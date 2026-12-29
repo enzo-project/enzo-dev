@@ -2160,6 +2160,8 @@ int ReadParameterFile(FILE *fptr, TopGridData &MetaData, float *Initialdt)
   //
 
   CheckShearingBoundaryConsistency(MetaData);
+  SyncDomainBoundaryConditions(MetaData.LeftFaceBoundaryCondition,
+                               MetaData.RightFaceBoundaryCondition);
 
   /* Check that all of the parameters are set for minimum stellar mass ramp --
      if all of them are NOT set, things will behave oddly. */

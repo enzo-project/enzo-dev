@@ -24,11 +24,31 @@
 #include "GridList.h"
 #include "ExternalBoundary.h"
 #include "Grid.h"
+#include "PeriodicParticleWrap.h"
 #include "Hierarchy.h"
 #include "ActiveParticle.h"
 
 int search_lower_bound(int *arr, int value, int low, int high, 
 		       int total);
+
+void grid::WrapPeriodicActiveParticlePositions()
+{
+  if (MyProcessorNumber != ProcessorNumber || this->NumberOfActiveParticles <= 0)
+    return;
+  for (int dim = 0; dim < GridRank; dim++) {
+    if (!IsDomainPeriodicAxis(dim))
+      continue;
+    const FLOAT left = DomainLeftEdge[dim];
+    const FLOAT right = DomainRightEdge[dim];
+    for (int i = 0; i < this->NumberOfActiveParticles; i++) {
+      if (this->ActiveParticles[i]->pos[dim] < left ||
+          this->ActiveParticles[i]->pos[dim] >= right) {
+        this->ActiveParticles[i]->pos[dim] = WrapPeriodicParticleCoord(
+            this->ActiveParticles[i]->pos[dim], left, right);
+      }
+    }
+  }
+}
 
 int grid::CommunicationTransferActiveParticles(grid* Grids[], int NumberOfGrids, 
 	       int ThisGridNum, int TopGridDims[], int *&NumberToMove, 
@@ -69,20 +89,14 @@ int grid::CommunicationTransferActiveParticles(grid* Grids[], int NumberOfGrids,
  
     ToGrid = new int[this->NumberOfActiveParticles];
 
-    float DomainWidth[MAX_DIMENSION], DomainWidthInv[MAX_DIMENSION];
+    FLOAT DomainWidth[MAX_DIMENSION], DomainWidthInv[MAX_DIMENSION];
     for (dim = 0; dim < MAX_DIMENSION; dim++) {
       DomainWidth[dim] = DomainRightEdge[dim] - DomainLeftEdge[dim];
-      DomainWidthInv[dim] = 1.0/DomainWidth[dim];
+      DomainWidthInv[dim] = FLOAT(1.0) / DomainWidth[dim];
     }
 
     // Periodic boundaries
-    for (dim = 0; dim < GridRank; dim++) 
-      for (i = 0; i < this->NumberOfActiveParticles; i++) {
-        if (this->ActiveParticles[i]->pos[dim] > DomainRightEdge[dim])
-          this->ActiveParticles[i]->pos[dim] -= DomainWidth[dim];
-        else if (ActiveParticles[i]->pos[dim] < DomainLeftEdge[dim])
-          this->ActiveParticles[i]->pos[dim] += DomainWidth[dim];
-      }
+    this->WrapPeriodicActiveParticlePositions();
 
 
     for (i = 0; i < this->NumberOfActiveParticles; i++) {

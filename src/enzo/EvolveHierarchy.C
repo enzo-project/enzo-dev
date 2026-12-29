@@ -169,6 +169,9 @@ int EvolveHierarchy(HierarchyEntry &TopGrid, TopGridData &MetaData,
   LCAPERF_BEGIN("EL");
   LCAPERF_START("EvolveHierarchy");
 
+  SyncDomainBoundaryConditions(MetaData.LeftFaceBoundaryCondition,
+                               MetaData.RightFaceBoundaryCondition);
+
 #ifdef USE_MPI
   tentry = MPI_Wtime();
 #endif

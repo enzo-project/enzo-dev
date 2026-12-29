@@ -553,6 +553,9 @@ Eint32 MAIN_NAME(Eint32 argc, char *argv[])
     if (MyProcessorNumber == ROOT_PROCESSOR) {
       fprintf(stderr, "Successfully read ParameterFile %s.\n", ParameterFile);
     }
+
+    SyncDomainBoundaryConditions(MetaData.LeftFaceBoundaryCondition,
+                                 MetaData.RightFaceBoundaryCondition);
  
     AddLevel(LevelArray, &TopGrid, 0);    // recursively add levels
 
@@ -751,6 +754,8 @@ Eint32 MAIN_NAME(Eint32 argc, char *argv[])
     else {
       if (MyProcessorNumber == ROOT_PROCESSOR)
 	fprintf(stderr, "Successfully read in parameter file %s.\n", ParameterFile);
+      SyncDomainBoundaryConditions(MetaData.LeftFaceBoundaryCondition,
+                                   MetaData.RightFaceBoundaryCondition);
       //      Exterior.Prepare(TopGrid.GridData);
       AddLevel(LevelArray, &TopGrid, 0);    // recursively add levels
     }
