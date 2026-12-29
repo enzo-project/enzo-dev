@@ -496,7 +496,7 @@ Eint32 MAIN_NAME(Eint32 argc, char *argv[])
  
   // If we need to read the parameter file as a restart file, do it now
  
-  if (restart || OutputAsParticleDataFlag || extract || InformationOutput || project  ||  velanyl || WritePotentialOnly || WriteCoolingTimeOnly || SmoothedDarkMatterOnly) {
+  if (restart || OutputAsParticleDataFlag || extract || InformationOutput || project  ||  velanyl || WritePotentialOnly || WriteCoolingTimeOnly || WriteDustTemperatureOnly || SmoothedDarkMatterOnly) {
  
     SetDefaultGlobalValues(MetaData);
  

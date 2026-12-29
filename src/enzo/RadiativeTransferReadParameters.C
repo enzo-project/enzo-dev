@@ -43,7 +43,9 @@ int RadiativeTransferReadParameters(FILE *fptr)
     TotalEscapedPhotonCount[i] = 0.0;
   }
   PhotonEscapeFilename   = NULL;
-  GlobalRadiationSources = new RadiationSourceEntry;
+  if (GlobalRadiationSources == NULL) {
+    GlobalRadiationSources = new RadiationSourceEntry;
+  }
   GlobalRadiationSources->NextSource = NULL;
   GlobalRadiationSources->PreviousSource = NULL;
   SourceClusteringTree = NULL;
@@ -156,14 +158,21 @@ int RadiativeTransferReadParameters(FILE *fptr)
 		  &RadiativeTransferRayMaximumLength);
     ret += sscanf(line, "RadiativeTransferHubbleTimeFraction = %"FSYM, 
 		  &RadiativeTransferHubbleTimeFraction);
-    if (sscanf(line, "RadiativeTransferTraceSpectrumTable = %s", dummy) == 1)
-      RadiativeTransferTraceSpectrumTable = dummy;  
+    if (sscanf(line, "RadiativeTransferTraceSpectrumTable = %s", dummy) == 1) {
+      if (strcmp(dummy, "(null)") == 0) {
+        dummy[0] = 0;
+        ret++;
+      } else {
+        RadiativeTransferTraceSpectrumTable = dummy;
+      }
+    }
     ret += sscanf(line, "dtPhoton = %"FSYM, &dtPhoton);
 
     /* If the dummy char space was used, then make another. */
  
     if (*dummy != 0) {
       dummy = new char[MAX_LINE_LENGTH];
+      dummy[0] = 0;
       ret++;
     }
  
