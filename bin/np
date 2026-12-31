@@ -475,22 +475,24 @@ sub formatHeader {
 sub calculateDataDumps {
     @outputs = ();
 
+    $tdName = $parameters{"TimeDumpDir"};
+    $rdName = $parameters{"RedshiftDumpDir"};
     if ($parameters{"dtDataDump"}) {
-	my $index = $parameters{"DataDumpNumber"} - 1;
+	my $index = $parameters{"TimeDumpNumber"} - 1;
 	for (my $t = $parameters{"TimeLastDataDump"};$t <= $parameters{"StopTime"};$t += $parameters{"dtDataDump"}) {
 	    my $redshift = &ComputeRedshiftFromTime($t*$TimeUnits) if ($parameters{"ComovingCoordinates"});
-	    %{$outputs[@outputs]} = (redshift => $redshift, time => $t, name => sprintf "DD%04d", $index);
+	    %{$outputs[@outputs]} = (redshift => $redshift, time => $t, name => sprintf "%s%04d", $tdName, $index);
 	    $index ++;
 	}
 	my $t = $parameters{"StopTime"};
 	my $redshift = &ComputeRedshiftFromTime($t*$TimeUnits) if ($parameters{"ComovingCoordinates"});
-	%{$outputs[@outputs]} = (redshift => $redshift, time => $t, name => sprintf "DD%04d", $index);
+	%{$outputs[@outputs]} = (redshift => $redshift, time => $t, name => sprintf "%s%04d", $tdName, $index);
     }
 
     if ($parameters{"ComovingCoordinates"}) {
 	foreach $output (@{$parameters{"CosmologyOutputRedshift"}}) {
 	    my $time = &ComputeTimeFromRedshift($$output{value}) / $TimeUnits;
-	    %{$outputs[@outputs]} = (redshift => $$output{value}, time => $time, name => sprintf "RD%04d", $$output{index});
+	    %{$outputs[@outputs]} = (redshift => $$output{value}, time => $time, name => sprintf "%s%04d", $rdName, $$output{index});
 	}
     }
 
@@ -594,7 +596,9 @@ sub readParameters {
 			      "StopTime" => 1,
 			      "dtDataDump" => 1,
 			      "TimeUnits" => 1,
-			      "DataDumpNumber" => 1);
+			      "TimeDumpNumber" => 1,
+			      "TimeDumpDir" => "TT",
+			      "RedshiftDumpDir" => "RD");
     %arrayValueParameters = ("CosmologyOutputRedshift" => 1);
 
     %parameters = ();
