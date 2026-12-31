@@ -475,8 +475,8 @@ sub formatHeader {
 sub calculateDataDumps {
     @outputs = ();
 
-    $tdName = $parameters{"TimeDumpName"};
-    $rdName = $parameters{"RedshiftDumpName"};
+    $tdName = $parameters{"TimeDumpDir"};
+    $rdName = $parameters{"RedshiftDumpDir"};
     if ($parameters{"dtDataDump"}) {
 	my $index = $parameters{"TimeDumpNumber"} - 1;
 	for (my $t = $parameters{"TimeLastDataDump"};$t <= $parameters{"StopTime"};$t += $parameters{"dtDataDump"}) {
@@ -597,8 +597,8 @@ sub readParameters {
 			      "dtDataDump" => 1,
 			      "TimeUnits" => 1,
 			      "TimeDumpNumber" => 1,
-			      "TimeDumpName" => "TT",
-			      "RedshiftDumpName" => "RD");
+			      "TimeDumpDir" => "TT",
+			      "RedshiftDumpDir" => "RD");
     %arrayValueParameters = ("CosmologyOutputRedshift" => 1);
 
     %parameters = ();
